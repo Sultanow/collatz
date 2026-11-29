@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Figure 1 of the journal note (docs/journal/crmath): the absolute backward-mass prediction of
-Conjecture 6.1 against the measured basin densities, one point per primitive cycle.
+Conjecture 8 against the measured basin densities, one point per primitive cycle.
 
 Prediction: (3/log(4/3)) times the mean mass M_d of the levels 60..69 of the backward tree
 (Run F, backward_mass.c, per-level output). Measurement: the absolute basin share of Run D
 (column "share"). The cycles are the 410 primitive cycles of the 98 maps with at least two
 primitive cycles, as in predictions_D70.csv. Nothing is fitted or normalised. Colour: c.
 
-Usage:  python3 fig_crmath_absolute_mass.py [RESULTS_DIR] [OUTPUT_PDF]
+Usage:  python3 fig_absolute_mass.py [RESULTS_DIR] [OUTPUT_PDF]
         defaults: ../results/landscape  ../docs/journal/crmath/fig1_absolute_mass.pdf
 """
 import csv
