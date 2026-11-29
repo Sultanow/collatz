@@ -473,3 +473,16 @@ Decision 27.11.: move out only what improves readability (D3 of 24.11.); all fou
   "Logarithmic chart", Proposition 16 "Singular set and non-resonance"); Remark 3 "Averages, not maxima" starts its
   paragraph (a) on a new line. Same in syracuse_lp_note (three lemmas). Statements with an introductory sentence
   already started their lists on a new line. 85 pages.
+
+## v4 (Preprints.org version 4) = draft v4r
+- Keywords: "Syracuse random variables" added (Appendix F).
+- Release notes for Preprints.org version 4 against version 3: RELEASE_NOTES_v4.md (new results, corrections,
+  structure, renumbering table version 3 -> version 4, new runs L-P). 85 pages.
+
+## Journal note (Comptes Rendus Mathématique), 29.11.2026
+
+- New folder `docs/journal/crmath`: an 8-page note "Basins of attraction of the maps 3x+c have logarithmic densities". It is distilled from version 4: Theorem 1, Proposition 7 (predecessor potential and conservation law), Propositions 4 and 5 (invariant classes), the runs B, C, D and F, and Conjecture 2.
+- The note states precisely which question of Gonçalves, Greenfeld and Madrid it answers: their Remark 1.7 asks whether the probability that the orbit of a logarithmically distributed odd integer in [x, x^α] reaches a converges. By Remark 3.1 of the note, it converges for every α > 1, with the logarithmic density as the limit.
+- Citations of GGM follow the numbering of arXiv:2111.06170v2. In version 4 the parameter of Proposition 3.5 was called λ; in the note it is β, as in GGM.
+- The note also contains a cover letter with the AI-use description that the journal requires, and a README.
+- Figure 1 of the note is new: the absolute prediction of Conjecture 6.1 against the measured densities of the 410 primitive cycles, with nothing fitted. In the preprint, Figure 4 shows the prediction normalised within each map. The new script `figures/fig_crmath_absolute_mass.py` reproduces the statistics of `predictor_eval.py`: median |log ratio| 0.030.
