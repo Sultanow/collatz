@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Figure 1 of the journal note (docs/journal/crmath): the absolute backward-mass prediction of
-Conjecture 8 against the measured basin densities, one point per primitive cycle.
+"""The absolute backward-mass prediction of the density formula (Conjecture 2 of the paper,
+version 4) against the measured basin densities, one point per primitive cycle.
 
 Prediction: (3/log(4/3)) times the mean mass M_d of the levels 60..69 of the backward tree
 (Run F, backward_mass.c, per-level output). Measurement: the absolute basin share of Run D
@@ -8,7 +8,7 @@ Prediction: (3/log(4/3)) times the mean mass M_d of the levels 60..69 of the bac
 primitive cycles, as in predictions_D70.csv. Nothing is fitted or normalised. Colour: c.
 
 Usage:  python3 fig_absolute_mass.py [RESULTS_DIR] [OUTPUT_PDF]
-        defaults: ../results/landscape  ../docs/journal/crmath/fig1_absolute_mass.pdf
+        defaults: ../results/landscape  ../docs/fig_absolute_mass.pdf
 """
 import csv
 import math
@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 src = sys.argv[1] if len(sys.argv) > 1 else "../results/landscape"
-dst = sys.argv[2] if len(sys.argv) > 2 else "../docs/journal/crmath/fig1_absolute_mass.pdf"
+dst = sys.argv[2] if len(sys.argv) > 2 else "../docs/fig_absolute_mass.pdf"
 A, B = 60, 70
 KAPPA = 3 / math.log(4 / 3)
 
