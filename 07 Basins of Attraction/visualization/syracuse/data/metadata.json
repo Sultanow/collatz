@@ -1,0 +1,17 @@
+{
+  "method": "periodic geometric recurrence and full inverse FFT; no sampling",
+  "parameters": {
+    "n_max": 13,
+    "k_max": 60,
+    "corr_level": 10,
+    "d_max": 60,
+    "output": "/mnt/data/syracuse-visualization/data"
+  },
+  "python": "3.13.5",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "arithmetic": "IEEE float64 / complex128; consistency checks are not rigorous rounding bounds",
+  "max_parseval_abs_error": 4.9960036108132044e-15,
+  "max_projective_abs_error": 2.7755575615628914e-17,
+  "max_independent_abs_error": 1.3877787807814457e-17
+}
