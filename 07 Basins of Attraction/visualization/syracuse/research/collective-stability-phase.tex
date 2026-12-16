@@ -1,0 +1,112 @@
+% Farrior, Investigation 080 and phase-cancellation communication, 16 Dec. 2026.
+% Integrated with the angular-moment and real-carry arguments of the joint draft.
+\subsection{Collective stability and the affine phase-cancellation mechanism}\label{sec:collective-stability-phase}
+Farrior's Investigation 080 (communication of 16 December 2026) gives a quantitative stability inequality and a two-threshold renewal bound for the actual collective collision product. We record these independently of the candidate real-carry estimate, and connect Farrior's earlier affine phase diagnostics to the angular moments of the joint manuscript. The claims of novelty in the comparative audit remain subject to a literature and priority review.
+
+\subsubsection*{Two independent density thresholds and a collective renewal bound}
+For an affine isometry $h$ and $s,r>0$, set
+\[
+ D_h(s,r)=\int f(x)f(hx)\ind_{\{f(x)>s,\,f(hx)>r\}}\,dm(x),
+ \qquad D(s,r)=\sum_{j\geq1}w_jD_{g_{2j}}(s,r).
+\]
+Here $D(s,r)$ is a \emph{density-threshold} quantity, distinct from the historical-maximum collision tail $\mathcal D(b)$. Tonelli's theorem gives, for $\delta>0$,
+\[
+ J_{1+\delta}=\delta^2\int_0^\infty\int_0^\infty
+ s^{\delta-1}r^{\delta-1}D(s,r)\,ds\,dr,
+\]
+with equality also for extended integrals.
+\begin{proposition}[Diagonal density-weighted tail criterion]\label{prop:diagonal-weighted-tail}
+Assume $f\in L^q$ for all $1\leq q<2$. If $D(s,s)=O(s^{-\gamma})$ for some $\gamma>0$ as $s\to\infty$, then $J_p<\infty$ for every $1<p<1+\gamma/(2+\gamma)$.
+\end{proposition}
+\begin{proof}
+On the weighted product space with measure $d\nu(j,x)=w_j\,dm(x)$ write $G(j,x)=G_j(x)=f(x)f(g_{2j}x)$ and $T(S)=\int_{G>S}G\,d\nu$. For $S\geq1$ and $0<a<1/2$, the part where both factors exceed $S^a$ has weighted integral at most $D(S^a,S^a)$. Otherwise at least one factor is at most $S^a$ and the other exceeds $S^{1-a}$. The $L^q$ moment and Haar invariance give
+\[
+ T(S)\ll S^{-a\gamma}+S^{a-(1-a)(q-1)}.
+\]
+Take $a=1/(2+\gamma)$ and $q<2$ sufficiently close to two. This yields $T(S)=O(S^{-\beta})$ for any $\beta<\gamma/(2+\gamma)$. Applying the layer formula to $\int G^{1+\delta}\,d\nu=\delta\int_0^\infty S^{\delta-1}T(S)\,dS$ proves the claim. The integral near zero is finite since $J_1<\infty$, which follows here from the diagonal-tail assumption at $s=1$ and the mass-one bound for each factor on the complement of the simultaneous tail (or by taking a larger fixed $s$).
+\end{proof}
+\begin{proposition}[Collective two-threshold renewal inequality]\label{prop:collective-threshold-renewal}
+Let $0<\varepsilon<1$ and let $q_a,t_b>0$ be allocation sequences each summing to one. Write $A_a=3\cdot2^{-a}$ and $F_a(y)=(1+3y)/2^a$. Then
+\[
+ D_h(s,r)\leq \frac{3}{(1-\varepsilon)^2}
+ \sum_{(a,b)\ \mathrm{admissible}}2^{-a-b}
+ D_{h_{a,b}}\left(\frac{\varepsilon q_as}{A_a},
+                    \frac{\varepsilon t_br}{A_b}\right),
+\]
+where $h_{a,b}=F_b^{-1}hF_a$ is as in the positive affine recursion.
+\end{proposition}
+\begin{proof}
+In the density equation write $f=\sum_a h_a$, with $h_a=A_a\ind_{F_a(\Zthree)}f\circ F_a^{-1}$. On $\{f>s\}$ the discarded mass of the branches $h_a\leq\varepsilon q_as$ is at most $\varepsilon s<\varepsilon f$. Thus the retained branch sum is at least $(1-\varepsilon)f$. Apply the same inequality at $hx$, multiply, drop the original two threshold indicators after retaining the branch thresholds, and integrate. Nonnegative summation and the substitution $x=F_a(y)$ yield the stated weights. The inequality includes the aggregate cross interactions; its threshold rescaling and penalty $(1-\varepsilon)^{-2}$ cannot be ignored when seeking a closed moment estimate.
+\end{proof}
+
+\subsubsection*{A general collective stability modulus}
+Write $G_n(j,x)=G_{n,j}(x)$, $\mathcal L_n=\|G_n-G\|_{L^1(\nu)}$ and $\epsilon_n=\|f_n-f\|_1$. We use $\mathcal L_n$, rather than $\Delta_n$, to distinguish the product approximation error from the signed energy increment.
+\begin{proposition}[Collective stability, Farrior]\label{prop:collective-stability}
+Assume $J_1<\infty$ and the cylinder-overlap inequality of Lemma~\ref{lem:overlap-jmd}. For all $S,R>0$,
+\begin{align*}
+ \mathcal L_n&\leq \tfrac43R\epsilon_n+\tfrac{8S}{3R}
+                 +T(S)+2\eta^{-1}T(\eta S/2),\\
+ \mathcal L_n&\leq \tfrac{8\sqrt2}{3}\sqrt{S\epsilon_n}
+                 +T(S)+2\eta^{-1}T(\eta S/2).
+\end{align*}
+\end{proposition}
+\begin{proof}
+On the weighted product space $G_n\leq\eta^{-1}P_nG$, where the shift index is retained in the filtration. On $\{G_n>S\}$, decompose $G=G\ind_{G\leq\eta S/2}+G\ind_{G>\eta S/2}$. The first conditional expectation is at most $\eta S/2$; hence $G_n\leq2\eta^{-1}P_n(G\ind_{G>\eta S/2})$ on that event. Integration gives $\int_{G_n>S}G_n\,d\nu\leq2\eta^{-1}T(\eta S/2)$. On the set where all four individual density factors are at most $R$, expand the product difference to obtain the bound $\tfrac43 R\epsilon_n$ on its integral. The complement has measure at most $8/(3R)$ by Markov's inequality and mass one. There $|G_n-G|\leq S+G_n\ind_{G_n>S}+G\ind_{G>S}$, which gives the first inequality. Optimize in $R$ to obtain the second (the case $\epsilon_n=0$ is immediate).
+\end{proof}
+In particular, for $\alpha>0$, finite logarithmic collision entropy $\int G[\log(1+G)]^\alpha\,d\nu<\infty$ implies $T(S)=o((\log S)^{-\alpha})$. Taking $S=n$ and invoking Tao's approximation gives $\mathcal L_n=o((\log n)^{-\alpha})$, hence the same rate for $|E_{n+1}-I|$. If $J_{1+\delta}<\infty$, the bound $T(S)\leq J_{1+\delta}S^{-\delta}$ and optimization recover the exponent $\delta/(1+2\delta)$ of Proposition~\ref{prop:collision-moment-rate}. The modulus also applies without a power or logarithmic moment hypothesis. These criteria do not independently establish a higher moment.
+
+One refinement uses the individual $L^q$ regularity: for fixed $1<q<2$, the exceptional set in the proof has measure $O_q(R^{-q})$ uniformly in $n$. Therefore optimization gives, for $\delta>0$ and $J_{1+\delta}<\infty$,
+\[
+ \mathcal L_n\ll_{q,\delta}\epsilon_n^{q\delta/(1+(q+1)\delta)}.
+\]
+Indeed the $R$-dependent bound becomes $O_q(R\epsilon_n+SR^{-q})$; balancing these terms and then $S^{-\delta}$ yields the displayed exponent. Constants can also depend on $f,\eta,J_{1+\delta}$. This refines the modulus under the extra individual regularity, but is not needed for the superpolynomial conclusion.
+
+\subsubsection*{Farrior's phase diagnostics and an exact quarter-energy identity}
+For $n\geq1$, define the signed primitive affine correlation
+\[
+ B_n(h)=\int (Q_nf)(x)(Q_nf)(h(x))\,dm(x).
+\]
+With the positive Fourier convention $\chi_n(\xi)=\E e(\xi S_n/3^n)$, set
+\begin{align*}
+ \mathsf A_n&=\sum_{\xi\in R_n^\times}|\chi_n(\xi)||\chi_n(4\xi)|,\\
+ \mathsf B_n&=\operatorname{Re}\sum_{\xi\in R_n^\times}\chi_n(\xi)\overline{\chi_n(4\xi)},\\
+ \mathsf P_n&=\operatorname{Re}\sum_{\xi\in R_n^\times}\chi_n(\xi)\overline{\chi_n(4\xi)}e(-\xi/3^n).
+\end{align*}
+Finite Fourier inversion gives $\mathsf B_n=B_n(x\mapsto4x)$ and $\mathsf P_n=B_n(g_2)=M_n(1)$. The real part is redundant by conjugate symmetry. The magnitudes satisfy $|\mathsf P_n|,|\mathsf B_n|\leq\mathsf A_n\leq E_n$ by Cauchy--Schwarz. Farrior's December 15 priority audit observed numerically that the magnitude sum is substantial while the twisted sum is much smaller. His exact decomposition, for independent Syracuse variables $Y',Z$ with the same law as $Y$, is
+\[
+ \operatorname{Law}(4Y)=\tfrac12\operatorname{Law}(2+6Y')
+   +\tfrac14\operatorname{Law}(1+3Y')+\tfrac14\operatorname{Law}(Z).
+\]
+It follows by splitting the initial geometric exponent into $1$, $2$, and at least $3$, using geometric memorylessness. This explains a distinguished quarter component but alone does not identify the contribution of the other components to the primitive correlation.
+
+\begin{proposition}[Quarter-energy component and angular remainder]\label{prop:quarter-energy-phase}
+For $n\geq2$, extend $M_n$ to integer $j$ by $M_n(0)=E_n$ and $M_n(-j)=M_n(j)$. Then
+\begin{align*}
+ \mathsf B_n&=\sum_{j\in\Z}4^{-|j-1|}M_{n-1}(j)\\
+ &=\tfrac14E_{n-1}+\tfrac{17}{8}\sum_{j\geq1}w_j M_{n-1}(j)
+ =\tfrac14E_{n-1}+\tfrac{17}{8}(E_n-E_{n-1}).
+\end{align*}
+Consequently $\mathsf B_n\to I/4$ whenever $I<\infty$, and $\mathsf P_n\to0$. Under the higher-moment hypothesis of Proposition~\ref{prop:collision-moment-rate}, for each $A>0$,
+\[
+ \mathsf B_n=I/4+O_A(n^{-A}),\qquad
+ \mathsf P_n=O_A(n^{-A}).
+\]
+\end{proposition}
+\begin{proof}
+Subtract the positive pair recursion at consecutive levels (valid for $n\geq2$). For $h(x)=4x$ the admissible pairs have $b-a$ even and their descendant is $g_{b-a+2}$. For a fixed even difference $d=b-a$, the summed weight is $2^{-|d|}$, including weight one at $d=0$. Substitute $d=2(j-1)$ and use the angular-moment identity. The $j=0$ term gives the quarter-energy component. Pairing positive and negative indices, the coefficient is $4^{-|j-1|}+4^{-|j+1|}=(17/8)w_j$ for $j\geq1$. Finally the angular increment formula identifies the weighted sum with $E_n-E_{n-1}$. The qualitative assertions follow from Theorem~\ref{thm:qualitative-limit}. For the rates use Proposition~\ref{prop:collision-moment-rate}, which controls the weighted $L^1$ errors and hence $|M_n(1)|$, and the energy errors at two consecutive levels. In particular these rates follow from Corollary~\ref{cor:carry-superpolynomial} subject to verification of its proof inputs.
+\end{proof}
+\begin{table}[htbp]
+\centering\small
+\caption{Farrior's phase-cancellation diagnostics, independently recomputed by the finite cyclic probability filter and FFT. The entries are rounded floating-point values, not interval certificates.}
+\label{tab:farrior-phase}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $E_n$ & $\mathsf A_n$ & $\mathsf B_n$ & $\mathsf P_n$ & $|\mathsf P_n|/\mathsf A_n$\\
+\midrule
+8 & .465921 & .359080 & .117286 & .002174 & .006054\\
+10 & .467387 & .356373 & .118212 & .001683 & .004722\\
+13 & .469615 & .353839 & .118667 & .001266 & .003578\\
+\bottomrule
+\end{tabular}
+\end{table}
+The values of $\mathsf A_n/E_n$ at the displayed levels are approximately $.771,.762,.753$. No limit of this magnitude ratio is inferred. The exact quarter identity also implies $\liminf\mathsf A_n\geq I/4$ when $I<\infty$. Hence $|\mathsf P_n|/\mathsf A_n\to0$, providing an asymptotic statement of phase cancellation in the precise sense of the ratio of the twisted sum to its absolute-value majorant. Under the higher-moment hypothesis this ratio is superpolynomially small. The magnitude ratio near three quarters is still only a finite observation, and neither the signed nor the unsigned Fourier diagnostics alone establish higher collision integrability. This also separates the rate for an integrated angular mode from regulation of high-density collision populations.

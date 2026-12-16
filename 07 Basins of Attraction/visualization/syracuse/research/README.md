@@ -1,16 +1,14 @@
-# Syracuse energy research extensions
+# Farrior Investigation 080 and phase-cancellation update
 
-Experimental tools accompanying the December 2026 working draft. No asymptotic conclusion or machine-checked proof is asserted here. Run from this directory; the angular diagnostics read the original visualization toolkit's `../data` directory.
+Source: Joshua Farrior's two emails, 16 December 2026; new integration and exact quarter-energy identity in the joint draft. Priority audit remains pending.
 
-```bash
-python certified_energy.py --self-test
-python conditioned_energy.py --self-test
-python certified_energy.py --levels 8 --D 56 --A 16 --terminal 7
-python certified_energy.py --levels 8 10 13 20 50 200 --D 24 --A 12 --beam 512 --terminal 4
-python conditioned_energy.py --n-max 9 --s-max 30 > conditioned.csv
-python angular_moments.py --data ../data --output angular_moments.csv
-```
+## Overleaf
+- Upload `collective-stability-phase.tex` into `research/` and add `\input{research/collective-stability-phase}` immediately after `\input{research/binary-carry-renewal}` in main.tex.
+- Optional: replace `research/binary-carry-renewal.tex` with the supplied version ONLY if there have been no intervening edits. Otherwise replace the Hellinger-weight sentence in Proposition 13.23 manually. The supplied replacement changes only that sentence to an explicit pathwise inequality; it does not change the mathematical hypotheses.
+- Existing labels from the main draft: `lem:overlap-jmd`, `prop:collision-moment-rate`, `thm:qualitative-limit`, `cor:carry-superpolynomial`. Recompile twice to resolve cross-references.
+- The isolated LaTeX test uses stub labels for these external references. No full manuscript build or live edit was possible because Overleaf still rejects the project_id argument.
+- The current statement of the quantitative theorem remains under independent verification. Do not mark the new conditional rates unconditional.
 
-Python 3.10+ and NumPy for the composition counter. Exact-rational certificates use an unconditional Cauchy–Schwarz collision bound and charge every omitted transition or state. The dense terminal method is deliberately limited to level seven. At depth 200 the beam interval is enormous: running at high depth is not the same as resolving energy there. The conditional benchmark uses exact composition counts and the coarse projection of the SAME conditional law. The angular diagnostics use floating-point exports, not certified rounding bounds. Existing visualization data are pinned at commit c94f129628d627691d8fdecea94af8acf8748c87.
-
-The Lean file is an uncompiled specification scaffold, not a formalization of the Syracuse theorem. See blueprint.md. Independent proof and priority review remain necessary.
+## Reproduction
+`OPENBLAS_NUM_THREADS=1 python verify_phase.py`
+Requires Python, NumPy, SciPy. `syracuse_law.py` reuses the previously published finite cyclic filter; `verify_phase.py` compares Fourier sums against direct signed density dot products, and checks the signed affine recursion. Numerical results are float64, not interval certificates. The identity was also checked in its simplified quarter-energy form at levels 2–13 to absolute tolerance 1e-12.

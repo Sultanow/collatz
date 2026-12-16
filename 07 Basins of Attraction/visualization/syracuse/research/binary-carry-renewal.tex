@@ -135,7 +135,13 @@ If there are at most $\zeta B$ unequal steps, there are at most $\zeta B$ bad co
 \]
 where $H(z)=-z\log z-(1-z)\log(1-z)$. The binomial sum bound follows by the usual entropy estimate for $0<\zeta<1/2$. Choose $\zeta$ so small that $H(\zeta)+\zeta\log(4/\gamma)\leq-\tfrac12\log\gamma$, and set $c_H=-\tfrac12\log\gamma>0$. The endpoint restriction for actual pairs and $V_0\geq0$ allow the extra potential factor to be removed at cost $\exp((4|j|+3)\log2/K)$. This gives the exponential estimate for their normalized Hellinger mass, since $B\geq m/K-1$.
 
-To transfer to word pairs, use the partial matching argument of Proposition~\ref{prop:fixed-carry-hellinger}. Each aligned residue determines the entire compared bit path and hence the stripped state at its endpoint. The actual-pair prefixes lie in the event of not being killed, with the endpoint bound and the stated discordance count. Their unnormalized Hellinger mass is at most the normalized mass because $\lambda^r\leq1$. The fixed initial output-prefix weight costs at most one. Finally multiply by the exact cylinder factor $3^{-(l-k)/2}$. These steps prove \eqref{eq:sparse-carry-saving}.
+To transfer to word pairs, use the partial matching argument of Proposition~\ref{prop:fixed-carry-hellinger}. Each aligned residue determines the entire compared bit path and hence the stripped state at its endpoint. The actual-pair prefixes lie in the event of not being killed, with the endpoint bound and the stated discordance count. More explicitly, a compared path $\omega$ with $s(\omega)$ discordances has raw Hellinger weight $h(\omega)$ and normalized path probability $p_H(\omega)=\lambda^{-s(\omega)}h(\omega)$. Thus, for the set $\mathcal A$ of actual-pair paths satisfying $s(\omega)\leq\zeta B$ and the endpoint restriction,
+\[
+ \sum_{\omega\in\mathcal A}h(\omega)
+ =\sum_{\omega\in\mathcal A}\lambda^{s(\omega)}p_H(\omega)
+ \leq\sum_{\omega\in\mathcal A}p_H(\omega).
+\]
+Here $0<\lambda<1$ and each actual discordance count is nonnegative. The normalized sum on the right is bounded by the preceding block estimate after removing the potential factor via the endpoint bound; no lower bound on $s(\omega)$ is used. The fixed initial output-prefix weight costs at most one. Finally multiply by the exact cylinder factor $3^{-(l-k)/2}$. These steps prove \eqref{eq:sparse-carry-saving}.
 \end{proof}
 
 \begin{theorem}[Power-saving cylinder overlaps]\label{thm:carry-overlap-power}
