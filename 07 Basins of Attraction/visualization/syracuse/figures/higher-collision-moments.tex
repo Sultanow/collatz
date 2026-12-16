@@ -1,0 +1,34 @@
+% All coordinates from the finite-depth diagnostics, rounded for plotting.
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{.53\linewidth}
+\centering\small (a) Higher collision moments\par
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5.8cm,xlabel={Level $n$},ylabel={$J_p^{(n)}$},ymode=log,grid=major,xtick={1,5,9,13,17},tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize,draw=none,at={(.02,.98)},anchor=north west},mark size=1.2pt]
+\addplot[black,mark=none,thick] coordinates {(1,0.476190476) (2,0.46157468) (3,0.464214408) (4,0.46551492) (5,0.466168761) (6,0.46549143) (7,0.46592112) (8,0.466659146) (9,0.467387418) (10,0.468168634) (11,0.46894138) (12,0.469614914) (13,0.470254334) (14,0.470827781) (15,0.471351643) (16,0.471820155) (17,0.472233457)};
+\addlegendentry{$p=1$}
+\addplot[teal,mark=*,thick] coordinates {(1,0.494155458) (2,0.487946861) (3,0.498483121) (4,0.506699995) (5,0.512861939) (6,0.516604149) (7,0.521026256) (8,0.525307038) (9,0.529131672) (10,0.532654542) (11,0.535862174) (12,0.53868116) (13,0.541232498) (14,0.543504228) (15,0.545546602) (16,0.54737163) (17,0.548996529)};
+\addlegendentry{$p=1.05$}
+\addplot[blue,mark=square*,thick] coordinates {(1,0.573810993) (2,0.618859631) (3,0.682938949) (4,0.745933177) (5,0.802974464) (6,0.854402973) (7,0.906405818) (8,0.957387643) (9,1.00653865) (10,1.05410441) (11,1.10008144) (12,1.14416226) (13,1.18661584) (14,1.22735263) (15,1.26653479) (16,1.30415772) (17,1.34024185)};
+\addlegendentry{$p=1.25$}
+\addplot[orange!80!black,dashed,mark=triangle*,thick] coordinates {(1,0.621076818) (2,0.707027367) (3,0.819310283) (4,0.939350539) (5,1.05738216) (6,1.17415612) (7,1.29829608) (8,1.42755039) (9,1.56068685) (10,1.69787361) (11,1.83913369) (12,1.98381249) (13,2.13223716) (14,2.28415475) (15,2.43983057) (16,2.59917835) (17,2.76215617)};
+\addlegendentry{$p_*$}
+\addplot[red!65!black,mark=none,thick] coordinates {(1,0.693847011) (2,0.85753754) (3,1.07218301) (4,1.32933213) (5,1.61330068) (6,1.93046159) (7,2.2998616) (8,2.72441815) (9,3.20946101) (10,3.76275216) (11,4.3938395) (12,5.1115077) (13,5.92774654) (14,6.85507383) (15,7.90921132) (16,9.10689939) (17,10.467246)};
+\addlegendentry{$p=1.50$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.44\linewidth}
+\centering\small (b) Balanced density tail\par
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5.8cm,xlabel={Threshold $t$},ylabel={$t^2\mathcal B_n(t)$},xmode=log,ymode=log,log basis x=2,xtick={2,8,32,128,512},xticklabels={2,8,32,128,512},grid=major,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize,draw=none,at={(.98,.98)},anchor=north east},mark size=1.4pt]
+\addplot[gray,dashed,mark=square*,thick] coordinates {(2,0.0206095476) (4,0.0117928341) (8,0.00707238826) (16,0.00474746095) (32,0.00256919885) (64,0.00256911554) (128,0.00513823109)};
+\addlegendentry{$n=13$}
+\addplot[teal,mark=*,thick] coordinates {(2,0.0196884642) (4,0.0115408785) (8,0.0068790115) (16,0.00423704415) (32,0.00260435237) (64,0.00163402936) (128,0.00126870581) (256,0.000761223292) (512,0.00101495923)};
+\addlegendentry{$n=17$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Finite higher collision moments and balanced simultaneous-density tails. Zero tail values are omitted on the logarithmic axis. The threshold $p_*$ is the single-self-loop obstruction, not a proved phase boundary. Both panels use floating-point diagnostics; they do not establish uniform integrability or a power-saving tail.}
+\label{fig:higher-collision-moments}
+\end{figure}

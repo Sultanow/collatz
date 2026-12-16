@@ -1,0 +1,164 @@
+% Proposed 16 December 2026 extension. Insert after research/qualitative-limit.
+\subsection{Higher collision moments: numerical diagnostics and positive record-tail reduction}
+\label{sec:higher-collision-moments}
+We retain the weights $w_j=2\,4^{-j}$ and write $G_{n,j}=f_n(f_n\circ g_{2j})$, $G_j=f(f\circ g_{2j})$, and $J_p^{(n)}=\sum_jw_j\int G_{n,j}^p\,dm$. The following results distinguish exact consequences of the overlap and stopped-shell estimates from finite numerical evidence. In particular no higher-moment finiteness is assumed or asserted in the open interval.
+
+\begin{proposition}[Finite-depth moment dichotomy]\label{prop:moment-dichotomy}
+For every $p\geq1$, either $J_p<\infty$, in which case $J_p^{(n)}\to J_p$ and $\sup_n J_p^{(n)}\leq\eta^{-p}J_p$, or $J_p=\infty$, in which case $J_p^{(n)}\to+\infty$. Thus a finite lower limit of the finite-depth moments is equivalent to finiteness of $J_p$.
+\end{proposition}
+\begin{proof}
+On the finite product measure $m\otimes\sum_j w_j\delta_j$, the functions $G_{n,j}^p$ converge almost everywhere to $G_j^p$. Fatou gives $J_p\leq\liminf_n J_p^{(n)}$. If $J_p$ is finite, Lemma~\ref{lem:overlap-jmd} and conditional Jensen give $G_{n,j}^p\leq\eta^{-p}P_n(G_j^p)$. On this product space the right-hand side is a uniformly integrable martingale, with the discrete index retained in the filtration. Vitali proves convergence in $L^1$ and hence convergence of the moments. Integration gives the uniform bound. The infinite case follows directly from Fatou.
+\end{proof}
+
+\subsubsection*{Powered pair branches and a finite first-return pressure}
+For an affine isometry $h$ write $C_p(h)=\int [f(x)f(h(x))]^p\,dm(x)$ and similarly $C_{p,n}(h)$ with $f_n$. If $(a,b)$ is compatible with $h$, the contribution to $f(x)f(h(x))$ on the cylinder of branch $a$ is
+\[
+ Z_{a,b}(x)=9\,2^{-a-b}\,\ind_{F_a(\Zthree)}(x)
+     (f(f\circ h_{a,b}))(\psi_a(x)),
+\]
+where $F_a(y)=(1+3y)/2^a$, and the incompatible terms vanish. The product is the sum of these contributions. Thus its powered diagonal terms have integral weights
+\begin{equation}\label{eq:powered-pair-weights}
+ w_p(a,b)=3^{2p-1}2^{-p(a+b)}.
+\end{equation}
+Superadditivity of the $p$th power gives the \emph{lower} transfer inequality
+\[
+ C_p(h)\geq\sum_{a,b}w_p(a,b)C_p(h_{a,b}),\qquad p\geq1,
+\]
+and the corresponding finite-depth inequality. The missing positive cross terms cannot be discarded in an upper estimate. In particular the available $L^q$ estimates for $q<2$ do not bound an arbitrary product of total degree $2p>2$ via H\"older. Also $3^p/(2^p-1)>1$, not less than one. The single-branch self-loop at $h_0(y)=2y+1$ has powered weight $(9/4)^p/3$, less than one for $p<p_*$. This does not imply contraction of the entire powered transfer. Nor does convolution with the atomic geometric kernel $K=\sum_{j\geq1}w_j\delta_{-j}$ give an unrestricted $L^r$-to-$L^{r'}$ smoothing estimate for $1<r<2$, $r'=r/(r-1)$: for nonnegative $v$, $K*v\geq\tfrac12 v(\cdot+1)$, so such an estimate would imply the false embedding $L^r\subset L^{r'}$. Any improvement must exploit the specific arithmetic of $f$.
+
+For a finite prefix-free family $\mathcal L$ of exact first-return paths at $h_0$, define
+\[
+ B_{\mathcal L}(p)=\sum_{(A,B)\in\mathcal L}
+      3^{(2p-1)k}2^{-p(D_A+D_B)},
+ \qquad k=|A|_{\rm len}=|B|_{\rm len}.
+\]
+Here $D_A,D_B$ are division totals, and the length notation in this display refers to the number of exponents. Exact return forces $D_A=D_B$.
+\begin{proposition}[First-return pressure obstruction]\label{prop:moment-pressure}
+If $B_{\mathcal L}(p)>1$ for some $p>1$, then $J_p=\infty$. Moreover, if all retained path lengths are at most $L$, then $C_{p,n}(h_0)\geq c\,B_{\mathcal L}(p)^{n/L}$ for some $c>0$ and all $n\geq0$. The finite family of 294 first returns described below gives the strict obstruction
+\[
+ J_p=\infty\quad\text{for all }p\geq\frac{5419}{4000}=1.35475<p_*.
+\]
+\end{proposition}
+\begin{proof}
+Expand the positive branch-pair product down the finite tree until the selected first returns. These paths are prefix-free as pairs of words, so their positive contributions sum to at most the initial product, whether or not their spatial cylinders overlap. Superadditivity of the power gives
+$C_p(h_0)\geq B_{\mathcal L}(p)C_p(h_0)$. The overlap lemma gives $C_p(h_0)>0$, and $g_2F_2=F_1h_0$ implies $C_p(g_2)\geq(9/8)^p C_p(h_0)/3$. Thus finite $J_p$ contradicts pressure greater than one. At finite depth, the same stopped expansion gives $C_{p,n}(h_0)\geq\sum_{\ell=1}^L b_\ell(p)C_{p,n-\ell}(h_0)$ for $n\geq L$. Put $r=B_{\mathcal L}(p)^{1/L}$; then $\sum_\ell b_\ell(p)r^{-\ell}\geq1$. Induct from the positive initial values $0\leq n<L$ (positivity follows from the self-loop and $f_0=1$). The last assertion follows from the exact finite pressure certificate below and monotonicity of integrability exponents on the finite weighted measure.
+\end{proof}
+
+\paragraph{Exact finite certificate.} We use the word-numerator test of the exact-return analysis: at fixed length $k$ and total $D$, put $\Gamma_A=2^D S(A)$. A return requires $\Gamma_B=2\Gamma_A+2^D-3^k$. The numerator is injective at fixed $k,D$. Enumerate $k\leq8$, $k\leq D\leq k+14$, verify every candidate by rational affine transitions, and reject paths with an earlier exact return. The numbers at lengths $1,2,3,4,5,6,7,8$ are $1,0,0,0,1,9,52,231$. For $p_0=5419/4000$ the grouped counts $N_{k,D}$ give
+\[
+ B_{\mathcal L}(p_0)=\sum_{k,D}N_{k,D}\,3^{(2p_0-1)k}2^{-2p_0D}.
+\]
+For every group, a dyadic lower numerator $l_{k,D}$ with denominator $S=2^{80}$ is verified by the exact integer inequality
+\[
+ l_{k,D}^{2000}2^{5419D}\leq3^{3419k}S^{2000}.
+\]
+The sum of these lower bounds is
+\[
+ B_{\mathcal L}(p_0)\geq
+ \frac{1208926380378921804632004}{1208925819614629174706176}>1.
+\]
+The strict comparison $p_0<p_*$ is equivalent to $3^{6838}<2^{10838}$, also an integer comparison. The companion scripts enumerate the paths and verify the integer certificate. The finite pressure equation has a numerical root near $1.354749428$; that root is not used as a certified threshold. The improvement over the single-loop obstruction is small but strict, and demonstrates that $p_*$ is not the exact integrability boundary. Neither the finite pressure test nor its failure supplies an upper bound on the collective moment.
+
+\subsubsection*{Equivalent positive historical-maximum collision target}
+For $b\geq1$ let $\sigma_b$ be the subdensity of the event $M_\infty\leq b$ in the stopped-shell construction, and put $r_b=f-\sigma_b$. The mass of $r_b$ is at most $1/b$ by the nonnegative martingale maximal inequality for the original multiplier $A_k$. Define the positive collision tail
+\begin{equation}\label{eq:record-collision-tail}
+ \mathcal D(b)=\sum_{j\geq1}w_j\int r_b(x)r_b(g_{2j}(x))\,dm(x).
+\end{equation}
+Under the uniform-energy theorem, $\mathcal D(b)\leq J_1<\infty$ and $\mathcal D(b)\to0$ as $b\to\infty$ by monotone convergence of the underlying subdensities and dominated convergence. The question is whether this decay has any positive power.
+
+\begin{lemma}[Cap norms at arbitrary threshold]\label{lem:arbitrary-cap-norm}
+Under the arithmetic spacing and mixing estimates of the stopped-shell framework, for every finite $r\geq1$,
+\[
+ \|\sigma_b\|_r\ll_r b^{1-1/r}\qquad(b\geq1).
+\]
+\end{lemma}
+\begin{proof}
+The proof of Lemma~\ref{lem:capped-sup} extends to arbitrary $b$: a capped word at length $m$ has real offset $B_w\leq bm/3$ and amplitude at most $b$. At fixed total and cylinder, offset spacing gives $A_w N\leq b+bm/3$. Sum over at most $8m$ totals; the exponential Markov bound for the remaining totals is unchanged. Hence $\|P_m\sigma_b\|_\infty\ll b(m+1)^2$. The proof of Lemma~\ref{lem:capped-mix} is uniform for all $b\geq1$, since the late-crossing probability is bounded by $b^{-s}q(s)^{\lfloor m/2\rfloor+1}/(1-q(s))$ for any fixed $0<s<1$, and the prefix mass is at most one. In particular $\|Q_m\sigma_b\|_1\ll_A(m+1)^{-A}$ uniformly in $b$. Interpolating with the displayed finite-density bound and choosing the mixing exponent sufficiently large gives
+$\|Q_m\sigma_b\|_r\ll_r b^{1-1/r}(m+1)^{-2}$.
+Sum the increments, using $P_0\sigma_b\leq1$ and identification of the $L^r$ limit by $L^1$ convergence.
+\end{proof}
+
+\begin{theorem}[Equivalent positive-tail criteria]\label{thm:positive-tail-criteria}
+Assume the stopped-shell estimates and $f\in L^q$ for all $1\leq q<2$. The following are equivalent:
+\begin{enumerate}
+\item $J_p<\infty$ for some $p>1$;
+\item for some $\delta>0$, the balanced high-density collision tail satisfies
+\[
+ \mathcal B(t):=\sum_jw_j m\{f>t,\ f\circ g_{2j}>t\}
+       \ll t^{-2-\delta};
+\]
+\item for some $\kappa>0$, $\mathcal D(b)\ll b^{-\kappa}$.
+\end{enumerate}
+Any one of these estimates implies the superpolynomial convergence conclusion of Proposition~\ref{prop:collision-moment-rate}.
+\end{theorem}
+\begin{proof}
+If $J_p<\infty$, the product on the balanced event exceeds $t^2$, so $\mathcal B(t)\leq J_p t^{-2p}$. For the converse, work on the same finite weighted product space and choose $q<2$ sufficiently close to two. For $0<\beta<1$, the event $G_j>t$ lies in the union of the balanced event at $t^\beta$ and the event that at least one factor exceeds $t^{1-\beta}$. Markov and the assumed balanced bound give
+\[
+ \sum_jw_j m\{G_j>t\}\ll t^{-\beta(2+\delta)}+t^{-q(1-\beta)}.
+\]
+Take $\beta=q/(q+2+\delta)$. The resulting exponent $q(2+\delta)/(q+2+\delta)$ is greater than one for $q$ sufficiently close to two. The layer-cake formula yields finite $J_p$ for any $p$ strictly between one and this exponent.
+
+To prove that a power bound for $\mathcal D$ implies the balanced bound, note that if both factors of $f$ exceed $t$ and both capped factors are at most $t/2$, then both $r_b$ factors exceed $t/2$. Consequently, by Haar preservation, Markov and Lemma~\ref{lem:arbitrary-cap-norm},
+\[
+ \mathcal B(t)\leq\tfrac43m\{\sigma_b>t/2\}+4t^{-2}\mathcal D(b)
+ \ll_r b^{r-1}t^{-r}+t^{-2}\mathcal D(b).
+\]
+Choose $b=t^{1/2}$ and a fixed $r\geq3+\kappa$ to obtain $\mathcal B(t)\ll t^{-2-\kappa/2}$.
+
+Finally assume $J_p<\infty$. Split the integral defining $\mathcal D(b)$ according to whether $r_b(x)>u$. On the complement the integrand is at most $u f(g_{2j}(x))$; on the exceptional set use H\"older with the dominating product $G_j$, whose $p$-moment is finite. Since $\|r_b\|_1\leq b^{-1}$ and $\sum_jw_j=2/3$, this gives
+\[
+ \mathcal D(b)\ll u+J_p^{1/p}(bu)^{-(p-1)/p}.
+\]
+Set $u=b^{-(p-1)/(2p-1)}$. This proves the required power bound and completes the equivalence.
+\end{proof}
+This criterion directly links the higher-moment problem to the positive stopped-shell construction. For dyadic $b$, $r_b$ is the sum of the amplitude shells $\sigma_{2^{s+1}}-\sigma_{2^s}$ with $2^s\geq b$. Alternatively, without a suffix cap, its first-passage expansion is
+\[
+ r_b=\sum_{w:\,\tau_b(w)=\ell(w)}A_w U_w f.
+\]
+Thus the open estimate is a power saving for the weighted collision mass of two large-maximum histories. Unlike the primitive increment bounds, it does not rely on cancellation of signed terms. Offset spacing controls multiplicities but has not yet been shown to give this power saving.
+
+\paragraph{Finite-depth version of the new tail target.}
+Write $r_{b,n}(x)=3^n\PP(S_n=x,\ M_n>b)$ on residue cylinders and $R_{b,n}$ for the limiting-law subdensity restricted to the same prefix event $M_n>b$. Thus $r_{b,n}=P_nR_{b,n}$, and $R_{b,n}\uparrow r_b$. Conditional on a length-$n$ word satisfying the event, the suffix has the unrestricted density $f$. Therefore the proof of Lemma~\ref{lem:overlap-jmd} applies to these restricted prefix mixtures and yields
+\[
+ \eta r_{b,n}(r_{b,n}\circ g_{2j})
+ \leq P_n(R_{b,n}(R_{b,n}\circ g_{2j}))
+ \leq P_n(r_b(r_b\circ g_{2j})).
+\]
+For every fixed $N$ and $n\geq N$, one has $P_nR_{b,N}\leq r_{b,n}\leq P_n r_b$. Martingale convergence and then $N\to\infty$ show $r_{b,n}\to r_b$ almost everywhere. Under $J_1<\infty$, the upper bound above is uniformly integrable on the weighted product space. Vitali now gives
+\[
+ \mathcal D_n(b):=\sum_j w_j\int r_{b,n}(r_{b,n}\circ g_{2j})\,dm
+ \longrightarrow \mathcal D(b),\qquad
+ \mathcal D_n(b)\leq\eta^{-1}\mathcal D(b).
+\]
+Consequently a uniform bound $\mathcal D_n(b)\ll b^{-\kappa}$ for all $n,b$ is equivalent to the corresponding bound for $\mathcal D(b)$. This is a finite-prefix positive collision problem, retaining the historical maximum of each word. It is not the same as the full moment experiment below.
+
+\subsubsection*{Numerical higher moments and simultaneous-density tails}
+The cyclic log-chart filter computes the complete geometric mixture for $v=f_n^p\circ\Lambda^{-1}$:
+\[
+ R_i=\sum_{j\geq1}2\,4^{-j}v_{i+j},\qquad
+ R_i=\tfrac12 v_{i+1}+\tfrac14 R_{i+1},\qquad
+ J_p^{(n)}=3^{-n}\sum_i v_iR_i.
+\]
+Indices are taken modulo $3^n$. We use the existing downward-rounded fixed-point probability recurrence with scale $2^{63}$ and double precision for powers and dot products. The block filter initializes with 32 future terms; in exact real arithmetic its boundary error in the moment is bounded by $(2/3)4^{-32}\max_i v_i^2$. The tail after 30 shifts is at most $(2/3)4^{-30}3^{-n}\sum_i v_i^2$ by Cauchy--Schwarz. These bounds refer to the rounded density and do not certify the fractional-power floating-point calculation. The eight moment series at levels 1--17 required 17.37 seconds and about 2.9 GiB peak resident memory on the recorded run. Forty independent full-period moment checks through level 5 agree within $1.33\cdot10^{-15}$; the $p=1$ outputs agree with the prior energy intervals to within $1.02\cdot10^{-14}$ in distance (double-precision comparison).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Higher collision moments at level 17. Quotients compare levels 17 and 16. These are floating-point diagnostics, not interval certificates.}
+\label{tab:higher-collision-moments}
+\begin{tabular}{rrrr}
+\toprule
+$p$ & $J_p^{(17)}$ & $J_p^{(17)}/J_p^{(16)}$ & Share from $j=1$\\
+\midrule
+1.00&0.472233&1.000876&77.38\%\\
+1.05&0.548997&1.002969&78.90\%\\
+1.15&0.801633&1.010738&82.71\%\\
+1.25&1.340242&1.027669&87.33\%\\
+1.35&2.661108&1.060633&91.98\%\\
+$p_*$&2.762156&1.062704&92.18\%\\
+1.36&2.879461&1.065044&92.41\%\\
+1.50&10.467246&1.149375&96.99\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+\input{figures/higher-collision-moments}
+The balanced density diagnostic uses the same filter with $v=\ind_{f_n\circ\Lambda^{-1}>t}$. At $n=17$, the scaled tail $t^2\mathcal B_n(t)$ decreases from approximately $0.01154$ at $t=4$ to $0.000761$ at $t=256$, then increases to $0.001015$ at $t=512$. This finite-depth behavior suggests testing the positive-tail criterion but gives no uniform power estimate. The moments at $p=1.05$ show comparatively small growth, whereas even several exponents below $p_*$ still grow appreciably. A finite-range fit of the old certified increments at levels 10--17 gives a geometric factor about $0.911$ (log-linear $R^2=0.983$), rather than the self-loop factor $3/4$; stretched-exponential and power fits on this short interval are also plausible. No asymptotic phase boundary, finite higher moment or quantitative convergence rate follows from these calculations.

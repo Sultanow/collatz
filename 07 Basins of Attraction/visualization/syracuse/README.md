@@ -1,28 +1,32 @@
-# Syracuse spectral visualization
+# Syracuse higher collision moments — 16 December 2026
 
-Companion code for *Uniform Fourier Energy and Spectral Regularity of the 3-Adic Syracuse Law* (Joshua Farrior and Eldar Sultanow). This replaces the earlier synthetic-data prototype. All numerical figures use computed finite-level Syracuse laws; the stopped-shell figure is an explanatory schematic.
+## Overleaf integration
+The live connector rejected its documented `project_id` argument at the backend, while the alternative `projectId` was rejected at the tool schema. No live project edits were made. This patch is a proposed extension for the Farrior–Sultanow manuscript following the existing qualitative-limit section. Upload:
 
-## Reproduction
+- `research/higher-collision-moments.tex`
+- `figures/higher-collision-moments.tex`
 
-```sh
-python -m pip install -r requirements.txt
-python compute.py --n-max 13 --k-max 60 --corr-level 10 --d-max 60 --output data
-python plot.py --data data --output figures --html
+In `main.tex`, immediately after `\input{research/qualitative-limit}` add:
+
+```latex
+\input{research/higher-collision-moments}
 ```
 
-The recursion uses `S_n = 2^{-a}(1+3 S_{n-1}') mod 3^n` and folds the geometric law exactly over the period `L=2*3**(n-1)`. Let `b[k]` be the mass of `1+3*S_{n-1}'` at `2**k mod 3**n`. Then `r[k]=(b[k+1]+r[k+1])/2`, with cyclic indices. The positive cyclic filter computes its unique solution; a full inverse FFT gives the Fourier coefficients with the positive exponential sign used in the paper. There is no Monte Carlo or deliberate geometric truncation. Computation is float64/complex128, not certified interval arithmetic. Checks: normalization, projective consistency, Parseval, and an independent period-sum implementation for levels 1–5. The full distribution requires O(3**n) memory and O(n*3**n) FFT arithmetic; n=13 is the default, not an asymptotic algorithm. Correlations use modular affine permutations and a dot product for each d. The plotted exponent window is not the whole spectrum, but E_n and the numerical global maximum are computed over all unit frequencies at each level. Conjugate partners tie; one representative in the first half of the discrete-log period is reported.
+The extension uses the existing theorem environments, macros and labels `lem:overlap-jmd`, `lem:capped-sup`, `lem:capped-mix`, `prop:collision-moment-rate`. No existing text is replaced. Update the abstract/status table after confirming the new propositions: finite-depth moment dichotomy; first-return pressure obstruction at p0=5419/4000; equivalent positive historical-maximum collision-tail criterion, with higher-moment finiteness still open. The patch and its figure were compiled in an isolated amsart harness with reference stubs, not the full live manuscript.
 
-## Export contract (CSV, UTF-8)
+## Reproduction (GitHub: visualization/syracuse/)
+The `research` folder contains the moment and simultaneous-density-tail calculations, exact return enumeration, integer certificate, checks and data. Copy these files into the existing research folder. `exact_return_cycles.py` is the unchanged helper from the previous return-cycle package; retain the identical existing file if already present. The old `energy_increment_reference.csv` is a copy of the prior certified integer_variation.csv used for the descriptive fits.
 
-- `fourier_coefficients.csv`: `n,xi,k,family,offset,real,imag,magnitude,energy_contribution,phase,is_global_max_tie`. Here `family=k` is a discrete-log coordinate, **not** an established mathematical clustering; `offset=k-n*log2(3)`. Frequencies are canonical and unique within each level, `xi=2**k mod 3**n`. `phase` in radians; `energy_contribution=abs(chi)**2`; the tie flag uses an absolute 1e-13 tolerance. For n=1..13 the export includes k=0..min(60,L-1).
-- `primitive_energy.csv`: `n,modulus,primitive_count,E_n,H2,max_magnitude,max_k_representative,max_xi,rms,mass_error,projective_max_error,parseval_abs_error,independent_max_error`. E_n is **unnormalized** sum over all primitive frequencies, not just exported window. RMS=sqrt(E_n/primitive_count). Independent error is blank above level 5.
-- `affine_correlations.csv`: `m,d,correlation,v3_d_over_2`. Correlation = `3**m * sum_x p_m(x)*p_m(g_d(x))`, where `g_d(x)=2**d*x+(2**d-1)/3`; even d=2..60, m=1..10.
-- `metadata.json`: parameters, arithmetic and consistency residuals. Record the Git commit used in any public paper release. No error residual here is a rigorous rounding certificate.
+```sh
+cd research
+g++ -O3 -march=native -fopenmp -std=c++17 higher_collision.cpp -o higher_collision
+OMP_NUM_THREADS=5 ./higher_collision 17 > higher_collision.csv
+OMP_NUM_THREADS=5 ./higher_collision 17 tails > higher_collision_tails.csv
+python moment_pressure.py
+python verify_higher_collision.py
+python fit_energy_increments.py
+```
 
-The plotting module accepts these same columns from alternate computation pipelines. Use only finite, nonnegative magnitudes, one row per (n,k), and consecutive levels for the heatmap; do not silently fill missing frequencies with zero. Future high-depth window-only exports must not claim global maxima or total E_n without a separate full-spectrum computation or proof. Do not mix those with the finite full-spectrum benchmark without labeling their scope.
+To compare with the previous energy intervals, optionally pass the previous ZIP to `verify_higher_collision.py` as the first argument. The exact return counts are produced by enumerating all compositions at k<=8, D<=k+14 and checking rational transitions. `verify_higher_collision.py` verifies all dyadic weight lower bounds by integer powers and their sum > 1, plus the strict comparison of p0 with p*. The pressure root near 1.354749428 is only a numerical diagnostic; the certified rational bound is 1.35475.
 
-## Figures
-
-`figures/` includes PDF and PNG exports: Fourier heatmap, 3D scatter, primitive energy, affine correlation heatmap and stopped-shell proof schematic. The HTML scatter is self-contained and rotatable offline. The line in the 3D plot joins computed maximizer representatives only as a visual guide. Figures are numerical evidence, not proof of convergence or of the uniform-energy theorem. The paper's mathematical review status is unchanged.
-
-Suggested repository destination: `07 Basins of Attraction/visualization/syracuse/`. The parent directory is already cited in the manuscript; update to a commit permalink after committing. Upload the figure PDFs into the Overleaf `figures/` folder. No binary upload via Overleaf MCP is assumed.
+The full moment calculation uses fixed-point input probabilities, double-precision powers, geometric block filtering with 32 future terms and double-precision reductions. The two error-bound columns refer to the mathematical filter and lag tail for the rounded density, not full rounding intervals. The tail diagnostic uses strict threshold tests on rounded densities. Neither finite experiment proves asymptotic bounds. The rate fit uses existing certified increment midpoints, not a new estimate of I. All proofs are proposed for joint verification; the stopped-shell theorem remains subject to expert review.
