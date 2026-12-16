@@ -1,33 +1,36 @@
-# Syracuse arithmetic partner rarity / reverse parity transfer
+# Syracuse binary carry renewal: proposed rate proof
 
-16 December 2026. Companion to the Farrior–Sultanow working manuscript (v10 framework). The new section proves an exact binary encoding of the tilted words, an affine Hellinger identity and a fixed-carry reduction. High-discordance and zero-discordance sectors have a power saving for suitable small regularization parameters. The sparse nonzero-discordance sector is **open**; neither the higher collision moment nor a convergence rate is proved.
+16 December 2026. Companion to the Farrior–Sultanow manuscript, following Sections 13.5–13.7 (v11). **New proposed mathematical proof, not externally refereed.** Under the previous stopped-shell/overlap inputs, the new section proves a power-saving typical-cylinder overlap estimate, hence a positive maximum-tail exponent, finite weighted collision moment at some exponent p>1, and superpolynomial convergence. The existence proof for the uniform block length is non-effective as written: no numerical value of the admissible p or the asymptotic constants is claimed. This package neither establishes the original stopped-shell theorem independently nor establishes novelty relative to all literature.
 
-## Overleaf
-Upload `research/partner-rarity.tex` to the existing `research/` folder and add the last input immediately after the two preceding sections in `main.tex`:
+## Overleaf integration
+
+The live connector still rejects the project parameter, so the remote project was not edited or compiled. Upload `research/binary-carry-renewal.tex` to the existing `research/` folder. Add the final input in `main.tex`:
 
 ```latex
 \input{research/higher-collision-moments}
 \input{research/maximum-tail}
 \input{research/partner-rarity}
+\input{research/binary-carry-renewal}
 ```
 
-The file contains its own table, with no external image/data dependencies. Cross-references refer to the prior main manuscript and `maximum-tail.tex`. An isolated two-pass AMS article test compiles without LaTeX errors or overfull boxes; expected unresolved references to the preceding sections remain in that test. The live Overleaf connector still rejects the project parameter, so no remote file or full manuscript has been changed or compiled.
+This section has no external data, figure or package dependency beyond the existing AMS/LaTeX preamble. It is intended as Section 13.8. The isolated two-pass compile (AMS article with existing geometry) had no LaTeX errors or overfull boxes. References to preceding manuscript sections are expected to be unresolved in the isolated test. Full compilation of the live document is still required. See `editorial-update.md` for precise abstract, status table and open-problem updates; do not overwrite the latest main.tex with an older local copy.
+
+## Proof architecture / audit checklist
+
+1. Write the integer-carry affine relation before alignment as a slope plus a stripped constant and the term containing c_j=(4^j−1)/3. Verify that the latter has 2-adic valuation exactly d+m; it is invisible for all compared bits but nonzero at the endpoint.
+2. Verify preservation of t in 3^{min(q,0)} Z by compatible binary transitions, and that q equals the difference of remaining one counts. The stripped identity state is absorbing and impossible on an actual pair: if q=0 at the final comparison then both actual iterates are zero, contradicting the nonzero removed shift if t=0.
+3. Normalize the real carry by max(1,3^q). Its logarithmic potential has a uniform one-step change bounded by log 4. For equal bits at q!=0, the real fixed point t/(1−3^q) follows s -> (3^a/2)(s−a). For q=0 the stripped t is a nonzero integer and follows t -> (3^a/2)t.
+4. Under virtual iid equal bits with p1=3/4, the inverse perpetuity converges and is non-atomic (a maximum atom would have both inverse images of equal mass). This yields uniform real expansion with high probability in a sufficiently long fixed block, and thus the negative exponential moment bound. A genuine equal-bit block is a subevent of this virtual experiment; no independent survival assumption is made under actual partner conditioning.
+5. In normalized Hellinger probability, clean blocks cost gamma<1, bad blocks cost at most 4 after potential weighting. A small fraction of bad blocks is paid for by binary entropy. The endpoint potential is at most (4|j|+3) log 2, permitting removal of the weight for actual pairs. Transfer via the prior partial matching to fixed-carry overlaps.
+6. Choose constants in the order: fixed block; sparse fraction; small shift cutoff; then sufficiently small positive regularization parameters. The carry count and geometric shift weights pay the remaining summation. The previous shell-to-cylinder and positive-tail reductions finish the rate proof, if their assumptions and the new proof are validated.
 
 ## Reproduction
-From `research/` (Python standard library only):
+
+All scripts use Python's standard library. From `research/`:
 
 ```sh
-python partner_rarity.py --draws 100000 --all-draws 30000 --omega 0.5 --workers 5 --output partner_results.json
-python verify_reverse_parity.py
+python verify_carry_potential.py
+python sparse_diagnostics.py --draws 100000 --adjacent 50000 --workers 5 --output sparse_diagnostics.json
 ```
 
-The recorded run took 26.48 seconds elapsed with five worker processes. Each result includes the fixed seed, scales, sample sizes, good-word length bounds, counts by direction and shorter length, raw candidate attrition counters and the aligned discordance counts of each successful pair. The sign of a search in `counts` is from longer to shorter; `hit_details.j` uses the opposite direction in the congruence from shorter to longer. Adjacent-scale experiments include both assignments of the two thresholds to the longer word. The regularization choice is alpha=1/5, omega=1/2. Candidate offset bounds and all word/carry tests are integer exact; the stochastic sampling is not a certificate of probabilities. The Hellinger normalization tests use fractions. The record of 83 matches counts repeat draws and multiple partners, not distinct word pairs. The control draws are uniform target residues, not a surrogate for the tilted target distribution.
-
-## Editorial checks from the blueprints
-- The self-loop threshold is p_* = log(3)/log(9/4) = 1.3547556457..., whereas the finite-return pressure root is approximately 1.354749428. The certified upper obstruction is 5419/4000 = 1.35475. Do not equate p_* with the pressure root.
-- Typical tilted total per letter is 4/3, not 1.377.
-- Reverse integer reconstruction ends at Gamma_1=1; the total then determines a_1. It is not a random independent survival process after the available lift bits have been fixed.
-- A specified reverse suffix determines a residue modulo a power of two, not the global surviving candidate. Reduction modulo 3^r determines the early forward contribution, not the final reverse suffix by itself. A small exponent bound O(r) does not by itself remove a modulus.
-- The full pair-cylinder mass at lengths k<=l uses Haar factor 3^{-l}, not 3^{-k}. The new square-root tilted identity avoids the amplitude-ratio loss.
-- The earlier ternary primitive contraction does not directly bound this positive tilted collision event. The new binary Hellinger identity is a distinct mechanism.
-- The recommended Abstract/Problem 13.7/status-table updates from the previous README remain manual if not already applied. The additional status entry for this section should say: `Reverse binary Hellinger identity; sparse-discordance reduction & Exact identities and sufficient reduction; Section~\ref{sec:reverse-partner}`.
+`partner_rarity.py` is the prior exact decoder included unchanged for reproducibility. The verification checks 1,281 compatible small pairs with nonempty aligned comparisons, including 297 zero-discordance pairs, and 15,238 rational state transitions. The new Monte Carlo diagnostic uses omega=1/5, alpha=1/10, six signed shifts and all permissible shorter lengths; exact integer arithmetic decides the good-word cutoff and each candidate, and every hit is rechecked using fractions. There were 500,000 draws, 142,029 good longer words, 21 hits, all |j|=1; observed r/m ranges from 0.18919 to 1/3. None has 0<r<=m/10. The diagnostic cutoff is not the existential theorem cutoff. These finite observations are not probability or asymptotic certificates. Seeds and counts are in the scripts and JSON. Recorded execution time for the diagnostic: 6.62 seconds with five workers.

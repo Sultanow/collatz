@@ -1,0 +1,6 @@
+6 6 100000 {'good': 15060, 'pairs': 2, 'zero': 0, 'sparse_10pct': 0, 'j1': 2}
+8 8 100000 {'good': 28103, 'pairs': 9, 'zero': 0, 'sparse_10pct': 0, 'j1': 9}
+10 10 100000 {'good': 32435, 'pairs': 2, 'zero': 0, 'sparse_10pct': 0, 'j1': 2}
+12 12 100000 {'good': 37480}
+8 9 50000 {'good': 14853, 'pairs': 7, 'zero': 0, 'sparse_10pct': 0, 'j1': 7}
+9 8 50000 {'good': 14098, 'pairs': 1, 'zero': 0, 'sparse_10pct': 0, 'j1': 1}

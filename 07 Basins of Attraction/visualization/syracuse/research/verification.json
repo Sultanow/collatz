@@ -1,0 +1,7 @@
+{
+  "checked_compatible_pairs": 1281,
+  "zero_discordance_pairs": 297,
+  "maximum_m": 8,
+  "maximum_abs_slope_exponent": 4,
+  "exact_lattice_and_potential_transitions": 15238
+}

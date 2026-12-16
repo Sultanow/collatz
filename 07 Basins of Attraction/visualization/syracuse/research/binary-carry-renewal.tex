@@ -1,0 +1,207 @@
+% Include after research/partner-rarity.tex.
+% 16 December 2026: new proposed proof; independent mathematical review pending.
+\subsection{Real carry potentials and the sparse-discordance estimate}\label{sec:carry-potential}
+We complete the sufficient overlap estimate of Proposition~\ref{prop:typical-cylinder-overlap} by a real-dynamical argument on the reverse binary affine transfer. In particular we do not assume that the length of an equal-bit run is bounded by the valuation of its slope minus one, or that its surviving bits are independent under the conditioned partner law. Instead we remove the shift constant from the initial carry, use the normalized Hellinger law of Proposition~\ref{prop:reverse-hellinger}, and prove a uniform block estimate for a real potential. All consequences involving the limiting Syracuse density retain the hypotheses of Theorem~\ref{thm:positive-tail-criteria}; the proof below is submitted for the same independent verification as the stopped-shell input.
+
+\subsubsection*{Stripping the shift and a nonabsorbing lattice}
+Use the notation of Section~\ref{sec:reverse-partner}: compatible words of lengths $k\leq l$, totals $D_w,D_v$, integer shift index $j\ne0$, $c_j=(4^j-1)/3$, $L=\max(D_v,D_w-2j)$, carry $Z=2^L(B_v-4^j B_w-c_j)/3^k$, and $e=D_v-D_w+2j$. Before alignment the exact relation is
+\[
+ y=2^d3^{q_*}x+t_*+C_*,\qquad d=|e|,
+\]
+where the variables and the two pieces of the translation are
+\[
+\begin{array}{c|c|c|c}
+ & (x,y) & (q_*,t_*) & C_*\\\hline
+ e\geq0 &(X_w,X_v)&(k-l,\,Z3^{k-l+1})&2^Lc_j/3^{l-1}\\
+ e<0 &(X_v,X_w)&(l-k,\,-3Z)&-2^Lc_j/3^{k-1}.
+\end{array}
+\]
+Let $D_x,D_y$ be the respective full code lengths, $n_x,n_y$ the numbers of ones, and $m=\min(D_x,D_y-d)>0$. As in Section~\ref{sec:reverse-partner}, the first $d$ output bits are fixed. Align by applying $T^d$ to $y$ and to the translation. Subsequently compare $m$ bits simultaneously. Denote the two actual iterates after alignment and $i$ additional steps by $x_i,y_i$, and write their exact real and $2$-adic relation as
+\begin{equation}\label{eq:stripped-relation}
+ y_i=3^{q_i}x_i+t_i+C_i,
+\end{equation}
+where $t_i$ is the translation evolved \emph{without} the shift term $C_*$. The slope evolves as before, and the stripped translation follows \eqref{eq:reverse-affine}. Here and below $q_i$ is an integer exponent, not a moment parameter.
+
+\begin{lemma}[Stripped carry: lattice, nonidentity and endpoint]\label{lem:stripped-carry}
+For every compatible pair with $m>0$ the stripped affine states satisfy
+\[
+ t_i\in 3^{\min(q_i,0)}\Z,\qquad
+ (q_i,t_i)\ne(0,0)\quad(0\leq i\leq m).
+\]
+For $i<m$, the parity decisions are exactly those of the stripped map. Moreover, defining the nonnegative real potential
+\begin{equation}\label{eq:real-potential}
+ V(q,t)=\log\left(1+\frac{|t|}{\max(1,3^q)}\right),
+\end{equation}
+the endpoint of every actual pair satisfies
+\begin{equation}\label{eq:carry-endpoint}
+ V(q_m,t_m)\leq(4|j|+3)\log2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The code length relation gives $|D_x-(D_y-d)|=2|j|$. Directly from the displayed formulas, $v_2(C_*)=d+m$: use $v_2(c_j)=\min(0,2j)$ and $L=D_v$ when $e\geq0$, $L=D_w-2j$ otherwise. Thus the removed term does not affect the first $d+m$ output bits. At each output bit $\beta$, its evolution is multiplication by $3^\beta/2$. After alignment and $i$ simultaneous steps its valuation is $m-i$, and in particular $C_m\ne0$.
+
+Initially $t_*\in3^{\min(q_*,0)}\Z$. During alignment a bit $\beta$ increases the slope exponent by $\beta$ and replaces the stripped constant by $3^\beta(t-\beta)/2$. The stated lattice is preserved: multiplication by $3$ on an odd bit cancels one factor of the odd denominator if needed, and division by $2$ is exact within the allowed lattice by parity. For subsequent joint bits $a,b\in\{0,1\}$ the new exponent is $q'=q+b-a$. In \eqref{eq:reverse-affine}, all numerator terms are in $3^{\min(q',0)}\Z$, since $\min(q,0)+b\geq\min(q',0)$. Their sum is even in $\Z_2$ by compatibility, so the division by two stays in that lattice. This argument also applies to the normalized binary transfer on arbitrary compatible branches started at a stripped state.
+
+If $h_x,h_y$ count the remaining ones of the two full codes, then $q_i=h_x-h_y$. Indeed $q_*=n_x-n_y$; alignment adds the removed output ones, and the simultaneous update adds $b-a$. The state $(0,0)$ is absorbing for the stripped transfer: every subsequent bit agrees, with the same slope and translation. If an actual pair reached it, it would therefore be there at $i=m$. But at $m$ one code is exhausted, and $q_m=0$ implies both have no remaining ones. Both actual iterates are then zero by Lemma~\ref{lem:reverse-code} (trailing zero bits do not change this). Equation~\eqref{eq:stripped-relation} would give $C_m=0$, a contradiction. This proves nonidentity, including the endpoint.
+
+At $m$ the unfinished code has at most $2|j|$ bits. Reconstructing its real state from zero by the inverse maps $z\mapsto a+2z/3^a$ shows that both actual states are nonnegative and at most $2^{2|j|}$. In the first orientation the removed shift at the endpoint is
+\[
+ C_m=3^{1-h_y}2^{D_y-d-m}c_j;
+\]
+in the other orientation it is $-3^{1-h_y}2^{D_y-d-m-2j}c_j$. In both cases its absolute value is at most $2^{2|j|}(1+4^{|j|})$, using the formulas for $c_j$ and $4^{-j}c_j$. From \eqref{eq:stripped-relation} we thus have
+\[
+ 1+\frac{|t_m|}{\max(1,3^{q_m})}
+ \leq 1+2\cdot2^{2|j|}+2^{2|j|}(1+4^{|j|})
+ \leq 2^{4|j|+3}.
+\]
+This is \eqref{eq:carry-endpoint}. The point of removing the shift term is that at slope one the stripped translation is a \emph{nonzero integer}, not an arbitrarily small nonzero rational.
+\end{proof}
+
+\subsubsection*{Uniform real growth on an equal-bit block}
+Under the normalized Hellinger law, the input bit on an equal-bit step has weights $p_0=1/4,p_1=3/4$, while at an unequal-bit step the two choices have weight $1/2$ each. The equality or inequality of bits is determined by the translation parity, before choosing that bit. In the following auxiliary experiment we impose equal bits virtually, even on bit strings that would be inadmissible in the actual transfer. A genuine equal-bit block is a subset of this experiment, with the same product weights.
+
+\begin{lemma}[Uniform negative exponential moment of the potential increment]\label{lem:real-block-drift}
+There exist a fixed integer $K\geq1$ and $0<\gamma<1$ such that, starting at any state $q\in\Z$, $t\in3^{\min(q,0)}\Z$, $(q,t)\ne(0,0)$, the virtual $K$ equal-bit steps with iid weights $p_0,p_1$ satisfy
+\begin{equation}\label{eq:block-drift}
+ \E\exp\left(-\frac{V(q,t_K)-V(q,t)}{K}\right)\leq\gamma.
+\end{equation}
+Here the slope stays fixed and the virtual iterates are considered over the reals; integrality of inadmissible virtual intermediate states is not required. The same bound holds for the subprobability sum over genuine equal-bit paths of length $K$ in the normalized Hellinger transfer.
+\end{lemma}
+\begin{proof}
+First there is a uniform one-step bound, for both equal and unequal branches,
+\begin{equation}\label{eq:carry-bounded-step}
+ |V(q',t')-V(q,t)|\leq\log4.
+\end{equation}
+Indeed, set $M=\max(1,3^q)$, $M'=\max(1,3^{q'})$, $z=t/M$. The new $z'$ equals $Az+B$, where
+\[
+ A=\frac{3^b M}{2M'}\in[1/2,3/2],\qquad
+ B=\frac{3(a3^{q'}-b)}{2M'},\quad |B|\leq3/2.
+\]
+Thus $1+|z'|\leq(5/2)(1+|z|)$ and $1+|z|\leq4(1+|z'|)$. These inequalities do not require integrality.
+
+For equal bits at slope $u=3^q\ne1$, the real fixed point $s=t/(1-u)$ evolves as $s\mapsto (3^a/2)(s-a)$. Put $c_a=3^a/2$ and let $a_1,a_2,\ldots$ be iid virtual bits of the above bias. Write
+\[
+ P_N^{\rm bit}=\prod_{i=1}^N c_{a_i},\qquad
+ Y_N=\sum_{i=1}^N\frac{a_i}{P_{i-1}^{\rm bit}},\quad P_0^{\rm bit}=1.
+\]
+After $N$ steps the fixed point is $P_N^{\rm bit}(s-Y_N)$. The strong law gives
+\[
+ N^{-1}\log P_N^{\rm bit}\longrightarrow
+ \mu_{\rm bit}=\tfrac34\log3-\log2>0
+\]
+almost surely. Consequently $Y_N$ increases to a finite real random variable $Y$ almost surely. By conditioning on the first bit, its law satisfies
+\[
+ Y\overset{d}=\begin{cases}
+ 2Y'&\text{with probability }1/4,\\
+ 1+\tfrac23 Y'&\text{with probability }3/4,
+ \end{cases}
+\]
+where $Y'$ is an independent copy. This law has no atoms. Otherwise there is a largest atom mass $p>0$, attained at a point $z$, and the finite set of atoms of mass $p$ must contain both $z/2$ and $3(z-1)/2$ for each of its elements. Iterating $z\mapsto z/2$ forces $z=0$, but the second inverse image of zero is negative, outside the support of $Y$. This is a contradiction.
+
+We use this non-atomicity only for a fixed-block uniform small-ball estimate. Given any $\epsilon>0$, there are $\xi>0$ and $N_0$ such that for every $N\geq N_0$ and every real $s$,
+\begin{equation}\label{eq:uniform-smallball}
+ \PP\{|s-Y_N|\geq\xi(1+|s|)\}\geq1-\epsilon/2.
+\end{equation}
+To see this, choose $R\geq1$ with $\PP(Y>R)<\epsilon/4$. For $|s|>2R+2$ the event $Y\leq R$ gives the assertion with $\xi\leq1/3$. For $|s|\leq2R+2$, non-atomicity gives $\sup_s\PP(|Y-s|\leq2d)<\epsilon/4$ for some $d>0$ (uniform continuity of the distribution function). For sufficiently large $N$, $\PP(Y-Y_N>d)<\epsilon/4$. Off these two events $|s-Y_N|\geq d$, so take also $\xi\leq d/(2R+3)$. This proves \eqref{eq:uniform-smallball}.
+
+For $q\ne0$, $V(q,t)=\log(1+c_q|s|)$ where $c_q=|1-3^q|/\max(1,3^q)\in[2/3,1)$. By \eqref{eq:uniform-smallball} and the strong law, for all sufficiently large $N$, uniformly in the initial real $s$ and in $q\ne0$,
+\[
+ \PP\{V(q,t_N)-V(q,t)\geq (\mu_{\rm bit}/4)N\}\geq1-\epsilon.
+\]
+In fact the ratio of the two arguments of the logarithms is at least $(2/3)\xi\exp(\mu_{\rm bit}N/2)$ on the intersection of the events of \eqref{eq:uniform-smallball} and $P_N^{\rm bit}\geq\exp(\mu_{\rm bit}N/2)$. The constant prefactor is absorbed by taking $N$ large. If $q=0$, the initial translation is a nonzero integer, and the virtual equality update is $t_N=P_N^{\rm bit}t$. The analogous ratio is at least $P_N^{\rm bit}/2$ because $|t|\geq1$. This gives the very same probability estimate by the strong law.
+
+Set $a_0=\mu_{\rm bit}/4$ and choose $\epsilon=(1-e^{-a_0})/[2(4-e^{-a_0})]$. Choose one fixed sufficiently large integer $K$ in the preceding estimates. By \eqref{eq:carry-bounded-step}, the exponential on the left of \eqref{eq:block-drift} is always at most four, and with probability at least $1-\epsilon$ it is at most $e^{-a_0}$. Hence its expectation is bounded by $\gamma=(1+e^{-a_0})/2<1$. Finally, genuine equal-bit paths have exactly the virtual product weights, and constitute a subset, so their subprobability sum is bounded by the same expectation. The choice of $K$ is existential; no numerical value of $K$ or of the eventual moment improvement is asserted.
+\end{proof}
+
+\subsubsection*{Sparse discordances: block counting with a bounded endpoint}
+\begin{proposition}[Fixed-carry sparse overlap bound]\label{prop:carry-sparse-bound}
+There are absolute constants $K\geq1$, $c_H>0$, $\zeta\in(0,1/2)$ and $C<\infty$ such that for fixed lengths, totals, $j\ne0$ and integer carry $Z$, with $m>0$, the total cylinder overlap weight of the actual pairs with
+\[
+ r\leq\zeta\lfloor m/K\rfloor
+\]
+is bounded above by
+\begin{equation}\label{eq:sparse-carry-saving}
+ C3^{-(l-k)/2}\exp\left(-\frac{c_H}{K}m+\frac{4\log2}{K}|j|\right).
+\end{equation}
+The bound includes $r=0$. No restriction on the magnitudes of the intermediate slope exponents or on the individual equal-run lengths is required.
+\end{proposition}
+\begin{proof}
+Use the normalized Hellinger law, with stripped translations as in Lemma~\ref{lem:stripped-carry}, and kill any path reaching $(0,0)$. The actual pairs are not killed. Set $B=\lfloor m/K\rfloor$ and split the first $BK$ bits into blocks of length $K$. A block is bad if it contains at least one unequal step. On a clean block the conditional sum of the normalized path weights multiplied by $\exp(-(V_{\rm end}-V_{\rm start})/K)$ is at most $\gamma$ by Lemma~\ref{lem:real-block-drift}. On a bad block this sum is at most four by \eqref{eq:carry-bounded-step} and the fact that the normalized weights are probabilities. The incomplete final block costs at most four as well. Killing paths does not increase any of these nonnegative sums.
+
+If there are at most $\zeta B$ unequal steps, there are at most $\zeta B$ bad complete blocks. Sum over their possible locations and iterate the conditional estimates, using the multiplicativity of the potential increments. The normalized path sum with the extra factor $\exp(-(V_m-V_0)/K)$ is bounded by
+\[
+ 4\sum_{h\leq\zeta B}\binom Bh\gamma^{B-h}4^h
+ \leq 4\exp\big[B(\log\gamma+H(\zeta)+\zeta\log(4/\gamma))\big],
+\]
+where $H(z)=-z\log z-(1-z)\log(1-z)$. The binomial sum bound follows by the usual entropy estimate for $0<\zeta<1/2$. Choose $\zeta$ so small that $H(\zeta)+\zeta\log(4/\gamma)\leq-\tfrac12\log\gamma$, and set $c_H=-\tfrac12\log\gamma>0$. The endpoint restriction for actual pairs and $V_0\geq0$ allow the extra potential factor to be removed at cost $\exp((4|j|+3)\log2/K)$. This gives the exponential estimate for their normalized Hellinger mass, since $B\geq m/K-1$.
+
+To transfer to word pairs, use the partial matching argument of Proposition~\ref{prop:fixed-carry-hellinger}. Each aligned residue determines the entire compared bit path and hence the stripped state at its endpoint. The actual-pair prefixes lie in the event of not being killed, with the endpoint bound and the stated discordance count. Their unnormalized Hellinger mass is at most the normalized mass because $\lambda^r\leq1$. The fixed initial output-prefix weight costs at most one. Finally multiply by the exact cylinder factor $3^{-(l-k)/2}$. These steps prove \eqref{eq:sparse-carry-saving}.
+\end{proof}
+
+\begin{theorem}[Power-saving cylinder overlaps]\label{thm:carry-overlap-power}
+There exist fixed positive regularization parameters $\omega,\alpha,\delta$ and $\kappa_1>0$ such that, uniformly over dyadic thresholds $b\leq c\leq b^{1+\delta}$,
+\[
+ \mathcal O(b,c)+\mathcal O(c,b)=O(b^{-\kappa_1}).
+\]
+Here the good-cylinder densities are those of Section~\ref{sec:maximum-tail} with the chosen parameters. This estimate uses only the tilted word law, the record-moment/aggregation estimates, and the exact binary and carry geometry.
+\end{theorem}
+\begin{proof}
+Fix $K,c_H,\zeta$ from Proposition~\ref{prop:carry-sparse-bound}. Initially restrict $\omega\leq1/4$ and put $c_0=1/(2\mu_*)$, with $\mu_*=\log3-(4/3)\log2$. Choose $\epsilon_0>0$ so small that
+\[
+ \epsilon_0<\min\{1/(8\mu_*),\ c_Hc_0/(8\log2)\}.
+\]
+For $1\leq |j|\leq\epsilon_0\log b$, the retained lengths and $m\geq\min(D_w,D_v)-2|j|$ imply $m\geq c_0\log b$. For large $b$ we also have $\lfloor m/K\rfloor\geq c_0\log b/(2K)$. Choose $0<\eta<\zeta c_0/(2K)$. Then $r<\eta\log b$ implies the sparse condition of Proposition~\ref{prop:carry-sparse-bound}; its estimate is at most
+\[
+ C3^{-(l-k)/2}b^{-c_Hc_0/(2K)}.
+\]
+For $r\geq\eta\log b$, Proposition~\ref{prop:fixed-carry-hellinger} gives the bound $3^{-(l-k)/2}b^{-\eta|\log\lambda|}$. Both estimates are uniform in the carry. Their minimum common power exponent is a fixed positive number $\kappa_2=\min\{c_Hc_0/(2K),\eta|\log\lambda|\}$.
+
+The carry count and length summation in Proposition~\ref{prop:sparse-discordance} now apply to \emph{both} sectors. Specifically the carry count costs at most a constant times $3^{l-k}b^{\delta+(1+\delta)\alpha}4^{|j|}$; the shift weight cancels $4^{|j|}$ and the overlap factor leaves $3^{(l-k)/2}$. Including both orientations and scale assignments, the sum is therefore
+\[
+ O\big((1+\log b)^3 b^{\xi_0-\kappa_2}\big),\qquad
+ \xi_0=\delta+(1+\delta)\alpha+
+ \frac{(2\omega+\delta+\omega\delta)\log3}{2\mu_*}.
+\]
+Reduce the three positive good-word parameters so that $\xi_0<\kappa_2/2$. This is possible because $K,c_H,\eta,\epsilon_0,c_0$ were chosen independently of them. The discarded shifts are bounded, as in Proposition~\ref{prop:sparse-discordance}, by $O((1+\log b)^2 4^{-\lfloor\epsilon_0\log b\rfloor})$, using the record aggregation bound for each of the $O(\log b)$ possible lengths. Absorb logarithmic losses and bounded small thresholds into the constants. This proves the claimed power. There is no assumption of uniform or independent partner residues.
+\end{proof}
+
+\begin{corollary}[Higher collision integrability and superpolynomial convergence]\label{cor:carry-superpolynomial}
+Under the stopped-shell and overlap inputs of Theorem~\ref{thm:positive-tail-criteria}, there exist $\kappa>0$ and $p>1$ such that
+\[
+ \mathcal D(b)=O(b^{-\kappa}),\qquad
+ \sup_n\mathcal D_n(b)=O(b^{-\kappa}),\qquad J_p<\infty.
+\]
+In particular, under the candidate uniform-energy theorem of Section~\ref{sec:energy}, the limiting energy $I$ satisfies, for every $A>0$,
+\[
+ |E_n-I|=O_A(n^{-A}),\qquad H_2(n)=In+C+O_A(n^{-A})
+\]
+for a finite constant $C=1+\sum_{n\geq1}(E_n-I)$. Also
+\begin{equation}\label{eq:weighted-rapid-correlations}
+ \sum_{j\geq1}w_j\|G_{n,j}-G_j\|_1=O_A(n^{-A}).
+\end{equation}
+Consequently the weighted absolute angular increments $\sum_{j\geq1}w_j|M_n(j)|$ are superpolynomially small, and $\sum_n n^A\sum_{j\geq1}w_j|M_n(j)|<\infty$ for each $A>0$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:carry-overlap-power} supplies precisely the hypothesis of Proposition~\ref{prop:typical-cylinder-overlap}, which gives the power bound for $\mathcal D$. The finite-depth comparison following Theorem~\ref{thm:positive-tail-criteria}, together with that theorem, yields the other two assertions. Proposition~\ref{prop:collision-moment-rate} then proves \eqref{eq:weighted-rapid-correlations} by Tao's mixing estimate \eqref{mix}, and the positive energy identity gives the rate for $E_n$. Summing the superpolynomial errors, including the tail of the absolutely convergent sum defining $C$, proves the cumulative-energy formula. Finally the angular-moment identity bounds the weighted absolute increments by the sum of \eqref{eq:weighted-rapid-correlations} at $n$ and $n-1$, giving the last conclusion. These are implications of the stated proof inputs, not a numerical estimate of the largest admissible $p$.
+\end{proof}
+
+\subsubsection*{Finite checks and remaining verification}
+The accompanying exact-arithmetic tests check the stripped relation, valuation of the removed shift, lattice and nonidentity invariants, remaining-one identity, and the endpoint bound on 1281 compatible pairs of small compositions (297 with zero discordances), without imposing first-passage restrictions. A separate grid of 15238 rational transitions checks lattice preservation, the one-step potential ratio and the equal-bit fixed-point update. These tests complement, but do not replace, the proofs.
+
+We also repeated the partner diagnostic with tighter windows ($\omega=1/5$, $\alpha=1/10$). For each of four equal-scale choices we draw $100000$ tilted first-passage histories and test all good shorter lengths and six signed shifts $j=\pm1,\pm2,\pm3$. Two adjacent-scale experiments use $50000$ draws each. Every hit is rechecked with exact stripped-carry arithmetic. Table~\ref{tab:narrow-carry-diagnostics} records the finite results. A diagnostic sparse hit is defined here by $0<r\leq m/10$, not by the much smaller existential threshold in Theorem~\ref{thm:carry-overlap-power}. None of the observed hits falls in that diagnostic range. The sample sizes and rarity of the events preclude estimating the asymptotic power exponent from the hit counts.
+\begin{table}[htbp]
+\centering\small
+\caption{Narrow-window partner tests with $\omega=1/5$ and $\alpha=1/10$. The scales refer to the shorter and longer word, respectively. Counts include repeat draws and possible multiple partners. No censored draws were observed.}
+\label{tab:narrow-carry-diagnostics}
+\begin{tabular}{rrrrrr}
+\toprule
+$b$ & $c$ & Draws & Good & Pairs & $0<r\leq m/10$\\\midrule
+64&64&100000&15060&2&0\\
+256&256&100000&28103&9&0\\
+1024&1024&100000&32435&2&0\\
+4096&4096&100000&37480&0&0\\
+256&512&50000&14853&7&0\\
+512&256&50000&14098&1&0\\\bottomrule
+\end{tabular}
+\end{table}
+All 21 hits have $|j|=1$ and nonzero discordance. These data are Monte Carlo diagnostics, not the proof of the sparse-sector estimate. The new analytic argument avoids any claimed independent survival law for high binary digits, any Fourier projection from low Hamming distance, and any assumed upper bound on the lengths of individual equal runs. Its substantive ingredients are the removed shift's exact valuation, nonidentity and bounded endpoint, the uniform non-atomic real perpetuity estimate, and block counting. The full proof, including the preceding shell reduction and imported analytic assumptions, should be independently checked before any publication claim of a superpolynomial rate.
