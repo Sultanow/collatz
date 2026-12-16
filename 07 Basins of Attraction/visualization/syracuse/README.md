@@ -1,62 +1,33 @@
-# Historical maximum collision tail (16 December 2026)
+# Syracuse arithmetic partner rarity / reverse parity transfer
 
-Companion to Farrior & Sultanow, working manuscript v9. This update adds
-first-passage regularization, a sufficient cylinder-overlap estimate, a
-one-sided equivalent tail criterion and a fixed-point lower obstruction.
-The outstanding arithmetic partner rarity estimate is open. The proof uses
-the stopped-shell and cap bounds already in the manuscript; no external
-expert audit or Lean verification is claimed.
+16 December 2026. Companion to the Farrior–Sultanow working manuscript (v10 framework). The new section proves an exact binary encoding of the tilted words, an affine Hellinger identity and a fixed-carry reduction. High-discordance and zero-discordance sectors have a power saving for suitable small regularization parameters. The sparse nonzero-discordance sector is **open**; neither the higher collision moment nor a convergence rate is proved.
 
 ## Overleaf
-Upload `research/maximum-tail.tex` to the existing `research/` folder and
-insert immediately after the previous higher-collision input in `main.tex`:
+Upload `research/partner-rarity.tex` to the existing `research/` folder and add the last input immediately after the two preceding sections in `main.tex`:
 
 ```latex
 \input{research/higher-collision-moments}
 \input{research/maximum-tail}
+\input{research/partner-rarity}
 ```
 
-The file contains its own table, with no external image/data dependencies.
-It passed an isolated two-pass LaTeX compile using the existing AMS-style
-macros; cross-references to the main manuscript require the full compile.
-Live Overleaf fetch remains unavailable due to connector argument validation.
-
-Recommended editorial changes (not automatically applied):
-- Abstract: replace the old single-loop bound wording with `a first-return
-  pressure certificate proves divergence for $p\geq5419/4000$`.
-- Problem 13.7: replace the open interval `$1<p<p_*$` by `$1<p<5419/4000$`.
-- In the status table update the higher-moment row to `Open for $1<p<5419/4000$;
-  Propositions~\ref{prop:moment-pressure}, \ref{prop:typical-cylinder-overlap}
-  and Theorem~\ref{thm:positive-tail-criteria}`. The latter is a reduction,
-  not a resolution of the higher-moment problem.
-- In Section 13.5 use `w_j=2\cdot4^{-j}` and in the geometric filter sum
-  `2\cdot4^{-j}` if explicit multiplication is preferred.
-- Distinguish the self-loop obstruction `p_* = log(3)/log(9/4) = 1.3547556457...`
-  from the numerical finite-pressure root `1.354749428...` and the certified
-  obstruction `p_0 = 5419/4000 = 1.35475`.
+The file contains its own table, with no external image/data dependencies. Cross-references refer to the prior main manuscript and `maximum-tail.tex`. An isolated two-pass AMS article test compiles without LaTeX errors or overfull boxes; expected unresolved references to the preceding sections remain in that test. The live Overleaf connector still rejects the project parameter, so no remote file or full manuscript has been changed or compiled.
 
 ## Reproduction
-From `research/`:
+From `research/` (Python standard library only):
 
 ```sh
-g++ -O3 -std=c++17 maximum_tail.cpp -o maximum_tail
-(echo n,b,q,mass_numerator,dot_numerator,j1_dot_numerator
- for n in 3 5 8 10 12 13 14 15 16; do ./maximum_tail "$n" 1 6; done
- ./maximum_tail 17 1 3
- ./maximum_tail 17 4 6) > maximum_tail_raw.csv
-python certify_maximum_tail.py
+python partner_rarity.py --draws 100000 --all-draws 30000 --omega 0.5 --workers 5 --output partner_results.json
+python verify_reverse_parity.py
 ```
 
-The n=17 computation needs substantial RAM (about 3.4 GiB observed for the
-last three thresholds) and can be slow, particularly for smaller thresholds
-using the memory-saving random-access chart filter. At all computed levels,
-integer threshold tests omit only branches for which future passage is
-impossible. The full unrestricted suffix and infinite shift mixture use
-periodic downward fixed-point filters. `maximum_tail_certified.csv` gives
-outward decimal intervals, exact crossing probabilities and exact tilted
-coverage. The Python script checks all 60 scalar masses independently and
-12 small-depth direct rational moments (including their j=1 terms).
-Numerical certificates are finite-level only. No uniform power saving is
-claimed. Timing log contains the split level-17 run; the first attempt for
-all six thresholds timed out after finishing 2,4,8, and a separate run
-completed 16,32,64.
+The recorded run took 26.48 seconds elapsed with five worker processes. Each result includes the fixed seed, scales, sample sizes, good-word length bounds, counts by direction and shorter length, raw candidate attrition counters and the aligned discordance counts of each successful pair. The sign of a search in `counts` is from longer to shorter; `hit_details.j` uses the opposite direction in the congruence from shorter to longer. Adjacent-scale experiments include both assignments of the two thresholds to the longer word. The regularization choice is alpha=1/5, omega=1/2. Candidate offset bounds and all word/carry tests are integer exact; the stochastic sampling is not a certificate of probabilities. The Hellinger normalization tests use fractions. The record of 83 matches counts repeat draws and multiple partners, not distinct word pairs. The control draws are uniform target residues, not a surrogate for the tilted target distribution.
+
+## Editorial checks from the blueprints
+- The self-loop threshold is p_* = log(3)/log(9/4) = 1.3547556457..., whereas the finite-return pressure root is approximately 1.354749428. The certified upper obstruction is 5419/4000 = 1.35475. Do not equate p_* with the pressure root.
+- Typical tilted total per letter is 4/3, not 1.377.
+- Reverse integer reconstruction ends at Gamma_1=1; the total then determines a_1. It is not a random independent survival process after the available lift bits have been fixed.
+- A specified reverse suffix determines a residue modulo a power of two, not the global surviving candidate. Reduction modulo 3^r determines the early forward contribution, not the final reverse suffix by itself. A small exponent bound O(r) does not by itself remove a modulus.
+- The full pair-cylinder mass at lengths k<=l uses Haar factor 3^{-l}, not 3^{-k}. The new square-root tilted identity avoids the amplitude-ratio loss.
+- The earlier ternary primitive contraction does not directly bound this positive tilted collision event. The new binary Hellinger identity is a distinct mechanism.
+- The recommended Abstract/Problem 13.7/status-table updates from the previous README remain manual if not already applied. The additional status entry for this section should say: `Reverse binary Hellinger identity; sparse-discordance reduction & Exact identities and sufficient reduction; Section~\ref{sec:reverse-partner}`.

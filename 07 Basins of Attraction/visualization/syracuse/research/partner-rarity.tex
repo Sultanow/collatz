@@ -1,0 +1,141 @@
+% Standalone subsection for inclusion after research/maximum-tail.tex.
+\subsection{Reverse binary coding and a discordance reduction for arithmetic partners}\label{sec:reverse-partner}
+We retain the good first-passage cylinders and the overlap criterion of Proposition~\ref{prop:typical-cylinder-overlap}. A backward integer decoder is suggested by the numerator spacing lemma. Its low-bit statistics cannot simply be treated as independent fair bits under the tilted law: the following exact coding makes the relevant bias explicit and gives a different contraction mechanism, on binary rather than ternary parity fibers.
+
+\subsubsection*{Exact binary code and a uniform-residue benchmark}
+For a word $w=(a_1,\ldots,a_k)$ of division total $D$, put $X_w=\Gamma_w/3^{k-1}\in\mathbb Z_2^\times$, where $\Gamma_w=2^D B_w$. On $\mathbb Z_2$ define
+\[
+ T(x)=\begin{cases}x/2&x\equiv0\pmod2,\\3(x-1)/2&x\equiv1\pmod2.\end{cases}
+\]
+For $N\geq0$, the first $N$ parity bits of the iterates $x,T(x),\ldots$ give a bijection from residues modulo $2^N$ to binary strings of length $N$. In fact each of the two branches is a bijection of its parity cylinder onto $\mathbb Z_2$. Write $p_0=1/4$, $p_1=3/4$, and let $\pi_N(x)$ denote the product of these bit weights along the first $N$ iterates, a probability mass function on residues (not Haar measure).
+\begin{lemma}[Exact reverse binary coding]\label{lem:reverse-code}
+The code of $X_w$ of length $D$ is
+\[
+  1\,0^{a_k-1}\,1\,0^{a_{k-1}-1}\cdots 1\,0^{a_1-1}.
+\]
+Consequently $\pi_D(X_w)=3^k4^{-D}=\PP_*(w)$. At fixed $D$ the positive compositions of $D$ are in bijection with all length-$D$ binary strings beginning with one. In particular this coding is injective, including the first exponent $a_1$ when $D$ is fixed.
+\end{lemma}
+\begin{proof}
+The numerator recurrence gives $T^{a_k}X_w=X_{w^-}$ for $k\geq2$, with one odd bit followed by $a_k-1$ even bits. The final normalized numerator is $X_{(a_1)}=1$; its first bit is one and its subsequent iterates are zero. Concatenate the blocks and multiply their Bernoulli weights.
+\end{proof}
+This also clarifies the reverse-decoder heuristic. Under uniform odd residues modulo $2^D$, the remaining $D-1$ parity bits are independent fair bits, so having $k$ ones has probability $2^{-(D-1)}\binom{D-1}{k-1}$. On typical tilted stopping words $D/k$ is near $4/3$, not $2$; the ones occupy approximately three quarters of the bits. This is atypical for the fair model, but typical for the tilted model. A specified reverse suffix consuming $L$ bits fixes a residue modulo $2^L$ (or an additional bit if the next odd state is also prescribed). A candidate progression of odd lifts modulo $3^k$ then has spacing at least $2^{L-1}$ in its lift index. This gives uniqueness within that specified suffix class when the lift interval is shorter than that spacing, not uniqueness across all suffix classes. Neither this deterministic fact nor the fair-bit probability provides the required tilted rarity.
+
+There is nevertheless a useful exact uniform-residue control. At fixed permissible $(b,k)$ all first-passage words have the same amplitude $A_{b,k}>b$ by \eqref{eq:unique-cross-total}. If $N_{b,k}$ is the number of good words of that length, then
+\[
+ 3^{-k}N_{b,k}=A_{b,k}^{-2}\PP_*(\tau_b=k,\ V_k\leq b^\alpha)
+ \leq b^{-2}\PP_*(\tau_b=k,\ V_k\leq b^\alpha).
+\]
+For a uniform target residue at any depth at least the largest retained $k$, the probability of hitting any good stopping cylinder, in any one fixed affine orientation, is therefore at most $b^{-2}$ by the union bound. The actual partner target is a tilted numerator, not a uniform residue, so this estimate is a benchmark rather than a proof of Proposition~\ref{prop:typical-cylinder-overlap}'s hypothesis.
+
+\subsubsection*{A reverse affine Hellinger identity}
+For an odd $2$-adic unit $u$ and $t\in\mathbb Z_2$, compare the codes of $x$ and $y=ux+t$. Denote their number of unequal bits through $N$ steps by $r_N(x;u,t)$. This number depends only on the indicated residues.
+\begin{proposition}[Discordance-weighted Hellinger identity]\label{prop:reverse-hellinger}
+Set $\lambda=2\sqrt{p_0p_1}=\sqrt3/2$. For every $N\geq0$,
+\[
+ \sum_{x\bmod2^N}\sqrt{\pi_N(x)\pi_N(ux+t)}\,
+             \lambda^{-r_N(x;u,t)}=1.
+\]
+In particular the Hellinger mass restricted to $r_N\geq R$ is at most $\lambda^R$ for every nonnegative integer $R$.
+\end{proposition}
+\begin{proof}
+Write $a=x\bmod2$, $b=y\bmod2$; thus $b=a+t\bmod2$. The new affine map between $T(x)$ and $T(y)$ has parameters
+\begin{equation}\label{eq:reverse-affine}
+ u'=3^{b-a}u,\qquad t'=\frac{3a u'+3^b t-3b}{2}.
+\end{equation}
+The latter is integral in $\mathbb Z_2$ by compatibility. If $t$ is even the two branches have equal bits, with weights $p_0,p_1$. If $t$ is odd they have unequal bits, each with Hellinger weight $\sqrt{p_0p_1}$; dividing each by $\lambda$ makes its weight $1/2$. In either case the normalized weights sum to one. Induction on the remaining bit depth proves the identity. The restricted estimate follows by multiplying back the powers of $\lambda$.
+\end{proof}
+In particular the identity admits a direct finite transfer on $(u,t)$ and a discordance counter. At odd $t$ the counter increases by one, and at even $t$ it does not change. There is no assumption that the odd-$t$ steps occur at a fixed positive frequency.
+
+\subsubsection*{From integer carries to Hellinger mass}
+Let $w,v$ be good words of lengths $k\leq l$ and division totals $D_w,D_v$. Allow $j\in\mathbb Z\setminus\{0\}$, using the negative sign to treat the inverse orientation. Put $c_j=(4^j-1)/3$, $L=\max(D_v,D_w-2j)$, and define the integer carry
+\[
+ Z=\frac{2^L(B_v-4^j B_w-c_j)}{3^k}.
+\]
+This is an integer exactly when the two cylinders are compatible: the numerator is an integer since all dyadic denominators have been cleared. For fixed lengths, totals, $j$ and $Z$, set $e=D_v-D_w+2j$. If $e\geq0$, the exact rational relation is
+\[
+ X_v=2^e3^{k-l}X_w+\frac{2^L c_j+Z3^k}{3^{l-1}}.
+\]
+If $e<0$, solve instead for $X_w$, with coefficient $2^{-e}3^{l-k}$ and constant $-(2^L c_j+Z3^k)/3^{k-1}$. Thus in either case write $y=2^d u x+t$ with $d=|e|$, $u$ an integer power of $3$, and $t$ a rational with odd denominator. Let $D_x,D_y$ be the corresponding code lengths. Put $m=\max(0,\min(D_x,D_y-d))$. When $m>0$, the first $d$ bits of $y$ are determined by $t\bmod2^d$. If they contain $q_0$ ones, then
+\[
+ T^d(y)=3^{q_0}u x+T^d(t).
+\]
+Compare the first $m$ bits of this aligned output with the first $m$ bits of $x$. Denote their discordance count by $r$ (take $r=0$ if $m=0$). This is a deterministic function of a compatible pair. In particular $m\geq\min(D_w,D_v)-2|j|$ whenever the latter bound is positive.
+
+\begin{proposition}[Fixed-carry overlap bound]\label{prop:fixed-carry-hellinger}
+For fixed lengths, totals, $j,Z$ as above, the sum of the actual cylinder overlap weights over pairs with $r\geq R$ is at most
+\[
+ 3^{-(l-k)/2}\lambda^R \qquad(R\geq1).
+\]
+The sum over all pairs, without a discordance restriction, is at most $3^{-(l-k)/2}$.
+\end{proposition}
+\begin{proof}
+The weight of a compatible pair is exactly
+\[
+ A_wA_v3^{-l}=3^{-(l-k)/2}\sqrt{\PP_*(w)\PP_*(v)}.
+\]
+At fixed carry the exact rational relation is injective in each numerator; hence the pairs form a partial matching between the two sets of full codes of Lemma~\ref{lem:reverse-code}. Group the matched pairs by $x\bmod2^m$. Their output prefix $y\bmod2^{m+d}$ is fixed. Cauchy--Schwarz on each partial matching bounds its total square-root weight by the square root of the two full-code masses above the corresponding prefixes. These masses are at most $\pi_m(x)$ and $\pi_{m+d}(y)$, because the full codes are distinct and the product weights project consistently. The latter prefix weight factors into $\pi_d(t)$ times $\pi_m(T^d(y))$. Drop the factor $\sqrt{\pi_d(t)}\leq1$ and apply Proposition~\ref{prop:reverse-hellinger} to the aligned unit-affine map. For $m=0$ the unrestricted estimate follows directly by Cauchy--Schwarz on the original partial matching, and the restricted sum is empty.
+\end{proof}
+This exact cancellation of the amplitude ratio avoids the offset multiplicity loss in a probability-only bound: no uniform distribution of the target residue is assumed. The number of carries still needs to be accounted for.
+
+\begin{lemma}[The zero-discordance sector]\label{lem:zero-discordance}
+Suppose $m\geq1$ and $v_3(j)<k$. A compatible pair with zero discordances cannot have aligned slope equal to one. For an aligned slope $U=3^q\ne1$, the fixed-carry Hellinger mass of zero-discordance pairs is at most
+\[
+ \min\{1,2^{v_2(3^q-1)}(3/4)^m\}
+ \leq \min\{1,4(1+|q|)(3/4)^m\}.
+\]
+The corresponding cylinder overlap bound has the additional factor $3^{-(l-k)/2}$.
+\end{lemma}
+\begin{proof}
+For slope one, consider first $e\geq0$, so $x=X_w$ and $y=X_v$. Unit aligned slope one means $q_0=l-k$. Zero discordance implies that $T^d(X_v)$ is odd, since $X_w$ is odd. The removed bits therefore consist of exactly $l-k$ complete reverse blocks, and $T^d(X_v)=X_{v_{[1,k]}}$. This includes the case $d=0,k=l$. The remaining code lengths are $D_w$ and $D_v-d=D_w-2j$, and each full remaining code has exactly $k$ ones. Equality through their shorter length implies equality of the positions of all $k$ ones, and thus equality of all exponents except possibly the first. Their numerators are equal, and the division totals differ by $-2j$. It follows that $B_{v_{[1,k]}}=4^j B_w$. Since the prefix fixes $B_v$ modulo $3^k$, compatibility would imply $c_j\equiv0\pmod{3^k}$. But $v_3(c_j)=v_3(j)$, a contradiction. If $e<0$, the aligned slope is $3^{l-k+q_0}$ with $d>0$; the first bit of $y=X_w$ is odd, so $q_0\geq1$. This slope is not one.
+
+For $U\ne1$, matching codes through $m$ bits is equivalent, by bijectivity of the parity code, to $(U-1)x+t'\equiv0\pmod{2^m}$ for the aligned translation $t'$. There are at most $2^{\min(m,v_2(U-1))}$ solutions, each of Hellinger weight $\pi_m(x)\leq(3/4)^m$. The elementary valuation identity for $3^q-1$ gives $v_2(3^q-1)=1$ for odd $q$, and $2+v_2(q)$ for even nonzero $q$, also for negative $q$. Apply the partial-matching argument of Proposition~\ref{prop:fixed-carry-hellinger} and the resulting bound.
+\end{proof}
+
+\begin{proposition}[Reduction to sparse nonzero discordances]\label{prop:sparse-discordance}
+Fix any $\eta>0$. There are sufficiently small fixed positive good-word parameters $\omega,\alpha,\delta$ and a fixed $\epsilon_0>0$ for which, uniformly over dyadic $b\leq c\leq b^{1+\delta}$, the total weighted good-cylinder overlaps from zero discordances, from $r\geq\eta\log b$, and from $|j|>\lfloor\epsilon_0\log b\rfloor$ are $O(b^{-\kappa_0})$ for some $\kappa_0>0$. Include both orientations and assignments of the two scales. Thus it suffices to bound by a positive power the remaining overlap sum with
+\[
+  1\leq r<\eta\log b,\qquad 1\leq |j|\leq\lfloor\epsilon_0\log b\rfloor.
+\]
+\end{proposition}
+\begin{proof}
+Good lengths are $O(\log b)$, and their difference is at most
+\[
+ l-k\leq \frac{2\omega+\delta+\omega\delta}{\mu_*}\log b
+\]
+up to a bounded rounding term. Since $A_w,A_v$ lie between their respective thresholds and $3/2$ times those thresholds, and $B_w=A_w V_w$, the exact carry expression gives
+\[
+ |Z|\ll 3^{l-k}b^{\delta+(1+\delta)\alpha}4^{|j|}.
+\]
+Indeed $2^L/3^k$ is the larger of $3^{l-k}/A_v$ and $4^{-j}/A_w$; apply the offset bounds to each term, using $|c_j|\leq(1+4^j)/3$. This also bounds the number of integer carries up to a constant. For $|j|\leq J=\lfloor\epsilon_0\log b\rfloor$, the shift weight $2\cdot4^{-|j|}$ cancels the last factor. Sum Proposition~\ref{prop:fixed-carry-hellinger} over the $O((\log b)^2)$ length pairs and $O(\log b)$ shifts. With
+\[
+ \xi=\delta+(1+\delta)\alpha+
+       \frac{(2\omega+\delta+\omega\delta)\log3}{2\mu_*},
+\]
+the high-discordance contribution is $O((1+\log b)^3 b^{\xi-\eta|\log\lambda|})$. Choose the three positive parameters so small that the exponent is negative. Also $m\geq\min(k,l)-2J\geq c_0\log b$ for some $c_0>0$ when $\epsilon_0$ is sufficiently small, and $v_3(j)<k$ for large $b$. The aligned slope exponent is $O(\log b)$. Lemma~\ref{lem:zero-discordance} bounds the zero-discordance sector by $O((1+\log b)^4 b^{\xi-c_0\log(4/3)})$; reduce the good-word parameters further if necessary. Finally, by Lemmas~\ref{lem:tilted-aggregation} and \ref{lem:record}, the sum of good-cylinder densities at any one length has bounded $L^2$ norm. The triangle inequality gives $\|H_b\|_2=O(1+\log b)$, so the omitted geometric shift tail is $O((1+\log b)^2 4^{-J})$. Absorb the logarithms into a smaller positive power.
+\end{proof}
+The remaining sparse-discordance problem is not an independence statement. For example, on an equal-bit run at slope one the update is $t'=3^a t/2$ and the $2$-adic valuation of a nonzero translation decreases by one per step; at a slope different from one the number of equal-bit residues is limited by the valuation of $3^q-1$. The unresolved issue is the aggregate weight of paths repeatedly entering nearly identical affine states with few unequal bits. A finite state recursion using \eqref{eq:reverse-affine}, the two remaining code lengths and their remaining counts of ones provides a way to impose the first-passage barriers. The high- and zero-discordance estimates do not themselves control the intermediate sector or prove a finite higher collision moment.
+
+\subsubsection*{Exact decoding on sampled tilted words}
+We implemented the integer candidate test with exact threshold arithmetic and arbitrary-precision integers. Given a longer word, the shorter numerator is fixed modulo $3^k$; all positive odd lifts satisfying $\Gamma^5\leq3^{5k}b$ (the choice $\alpha=1/5$) are tested. Reverse valuation recovers the exponents and the terminal test is $\Gamma_1=1$, not a condition on an artificial $\Gamma_0$. The fixed total determines $a_1$. The original first-passage barrier is checked at every recovered prefix. All candidate decisions are deterministic; the sampling of longer words is Monte Carlo with a fixed pseudorandom seed, not a rigorous probability certificate.
+
+We used $\omega=1/2$ for the diagnostic, much wider than the small-parameter choice in Proposition~\ref{prop:sparse-discordance}. The tilted draws at each threshold were stopped at first crossing, with a cutoff at depth 1000 (no censored samples). Four runs of $100000$ draws test equal lengths at equal scales; ten additional runs of $30000$ draws test all permissible shorter lengths, including the adjacent dyadic scales in both assignments. In every run the six searches from the longer cylinder to the shorter use $g_{\pm2},g_{\pm4},g_{\pm6}$. The results for $j=\pm1$ at equal lengths are shown in Table~\ref{tab:partner-rarity}. Other tested shifts in those four runs give no hits.
+\begin{table}[htbp]
+\centering\small
+\caption{Equal-length partner tests on $100000$ tilted first-passage draws at each scale. Counts include only good longer words. The two orientations are reported separately, with the shift applied from the longer to the shorter cylinder.}
+\label{tab:partner-rarity}
+\begin{tabular}{rrrrr}
+\toprule
+$b$ & Good draws & Hits $g_2$ & Hits $g_{-2}$ & Uniform hits\\
+\midrule
+64 & 76849 & 5 & 6 & 0\\
+256 & 83382 & 3 & 2 & 0\\
+1024 & 84763 & 1 & 2 & 0\\
+4096 & 88018 & 0 & 3 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+Across all $700000$ draws, $588877$ longer words passed the chosen regularization, and $83$ compatible pairs were found (counting multiple shorter partners and repeated samples). Of these, $81$ use $|j|=1$, two use $|j|=3$. Sixteen pairs have zero aligned discordances, all at the tested scale assignment $(b,c)=(256,512)$, with shorter length $16$ and aligned slope $3$. They illustrate why discordance cannot be assumed uniformly positive before Lemma~\ref{lem:zero-discordance}. The other $67$ pairs have between $2$ and $23$ discordances. The independent uniform-residue controls give two hits in $2973933$ target tests, consistent with the elementary uniform benchmark but not a comparison theorem for the tilted law. Equal-length hit counts are too small to estimate an asymptotic power. For example, a zero count in $100000$ independent draws has a one-sided 95 percent binomial upper limit about $3\cdot10^{-5}$ for that particular event, not zero probability. The wider-window experiment does not bound the omitted shifts or all near-scale assignments uniformly.
+
+For the equal-length $b=4096$ experiment in the $g_{-2}$ search, the fractions of initial integer candidates still passing the reverse positivity, total and barrier tests after 1, 4, 8 and 16 reverse steps are approximately $0.6013,0.2535,0.1007,0.0133$, respectively. These steps precede termination at every retained length in this run. This is a finite decoder attrition diagnostic, not an independent survival law for future bits.
+
+The companion implementation checks the decoder exhaustively on 5918 small candidate integers, validates the binary code on 4095 compositions, checks 392 exact rational Hellinger normalizations, and compares 5964 independent small partner searches with direct word enumeration (85 compatible pairs, 34 with zero discordances). These are finite reproducibility checks, not a proof of the remaining sparse-discordance estimate.

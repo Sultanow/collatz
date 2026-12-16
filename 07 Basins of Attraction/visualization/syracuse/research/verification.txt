@@ -1,8 +1,4 @@
-60 exact scalar mass checks; 12 exact direct collision and j=1 checks passed.
-Level 17:
-{'n': 17, 'b': 2, 'mass_exact': '6717/16384', 'mass_decimal': '0.40997314453125000000', 'tilted_coverage_exact': '33698006422047/35184372088832', 'tilted_coverage_decimal': '0.95775494691130802493', 'D_lower': '0.14798773876696565573', 'D_upper': '0.14798774332851113033', 'j1_lower': '0.14574474401229498840', 'j1_upper': '0.14574474742771389451'}
-{'n': 17, 'b': 4, 'mass_exact': '1514169/8388608', 'mass_decimal': '0.18050301074981689453', 'tilted_coverage_exact': '62531668931697/70368744177664', 'tilted_coverage_decimal': '0.88862846228745695498', 'D_lower': '0.08294654024009349117', 'D_upper': '0.08294654224845111855', 'j1_lower': '0.08276459361309577920', 'j1_upper': '0.08276459511683670406'}
-{'n': 17, 'b': 8, 'mass_exact': '172217/2097152', 'mass_decimal': '0.08211946487426757812', 'tilted_coverage_exact': '6904480443381/8796093022208', 'tilted_coverage_decimal': '0.78494854771872724086', 'D_lower': '0.05585238603416824587', 'D_upper': '0.05585238694786632189', 'j1_lower': '0.05583405672626440881', 'j1_upper': '0.05583405741038817798'}
-{'n': 17, 'b': 16, 'mass_exact': '73077/2097152', 'mass_decimal': '0.03484582901000976562', 'tilted_coverage_exact': '2826127670589/4398046511104', 'tilted_coverage_decimal': '0.64258703573364073236', 'D_lower': '0.03316263488182664433', 'D_upper': '0.03316263526953699989', 'j1_lower': '0.03316073429307509457', 'j1_upper': '0.03316073458336997069'}
-{'n': 17, 'b': 32, 'mass_exact': '13175/1048576', 'mass_decimal': '0.01256465911865234375', 'tilted_coverage_exact': '517215170799/1099511627776', 'tilted_coverage_decimal': '0.47040445751827064668', 'D_lower': '0.01867650619473305618', 'D_upper': '0.01867650633453310092', 'j1_lower': '0.01867648298532552285', 'j1_upper': '0.01867648308999963353'}
-{'n': 17, 'b': 64, 'mass_exact': '2093/524288', 'mass_decimal': '0.00399208068847656250', 'tilted_coverage_exact': '81379737477/274877906944', 'tilted_coverage_decimal': '0.29605776026801322586', 'D_lower': '0.01282689081558751167', 'D_upper': '0.01282689086000519572', 'j1_lower': '0.01282688416859632516', 'j1_upper': '0.01282688420185369346'}
+Exact word/coding checks: 4095
+Exact Hellinger normalization tests: 392
+Independent direct partner comparisons: 5964
+Compatible pairs checked: 85 zero-discordance: 34

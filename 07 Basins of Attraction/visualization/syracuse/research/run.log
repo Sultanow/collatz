@@ -1,0 +1,18 @@
+Exhaustive integer self-test: 5918
+6 6 equal {'good': 76849, 'partners_1': 5, 'any_1': 5, 'uniform_tests': 76849, 'uniform_hits': 0, 'partners_-1': 6, 'any_-1': 6, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+8 8 equal {'good': 83382, 'partners_1': 3, 'any_1': 3, 'uniform_tests': 83382, 'uniform_hits': 0, 'partners_-1': 2, 'any_-1': 2, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+10 10 equal {'good': 84763, 'partners_1': 1, 'any_1': 1, 'uniform_tests': 84763, 'uniform_hits': 0, 'partners_-1': 2, 'any_-1': 2, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+12 12 equal {'good': 88018, 'partners_1': 0, 'any_1': 0, 'uniform_tests': 88018, 'uniform_hits': 0, 'partners_-1': 3, 'any_-1': 3, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+6 6 all {'good': 23031, 'partners_1': 12, 'any_1': 7, 'uniform_tests': 132942, 'uniform_hits': 2, 'partners_-1': 3, 'any_-1': 3, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+8 8 all {'good': 25226, 'partners_1': 3, 'any_1': 2, 'uniform_tests': 208482, 'uniform_hits': 0, 'partners_-1': 1, 'any_-1': 1, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 1, 'any_-3': 1}
+10 10 all {'good': 25513, 'partners_1': 1, 'any_1': 1, 'uniform_tests': 256188, 'uniform_hits': 0, 'partners_-1': 0, 'any_-1': 0, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+12 12 all {'good': 26377, 'partners_1': 1, 'any_1': 1, 'uniform_tests': 332013, 'uniform_hits': 0, 'partners_-1': 0, 'any_-1': 0, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+8 9 all {'good': 25811, 'partners_1': 4, 'any_1': 3, 'uniform_tests': 270477, 'uniform_hits': 0, 'partners_-1': 18, 'any_-1': 17, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 1, 'any_3': 1, 'partners_-3': 0, 'any_-3': 0}
+10 11 all {'good': 26212, 'partners_1': 4, 'any_1': 2, 'uniform_tests': 322244, 'uniform_hits': 0, 'partners_-1': 2, 'any_-1': 1, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+12 13 all {'good': 26888, 'partners_1': 1, 'any_1': 1, 'uniform_tests': 401258, 'uniform_hits': 0, 'partners_-1': 1, 'any_-1': 1, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+9 8 all {'good': 24945, 'partners_1': 6, 'any_1': 3, 'uniform_tests': 182883, 'uniform_hits': 0, 'partners_-1': 0, 'any_-1': 0, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+11 10 all {'good': 25533, 'partners_1': 2, 'any_1': 1, 'uniform_tests': 231197, 'uniform_hits': 0, 'partners_-1': 0, 'any_-1': 0, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+13 12 all {'good': 26329, 'partners_1': 0, 'any_1': 0, 'uniform_tests': 303237, 'uniform_hits': 0, 'partners_-1': 0, 'any_-1': 0, 'partners_2': 0, 'any_2': 0, 'partners_-2': 0, 'any_-2': 0, 'partners_3': 0, 'any_3': 0, 'partners_-3': 0, 'any_-3': 0}
+real 26.48
+user 85.66
+sys 0.18
