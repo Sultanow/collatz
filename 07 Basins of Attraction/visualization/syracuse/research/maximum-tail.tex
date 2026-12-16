@@ -1,0 +1,150 @@
+% Insert immediately after \input{research/higher-collision-moments}.
+% 16 December 2026: positive maximum-tail reduction and finite certificates.
+\subsection{First-passage localization and maximum-collision certificates}\label{sec:maximum-tail}
+We refine Theorem~\ref{thm:positive-tail-criteria}, retaining the dyadic first-passage histories of Section~\ref{sec:stops}. Throughout, the regularization statements use the stopped-shell estimates and the resulting $L^q$ bounds for $q<2$. The new arithmetic rarity problem is not assumed to be solved. The numerical certificates below use only the finite Syracuse law.
+
+\subsubsection*{A one-sided version of the positive tail criterion}
+Define
+\[
+ \mathcal L(b)=\sum_{j\geq1}w_j\int
+ \big[r_b(x)f(g_{2j}(x))+f(x)r_b(g_{2j}(x))\big] \,dm(x).
+\]
+\begin{proposition}[One-sided maximum tail]\label{prop:one-sided-maximum}
+Under the hypotheses of Theorem~\ref{thm:positive-tail-criteria},
+\[
+ 2\mathcal D(b)\leq\mathcal L(b)
+ \leq C b^{-1/12}+2\mathcal D(\sqrt b).
+\]
+In particular, power decay of $\mathcal L$ is equivalent to power decay of $\mathcal D$, and either implies a finite $J_p$ for some $p>1$.
+\end{proposition}
+\begin{proof}
+The first inequality follows from $r_b\leq f$. Interpolation of $\|r_b\|_1\leq b^{-1}$ and $\|r_b\|_{3/2}\leq\|f\|_{3/2}$ gives $\|r_b\|_{6/5}\ll b^{-1/2}$. Put $B=\sqrt b$ and split the full factor $f=\sigma_B+r_B$. Lemma~\ref{lem:arbitrary-cap-norm} gives $\|\sigma_B\|_6\ll B^{5/6}$, so each cap contribution is $O(b^{-1/12})$ by H\"older. Since $r_b\leq r_B$, the two residual terms are bounded by $2\mathcal D(B)$ after summing. The equivalence follows. Splitting $r_b-r_B$ with $B<b$ as a nonnegative difference would not be valid; the split here is of the full density.
+\end{proof}
+
+\subsubsection*{Dyadic passage and regularized shells}
+Let $b=2^s$, $s\geq1$, $\tau_b=\inf\{k:A_k>b\}$ and $\mathcal T_b$ its first-passage words. Write $h_b=\sigma_{2b}-\sigma_b$ for the amplitude shell, so $r_b=\sum_{c\geq b,\,c\ {\rm dyadic}}h_c$. A first passage necessarily has last exponent $1$, and $b<A_w\leq3b/2$. For a word of length $k\geq2$, the inequalities immediately before and at the crossing give
+\[
+ D_{k-1}\geq \lfloor(k-1)\log_2 3\rfloor-s+1,
+ \qquad D_k\leq\lfloor k\log_2 3\rfloor-s.
+\]
+Consequently no first crossing is possible unless the two floors differ by two, and then the unique possible division total is
+\begin{equation}\label{eq:unique-cross-total}
+ D_k=\lfloor k\log_2 3\rfloor-s.
+\end{equation}
+There is no first crossing at $k=1$ for $b\geq2$. All crossing words at a fixed permissible $(b,k)$ have exactly the same amplitude. This constraint removes one division-total summation from the offset-separation problem.
+
+Put $\mu_*=\log3-\frac43\log2>0$. Fix any $0<\omega<1$ and $\alpha>0$. A good first-passage word has
+\[
+ (1-\omega)\frac{\log b}{\mu_*}\leq k\leq
+ (1+\omega)\frac{\log b}{\mu_*},\qquad V_w\leq b^\alpha.
+\]
+Let $h_b^{\rm good}$ and $h_b^{\rm bad}$ be the contributions of these words and their complement to $h_b$, using the original suffix caps $c_w=2b/A_w\in[4/3,2)$.
+\begin{lemma}[First-passage regularization]\label{lem:passage-regular}
+There exists $\gamma>0$ (depending on $\omega,\alpha$) such that
+\[
+ \|h_b^{\rm bad}\|_1\ll b^{-1-\gamma}.
+\]
+For every fixed $1<r<\infty$ and every $\epsilon>0$,
+\[
+ \|h_b\|_r\ll_{r,\epsilon} b^{1-2/r+\epsilon},\qquad
+ \|h_b^{\rm bad}\|_2\ll_\epsilon b^{-\gamma/2+\epsilon}.
+\]
+\end{lemma}
+\begin{proof}
+For a stopping word $w$, $\PP(w)=\PP_*(w)/A_w$ by the tilted law of Section~\ref{sec:offset}. Thus its original first-passage mass is at most $b^{-1}$ times its tilted mass. Under $\PP_*$ the logarithmic increments have positive mean $\mu_*$ and exponential moments around zero. Chernoff's inequality bounds the probability of a crossing before $(1-\omega)\log b/\mu_*$ by a sum of $O(\log b)$ exponentially small probabilities; a crossing after $(1+\omega)\log b/\mu_*$ requires the partial sum at that time to be below $\log b$. Both errors are $O(b^{-\gamma_0})$ for some $\gamma_0>0$. For example, for the early bound choose $t>0$ so small that $\log\E_*e^{tX_1}\leq t\mu_*(1+\omega/2)$ and sum $e^{-t\log b}(\E_*e^{tX_1})^k$ over the early indices. For the late bound use the negative exponential moment and $\log\E_*e^{-tX_1}\leq-t\mu_*(1-\omega/(2(1+\omega)))$. Rounding the time endpoints costs a constant.
+On records, all fixed moments of $V_k$ are uniformly bounded under $\PP_*$: for $p\geq1$, $0<u<1$, use $V_k\ind_{\Rec_k}\leq\frac13\sum_{i=1}^k e^{-u(X_k-X_i)/p}$ and Minkowski. The independent-increment moment $\E_*e^{-uX_1}<1$ sums geometrically. A union bound over the retained $O(\log b)$ times and Markov with sufficiently high $p$ bounds the offset exception by a power of $b$. The suffix cap only decreases the mass. This proves the first assertion. Next $\|h_b\|_1\leq b^{-1}$ and $0\leq h_b^{\rm bad}\leq h_b\leq\sigma_{2b}$. Interpolate these $L^1$ estimates with the arbitrary-cap $L^R$ bound of Lemma~\ref{lem:arbitrary-cap-norm}, taking fixed $R>\max(r,2)$ sufficiently large. As $R\to\infty$, the interpolation exponents tend to $1-2/r$ for $h_b$ and $-\gamma/2$ for the bad shell in $L^2$. The stated arbitrarily small losses follow.
+\end{proof}
+
+\subsubsection*{A cylinder-only sufficient estimate}
+Define a finite, nonnegative first-passage cylinder density
+\[
+ H_b=\sum_{w\in\mathcal T_b^{\rm good}}A_w\ind_{I_w}.
+\]
+This proxy uses no suffix density. It is not asserted to be a pointwise upper bound for $h_b$. For dyadic $b,c$, set
+\[
+ \mathcal O(b,c)=\sum_{j\geq1}w_j\int H_b(x)H_c(g_{2j}(x))\,dm(x).
+\]
+\begin{proposition}[Reduction to typical cylinder overlaps]\label{prop:typical-cylinder-overlap}
+Fix $\delta>0$. If for some $\zeta>0$ the good-word overlaps satisfy
+\[
+ \mathcal O(b,c)+\mathcal O(c,b)\ll b^{-\zeta}
+ \qquad(b\leq c\leq b^{1+\delta},\quad b,c\text{ dyadic}),
+\]
+then $\mathcal D(B)\ll B^{-\kappa}$ for some $\kappa>0$, and hence the higher-moment and superpolynomial convergence conclusions of Theorem~\ref{thm:positive-tail-criteria} hold.
+\end{proposition}
+\begin{proof}
+Expand $r_B$ in dyadic amplitude shells (first take dyadic $B$, then use monotonicity). For $c>b^{1+\delta}$, H\"older with exponents $4,4/3$ and Lemma~\ref{lem:passage-regular} give the bound $C b^{1/2+\epsilon}c^{-1/2+\epsilon}$ for each shift and either orientation. Summing the geometric series over $c$ gives
+\[
+ O(b^{-\delta/2+(2+\delta)\epsilon}),\qquad
+ \epsilon<\frac{\delta}{4(2+\delta)}.
+\] In the near range, contributions having at least one bad shell are bounded by Cauchy--Schwarz and Lemma~\ref{lem:passage-regular} by
+\[ O(b^{-\gamma/2+(2+\delta)\epsilon}). \]
+Choose $\epsilon$ still smaller and sum the $O(\log b)$ near scales.
+For two good words of lengths $k\leq l$, their cylinders intersect after applying an affine isometry $h$ exactly when
+\[ h(B_w)\equiv B_v\pmod{3^k}. \]
+On an intersection substitute $x=h^{-1}F_v(y)$. The short suffix argument $F_w^{-1}h^{-1}F_v(y)$ maps onto a cylinder of depth $l-k$, not generally onto all of $\Zthree$. For any fixed $R>1$, H\"older and Haar scaling give
+\[
+ \int (U_w\sigma_{c_w})(x)(U_v\sigma_{c_v})(h(x))\,dm(x)
+ \ll_R 3^{-l}3^{(l-k)/R}.
+\]
+Indeed, the short factor has $L^R$ norm on the rescaled domain at most $3^{(l-k)/R}\|\sigma_{c_w}\|_R$ and the long factor has bounded $L^{R/(R-1)}$ norm; both caps are in $[1,2]$. Interchange the words and use $h^{-1}$ for $k>l$. In the near range the good lengths are $O(\log b)$, so $R$ can be chosen to make the extra factor at most $b^{\zeta/2}$. Multiplication by $A_wA_v$ and summation yields the asserted power bound for the good-shell part from the assumed overlap estimate. All dyadic sums then converge with a positive power tail. No exchange of signed sums is used.
+\end{proof}
+
+\paragraph{Arithmetic partner formulation.}
+The overlap term in Proposition~\ref{prop:typical-cylinder-overlap} is exactly the sum of $A_wA_v3^{-\max(k,l)}$ over congruent cylinder pairs, with shift weights $w_j$. If $k\leq l$, the summand equals $(A_w/A_v)\PP_*(v)$. For fixed longer word $v$, shorter length $k$, and shift $j$, the admissible shorter words have one division total by \eqref{eq:unique-cross-total}, and at most $1+b^\alpha/2$ offsets at threshold $b$ by Lemma~\ref{lem:offset-spacing}. They can be tested using the integer numerator $\Gamma_w=2^{D_k}B_w$: enumerate the odd integers in $[0,3^k b^\alpha]$ in the required congruence class modulo $3^k$, recover the exponents by the numerator recursion of that lemma, and check the first-passage condition. The corresponding bounds with $c$ apply when the shorter word comes from scale $c$.
+In particular define a weighted partner probability by drawing the longer first-passage word under $\PP_*$, summing over the shorter permissible lengths and shifts with weights $w_j$, and counting the event that at least one good shorter word exists. Include both assignments of $b,c$ to the longer word, and both shift orientations $g_{2j}^{\pm1}$. In the near range the overlap sum is bounded by a constant times $b^{\delta+(1+\delta)\alpha}$ times this probability sum: amplitude ratios cost at most $3b^\delta/2$, and the offset multiplicity at most $1+c^\alpha/2$. A power estimate for this arithmetic probability sum with exponent exceeding $\delta+(1+\delta)\alpha$ would therefore suffice. The available offset bound alone does not establish such rarity. This is a reduced positive problem involving only finite integers and tilted stopping words, without any unknown suffix-correlation values.
+
+\subsubsection*{An unavoidable lower tail from the fixed point}
+\begin{proposition}[Maximum-tail obstruction]\label{prop:maximum-tail-obstruction}
+For $b\geq1$ there is an absolute positive constant depending on $f$ such that
+\[
+ \mathcal D(b)\gg b^{-\beta_*},\qquad
+ \beta_*=\frac{\log(4/3)}{\log(3/2)}=2(p_*-1).
+\]
+Thus a uniform upper power exponent strictly larger than $\beta_*$ is impossible.
+\end{proposition}
+\begin{proof}
+Let $r$ be the smallest nonnegative integer for which $(3/4)(3/2)^r>b$. On the word $F_2F_1^r$ the final amplitude is $(3/4)(3/2)^r$, while on $F_1^{r+1}$ it is $(3/2)^{r+1}$. Both histories are contained in the event of crossing $b$, independently of their future suffixes. The identities $g_2F_2=F_1h_0$, $F_1h_0=h_0F_1$ with $h_0(y)=2y+1$ show that the $j=1$ collision integral is at least
+\[
+ \tfrac12\,3^{-r-1}\tfrac34(3/2)^{2r+1}
+ \int f(y)f(h_0(y))\,dm(y)
+ =\tfrac3{16}(3/4)^r\int f(y)f(h_0(y))\,dm(y).
+\]
+The last integral is at least $\eta>0$ by Lemma~\ref{lem:overlap-jmd} at depth zero (and is finite under $J_1<\infty$ by the same branch comparison). Minimality of $r$ gives the asserted power. This is a lower obstruction, not an upper estimate or an identification of the optimal exponent.
+\end{proof}
+
+\subsubsection*{Non-branching finite-resolution recursion and certificates}
+For $b=2^s$ and fixed final depth $n$, let $P_{k,e}$ be the suffix probability vector on $R_{n-k}$, with current effective exponent $e=s+D_k$, conditional on no earlier crossing. Its subprobability event is crossing at or after the current time. If $3^k>2^e$, set $P_{k,e}$ equal to the full suffix law. If $3^n\leq2^{e+n-k}$ and there has been no crossing, set it to zero. Otherwise the exact recursion is
+\[
+ P_{k,e}=\sum_{a\geq1:\,2^{e+a+n-k-1}<3^n}
+           2^{-a}(F_a)_*P_{k+1,e+a}.
+\]
+The omitted branches cannot cross even with every remaining exponent equal to one, since this maximizes all future multipliers. The recursion at depth zero gives the probabilities of $r_{b,n}/3^n$. All decisions are integer comparisons, no geometric-exponent tail is discarded after a crossing, and the unconstrained suffix uses the full cyclic geometric filter. Memoization uses the state $(k,e)$ rather than enumerating histories. This is still exponential in the residue resolution, not a polynomial-time algorithm in $n$.
+
+Use a downward fixed-point scale $P=2^{63}$. A full suffix probability has per-residue error at most $n/P$ by the cyclic filter. A constrained update has at most $2n$ branches; shifting each integer numerator down by $a$ costs less than $1/P$ per term, and the branch weights sum to at most one. Hence the final per-residue error is at most $L_n/P$ with $L_n=2n^2+n$. The complete log-chart mixture is evaluated downward by the fixed point $R_i=(2v_{i+1}+R_{i+1})/4$ in integer units (round down), where $v_i$ is the probability numerator at $\Lambda^{-1}(i)$. In probability units the mixture error is at most $(2/3)L_n/P+4/(3P)$. If $m_{b,n}=\PP(M_n>b)$, the nonnegative dot-product error is therefore at most
+\[
+ 0\leq \mathcal D_n(b)-\widehat{\mathcal D}_n(b)
+ \leq \frac{4\cdot3^n(L_n+1)m_{b,n}}{3P}.
+\]
+Here the dot product is multiplied by $3^n$ and computed with exact unsigned 128-bit accumulators at the tested sizes. The $j=1$ term has error at most $3^n L_nm_{b,n}/P$. The accompanying independent forward division-total recursion evaluates $m_{b,n}$ exactly; it checks all 60 pairs in the data. Twelve small-depth comparisons use direct rational first-passage enumeration, complete geometric-period suffix laws and direct correlation sums. All checks passed. These are finite interval certificates, not a certification of a uniform asymptotic estimate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Maximum-collision diagnostics at $n=17$. Rounded midpoints of certified intervals for $\mathcal D_n(b)$; the largest interval width is below $4.6\cdot10^{-9}$. Tilted passage coverage is computed exactly before rounding.}
+\label{tab:maximum-tail}
+\begin{tabular}{rrrrr}
+\toprule
+$b$ & $\mathcal D_{17}(b)$ & $\kappa_{\rm eff}$ & $\PP_*(\tau_b\leq17)$ & $j=1$ share \\
+\midrule
+2  & .14798774 & --     & .957755 & 98.484\% \\
+4  & .08294654 & .8352  & .888628 & 99.781\% \\
+8  & .05585239 & .5706  & .784949 & 99.967\% \\
+16 & .03316263 & .7521  & .642587 & 99.994\% \\
+32 & .01867651 & .8283  & .470404 & 99.9999\% \\
+64 & .01282689 & .5421  & .296058 & 99.99995\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+Here $\kappa_{\rm eff}=-\log_2(\mathcal D_{17}(b)/\mathcal D_{17}(b/2))$ for $b>2$. For example the outward certificate at $b=64$ is $[0.01282689081558751167,0.01282689086000519572]$. The effective rates are not estimates of an asymptotically valid exponent. Under the tilted law the typical passage length at $b=64$ is about $23.8$, and only about $29.6\%$ of its passage mass is covered by level 17. Thus agreement of finite-depth collision values is not proof of control of the unobserved histories. At dyadic thresholds neither level 15 nor level 17 can have a new crossing by \eqref{eq:unique-cross-total}; nevertheless the additional unrestricted suffix digit changes the collision values.
+
+The earlier density-tail data at levels 13, 15, 17 have their last upward turn in $t^2\mathcal B_n(t)$ respectively at $t=128,256,512$, with zeros at the next tested dyadic threshold. This is consistent with a moving finite-resolution effect but does not prove its origin or a uniform bound. The new maximum-tail calculation tests a different event, and its tilt-coverage column provides an independent warning about finite horizons. The $j=1$ dominance in Table~\ref{tab:maximum-tail} motivates examining the arithmetic partner problem there first; the full infinite shift mixture remains necessary for a theorem.

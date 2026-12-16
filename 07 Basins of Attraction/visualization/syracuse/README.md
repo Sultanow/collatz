@@ -1,32 +1,62 @@
-# Syracuse higher collision moments — 16 December 2026
+# Historical maximum collision tail (16 December 2026)
 
-## Overleaf integration
-The live connector rejected its documented `project_id` argument at the backend, while the alternative `projectId` was rejected at the tool schema. No live project edits were made. This patch is a proposed extension for the Farrior–Sultanow manuscript following the existing qualitative-limit section. Upload:
+Companion to Farrior & Sultanow, working manuscript v9. This update adds
+first-passage regularization, a sufficient cylinder-overlap estimate, a
+one-sided equivalent tail criterion and a fixed-point lower obstruction.
+The outstanding arithmetic partner rarity estimate is open. The proof uses
+the stopped-shell and cap bounds already in the manuscript; no external
+expert audit or Lean verification is claimed.
 
-- `research/higher-collision-moments.tex`
-- `figures/higher-collision-moments.tex`
-
-In `main.tex`, immediately after `\input{research/qualitative-limit}` add:
+## Overleaf
+Upload `research/maximum-tail.tex` to the existing `research/` folder and
+insert immediately after the previous higher-collision input in `main.tex`:
 
 ```latex
 \input{research/higher-collision-moments}
+\input{research/maximum-tail}
 ```
 
-The extension uses the existing theorem environments, macros and labels `lem:overlap-jmd`, `lem:capped-sup`, `lem:capped-mix`, `prop:collision-moment-rate`. No existing text is replaced. Update the abstract/status table after confirming the new propositions: finite-depth moment dichotomy; first-return pressure obstruction at p0=5419/4000; equivalent positive historical-maximum collision-tail criterion, with higher-moment finiteness still open. The patch and its figure were compiled in an isolated amsart harness with reference stubs, not the full live manuscript.
+The file contains its own table, with no external image/data dependencies.
+It passed an isolated two-pass LaTeX compile using the existing AMS-style
+macros; cross-references to the main manuscript require the full compile.
+Live Overleaf fetch remains unavailable due to connector argument validation.
 
-## Reproduction (GitHub: visualization/syracuse/)
-The `research` folder contains the moment and simultaneous-density-tail calculations, exact return enumeration, integer certificate, checks and data. Copy these files into the existing research folder. `exact_return_cycles.py` is the unchanged helper from the previous return-cycle package; retain the identical existing file if already present. The old `energy_increment_reference.csv` is a copy of the prior certified integer_variation.csv used for the descriptive fits.
+Recommended editorial changes (not automatically applied):
+- Abstract: replace the old single-loop bound wording with `a first-return
+  pressure certificate proves divergence for $p\geq5419/4000$`.
+- Problem 13.7: replace the open interval `$1<p<p_*$` by `$1<p<5419/4000$`.
+- In the status table update the higher-moment row to `Open for $1<p<5419/4000$;
+  Propositions~\ref{prop:moment-pressure}, \ref{prop:typical-cylinder-overlap}
+  and Theorem~\ref{thm:positive-tail-criteria}`. The latter is a reduction,
+  not a resolution of the higher-moment problem.
+- In Section 13.5 use `w_j=2\cdot4^{-j}` and in the geometric filter sum
+  `2\cdot4^{-j}` if explicit multiplication is preferred.
+- Distinguish the self-loop obstruction `p_* = log(3)/log(9/4) = 1.3547556457...`
+  from the numerical finite-pressure root `1.354749428...` and the certified
+  obstruction `p_0 = 5419/4000 = 1.35475`.
+
+## Reproduction
+From `research/`:
 
 ```sh
-cd research
-g++ -O3 -march=native -fopenmp -std=c++17 higher_collision.cpp -o higher_collision
-OMP_NUM_THREADS=5 ./higher_collision 17 > higher_collision.csv
-OMP_NUM_THREADS=5 ./higher_collision 17 tails > higher_collision_tails.csv
-python moment_pressure.py
-python verify_higher_collision.py
-python fit_energy_increments.py
+g++ -O3 -std=c++17 maximum_tail.cpp -o maximum_tail
+(echo n,b,q,mass_numerator,dot_numerator,j1_dot_numerator
+ for n in 3 5 8 10 12 13 14 15 16; do ./maximum_tail "$n" 1 6; done
+ ./maximum_tail 17 1 3
+ ./maximum_tail 17 4 6) > maximum_tail_raw.csv
+python certify_maximum_tail.py
 ```
 
-To compare with the previous energy intervals, optionally pass the previous ZIP to `verify_higher_collision.py` as the first argument. The exact return counts are produced by enumerating all compositions at k<=8, D<=k+14 and checking rational transitions. `verify_higher_collision.py` verifies all dyadic weight lower bounds by integer powers and their sum > 1, plus the strict comparison of p0 with p*. The pressure root near 1.354749428 is only a numerical diagnostic; the certified rational bound is 1.35475.
-
-The full moment calculation uses fixed-point input probabilities, double-precision powers, geometric block filtering with 32 future terms and double-precision reductions. The two error-bound columns refer to the mathematical filter and lag tail for the rounded density, not full rounding intervals. The tail diagnostic uses strict threshold tests on rounded densities. Neither finite experiment proves asymptotic bounds. The rate fit uses existing certified increment midpoints, not a new estimate of I. All proofs are proposed for joint verification; the stopped-shell theorem remains subject to expert review.
+The n=17 computation needs substantial RAM (about 3.4 GiB observed for the
+last three thresholds) and can be slow, particularly for smaller thresholds
+using the memory-saving random-access chart filter. At all computed levels,
+integer threshold tests omit only branches for which future passage is
+impossible. The full unrestricted suffix and infinite shift mixture use
+periodic downward fixed-point filters. `maximum_tail_certified.csv` gives
+outward decimal intervals, exact crossing probabilities and exact tilted
+coverage. The Python script checks all 60 scalar masses independently and
+12 small-depth direct rational moments (including their j=1 terms).
+Numerical certificates are finite-level only. No uniform power saving is
+claimed. Timing log contains the split level-17 run; the first attempt for
+all six thresholds timed out after finishing 2,4,8, and a separate run
+completed 16,32,64.
