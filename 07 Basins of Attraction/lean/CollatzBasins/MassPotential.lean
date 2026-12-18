@@ -469,12 +469,11 @@ theorem raw_contraction
 /-! ## Two finite facts used at the end of the block-drift estimate -/
 
 /-- Splitting a finite expectation into a good and a bad event. -/
-theorem expectation_split {ι : Type*} (s bad : Finset ι) (w Z : ι → ℝ)
+theorem expectation_split {ι : Type*} [DecidableEq ι] (s bad : Finset ι) (w Z : ι → ℝ)
     (hw : ∀ i ∈ s, 0 ≤ w i) (hsum : ∑ i ∈ s, w i = 1) (hZ : ∀ i ∈ s, Z i ≤ 4)
     {u ε : ℝ} (hu : u ≤ 4) (hgood : ∀ i ∈ s, i ∉ bad → Z i ≤ u)
     (hbad : ∑ i ∈ s.filter (fun i => i ∈ bad), w i ≤ ε) :
     ∑ i ∈ s, w i * Z i ≤ u + (4 - u) * ε := by
-  classical
   have hsplit := Finset.sum_filter_add_sum_filter_not s (fun i => i ∈ bad)
     (fun i => w i * Z i)
   have hsplitw := Finset.sum_filter_add_sum_filter_not s (fun i => i ∈ bad) w

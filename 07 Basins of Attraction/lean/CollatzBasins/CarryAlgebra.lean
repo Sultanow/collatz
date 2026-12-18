@@ -121,6 +121,10 @@ theorem lattice_step (q τ : ℤ) (a b : ℕ) (hpar : Even ((a:ℤ) + τ - b)) :
 
 /-! ## The real potential and its one-step bound -/
 
+/-- Triangle inequality, proved from `abs_le` (independent of Mathlib renamings). -/
+theorem abs_add_tri (a b : ℝ) : |a + b| ≤ |a| + |b| :=
+  abs_le.mpr ⟨by linarith [neg_abs_le a, neg_abs_le b], by linarith [le_abs_self a, le_abs_self b]⟩
+
 /-- The real carry potential `V(q, t) = log (1 + |t| / max 1 3^q)`. -/
 noncomputable def pot (q : ℤ) (t : ℝ) : ℝ := Real.log (1 + |t| / max 1 ((3:ℝ) ^ q))
 
@@ -201,7 +205,7 @@ theorem pot_step (q : ℤ) (t : ℝ) (a b : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) :
     have e1 : 2 * |t'| = |(3:ℝ) ^ b * t + X| := by
       rw [← hrel, abs_mul, abs_of_pos h2pos]
     rw [e1]
-    calc |(3:ℝ) ^ b * t + X| ≤ |(3:ℝ) ^ b * t| + |X| := abs_add _ _
+    calc |(3:ℝ) ^ b * t + X| ≤ |(3:ℝ) ^ b * t| + |X| := abs_add_tri _ _
       _ ≤ (3:ℝ) ^ b * |t| + 3 * M' := by
           rw [abs_mul, abs_of_pos h3b]
           linarith
@@ -210,7 +214,7 @@ theorem pot_step (q : ℤ) (t : ℝ) (a b : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) :
     have e2 : (3:ℝ) ^ b * |t| = |2 * t' + -X| := by
       rw [show 2 * t' + -X = (3:ℝ) ^ b * t by linarith, abs_mul, abs_of_pos h3b]
     rw [e2]
-    calc |2 * t' + -X| ≤ |2 * t'| + |-X| := abs_add _ _
+    calc |2 * t' + -X| ≤ |2 * t'| + |-X| := abs_add_tri _ _
       _ ≤ 2 * |t'| + 3 * M' := by
           rw [abs_mul, abs_of_pos h2pos, abs_neg]
           linarith
@@ -275,9 +279,9 @@ theorem endpoint_bound (q : ℤ) (x y t C : ℝ) (j : ℕ)
   have ht : t = y + -((3:ℝ) ^ q * x) + -C := by linarith
   have habs : |t| ≤ |y| + (3:ℝ) ^ q * |x| + |C| := by
     rw [ht]
-    calc |y + -((3:ℝ) ^ q * x) + -C| ≤ |y + -((3:ℝ) ^ q * x)| + |-C| := abs_add _ _
+    calc |y + -((3:ℝ) ^ q * x) + -C| ≤ |y + -((3:ℝ) ^ q * x)| + |-C| := abs_add_tri _ _
       _ ≤ |y| + |-((3:ℝ) ^ q * x)| + |-C| := by
-          have := abs_add y (-((3:ℝ) ^ q * x))
+          have := abs_add_tri y (-((3:ℝ) ^ q * x))
           linarith
       _ = |y| + (3:ℝ) ^ q * |x| + |C| := by
           rw [abs_neg, abs_neg, abs_mul, abs_of_pos h3qpos]
