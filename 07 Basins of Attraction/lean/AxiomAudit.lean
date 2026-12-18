@@ -48,3 +48,22 @@ import CollatzBasins
 #print axioms CollatzBasins.multiple_in_real_interval
 #print axioms CollatzBasins.fixed_modulus_obstruction_all_large
 #print axioms CollatzBasins.no_fixed_residue_strict_descent_all_large
+
+-- Farrior–Sultanow, carry-potential paper: complementary mass–potential contraction.
+#print axioms CollatzBasins.MassPotential.mass_potential_contraction
+#print axioms CollatzBasins.MassPotential.exists_contraction_exponent
+#print axioms CollatzBasins.MassPotential.raw_contraction
+#print axioms CollatzBasins.MassPotential.expectation_split
+#print axioms CollatzBasins.MassPotential.block_drift_constant
+
+-- Farrior–Sultanow, carry-potential paper: algebra of the stripped carry transfer.
+#print axioms CollatzBasins.StrippedCarry.step_relation
+#print axioms CollatzBasins.StrippedCarry.absorbing
+#print axioms CollatzBasins.StrippedCarry.lattice_step
+#print axioms CollatzBasins.StrippedCarry.pot_step
+#print axioms CollatzBasins.StrippedCarry.endpoint_bound
+#print axioms CollatzBasins.StrippedCarry.pot_endpoint
+#print axioms CollatzBasins.StrippedCarry.hellinger_lambda
+#print axioms CollatzBasins.StrippedCarry.hellinger_lambda_lt_one
+#print axioms CollatzBasins.StrippedCarry.hellinger_unequal_normalized
+#print axioms CollatzBasins.StrippedCarry.no_closed_finite_set

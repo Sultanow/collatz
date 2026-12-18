@@ -8,6 +8,8 @@ import CollatzBasins.ReturnLyapunov
 import CollatzBasins.Mod16Escape
 import CollatzBasins.FiniteHorizonTransport
 import CollatzBasins.ReturnLargeShell
+import CollatzBasins.MassPotential
+import CollatzBasins.CarryAlgebra
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

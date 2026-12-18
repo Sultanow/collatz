@@ -65,3 +65,33 @@ renewal/coupling results, the Syracuse profile and asymptotic tail bounds are
 The next formalisation milestones are: disjoint predecessor-basin
 partition for nonperiodic targets, finite backward-level flow, and then
 an explicitly axiom-tracked interface for logarithmic-density existence.
+
+## Carry-potential modules (Farrior–Sultanow)
+
+`CollatzBasins/MassPotential.lean` and `CollatzBasins/CarryAlgebra.lean` support
+the paper *Carry-Potential Contraction and Superpolynomial Convergence of
+Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
+
+**Formalised:**
+1. `mass_potential_contraction`: for nonnegative row-finite kernels `E`, `D` with
+   `(E + D) 1 ≤ 1`, `0 ≤ λ ≤ 1`, a positive `F` with `E^K F ≤ γ F` and
+   `F y ≤ e^c F x` along every transition,
+   `(E + λD)^K F^θ ≤ max(γ^θ, θγ^θ + λe^{cθK}) F^θ`;
+   `exists_contraction_exponent` and `raw_contraction` give a factor below one
+   for `γ < 1`, `λ < 1`;
+2. `expectation_split`, `block_drift_constant`: the finite last step of the
+   block-drift estimate;
+3. `step_relation`, `absorbing`, `lattice_step`: exact update, absorbing identity
+   state and lattice preservation of the stripped carry transfer;
+4. `pot_step`: `|V(q',t') - V(q,t)| ≤ log 4` for `V(q,t) = log(1 + |t|/max(1,3^q))`;
+5. `endpoint_bound`, `pot_endpoint`: `V ≤ (4j+3) log 2` from the stated size
+   bounds of the terminal iterates and the removed shift;
+6. `hellinger_lambda`, `hellinger_lambda_lt_one`, `hellinger_unequal_normalized`;
+7. `no_closed_finite_set`: combinatorial core of the non-atomicity argument.
+
+**Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
+valuation of the removed shift and the code-length bounds feeding
+`endpoint_bound`, the probabilistic block-drift estimate (strong law, small-ball
+bound), the cylinder-overlap reduction, Tao's mixing estimate and every
+measure-theoretic statement about the Syracuse law. As above, do not call these
+modules Lean-certified before a green, commit-specific kernel-check run.
