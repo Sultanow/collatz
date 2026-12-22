@@ -1,0 +1,4 @@
+# negative control: the target lies below the sampled maximum 0.93061951, so the run must not succeed
+{"K": 16, "target": 0.93059999999999999, "weights_sum": 1, "cells": 3001, "interior_upper": 0.9305951842500797, "tail_upper": 0.88369212186701907, "q0_t1_upper": 0.90153228002909825, "q0_inf_upper": 0.88368067411486096, "S": 65537, "success": false, "cpu_seconds": 2.8}
+# certificate
+{"K": 16, "target": 0.93076999999999999, "weights_sum": 1, "cells": 51293, "interior_upper": 0.93076999744375944, "tail_upper": 0.88369212186701907, "q0_t1_upper": 0.90153228002909825, "q0_inf_upper": 0.88368067411486096, "S": 65537, "success": true, "cpu_seconds": 46.7}
