@@ -1,0 +1,29 @@
+Thm 4, 2<=l<=20: 1350 residues, violations [], smallest gap Q(D_r-D_1) = 1.469639 at l=2, r=2
+H on [0,1]: H > 12.7839, H < 15.2625   (draft: 12.786 and 15.263)
+Thm 4, l>=21: r=2 beats H_max True ; all r>=4 beat 2 H_max True ; values [(2, 15.664), (4, 30.655)] ; 2 H_max = 30.525 ; r>=123 gives at least 30.75
+Thm 7, 2<=l<=99: 1794 competitors, violations [], smallest margin Q^(2/3)(B-Bbar) = 1.2597099789 at l,b,k=(3, 5, 1); per depth 0..30
+A = 2.7161038745706411956, c = 2.63683760
+Prop 8: T_min in [1.292055635267, 1.292055754476], T_max in [1.644933578732, 1.644933697941]
+        limit set [3.128029636, 4.121717889]
+exhaustive l<=11: Theorem 1 and minimizer True | Theorem 5 True | Theorem 10 True | observed N/(Q delta^1.5) between 0.148 and 0.218
+Theorem 9, p=0.3: predicted exponent 0.409, fitted 0.373, bounds True, minimizers powers of two True
+Theorem 9, p=0.5: predicted exponent 0.667, fitted 0.657, bounds True, minimizers powers of two True
+Theorem 9, p=0.7: predicted exponent 0.930, fitted 0.912, bounds True, minimizers powers of two True
+Theorem 9, p=0.85: predicted exponent 1.156, fitted 1.149, bounds True, minimizers powers of two True
+Theorem 6: 400 random (l,b,k), violations 0
+Theorem 3, l=40: Q D = 13.615240734326, error with three terms 2.49e-5
+Theorem 3, l=500: Q D = 14.703789475383, error with three terms 1.98e-9
+Table 1, l=5: minimizer 2^5, scaled minimum 3.1285, difference -0.6353, difference*k -3.18
+Table 1, l=12: minimizer 2^12, scaled minimum 3.0207, difference -0.2479, difference*k -2.98
+Table 1, l=50: minimizer 2^52, scaled minimum 3.3500, difference -0.0853, difference*k -4.44
+Table 1, l=100: minimizer 2^105, scaled minimum 3.2467, difference -0.0371, difference*k -3.89
+Table 1, l=200: minimizer 2^211, scaled minimum 3.3942, difference -0.0135, difference*k -2.85
+Table 1, l=500: minimizer 2^528, scaled minimum 3.4481, difference -0.0056, difference*k -2.96
+Corollary 5.1 with U = scaled minimum, 2<=l<=160: at most 38 pairs (b,k) including b=1; for l>=8: 15..38 pairs and 3.021 <= U <= 3.991
+Table 2, beta = 15 mod 16: T in [1.29136918, 1.41636918], within-row ratio^2 < 343/243: True
+Table 2, beta =  7 mod 16: T in [1.40685412, 1.53185412], within-row ratio^2 < 343/243: True
+Table 2, beta = 13 mod 16: T in [1.50197063, 1.62697063], within-row ratio^2 < 343/243: True
+Table 2, beta =  5 mod 16: T in [1.54980606, 1.67480606], within-row ratio^2 < 343/243: True
+Table 2, successive rows: (upper of next / lower of previous)^2 < 343/243 for all three pairs: True
+Theorem 3(c): H(0) in [12.7925115 +/- 1.35e-9]  H(1/2) in [14.9349998 +/- 1.37e-8]
+seconds 9.9
