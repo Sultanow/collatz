@@ -41,8 +41,12 @@ python tests/smoke_check.py
 On Windows PowerShell, use the same `lake` commands after installing elan
 through the official Lean 4 / VS Code extension.
 
-GitHub Actions checks the build and runs `lake check` on push/PR. **Do not
-call a result Lean-certified until these checks are green.** Protect `master`
+On every push and pull request, GitHub Actions rejects proof placeholders,
+explicit axioms and native evaluation, checks that every module is imported,
+runs the arithmetic smoke tests, builds all modules and enforces the axiom audit.
+The independent sandboxed replay (`lake check`) runs only when the workflow is
+started by hand with `deep_check` enabled. **Do not call a result Lean-certified
+until these checks are green.** Protect `master`
 if possible and require the `kernel-check` workflow before merging.
 
 ## Current verification status
@@ -55,7 +59,15 @@ The build and `lake check` succeeded; the source scan found no unfinished
 proof declarations, and the audit reported only `propext`, `Quot.sound`,
 and `Classical.choice` for the declarations checked in that run.
 
-**Certification boundary:** This records the precise commit above, not all
+**Carry-potential modules:** The push workflow succeeded with `MassPotential`
+and `CarryAlgebra` at commit
+[`bb86ca3`](https://github.com/Sultanow/collatz/commit/bb86ca31572025c4ac775e8d43d5fcb04a9bf3cc)
+(2026-12-19) and with `OffsetSpacing` at commit
+[`fd6b96e`](https://github.com/Sultanow/collatz/commit/fd6b96e62ce3f28aab9d0853c96edafc7dc71d09)
+(2026-12-23; 59 theorems in the axiom audit, only `propext`, `Classical.choice`
+and `Quot.sound`). The manual sandboxed replay was not run at `fd6b96e`.
+
+**Certification boundary:** This records the precise commits above, not all
 future changes to `master`. Later-added modules require their own successful
 kernel-check run and commit-specific reference. The formalised results are
 finite predecessor/hitting identities; logarithmic-density existence,
@@ -68,8 +80,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 
 ## Carry-potential modules (Farrior–Sultanow)
 
-`CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean` and
-`CollatzBasins/OffsetSpacing.lean` support
+`CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
+`CollatzBasins/OffsetSpacing.lean` and `CollatzBasins/TiltedAggregation.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -93,7 +105,15 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    distinct words of equal length and division total whose offsets lie in the
    same 3-adic cylinder, i.e. `B_w - B_v = 3^k m / 2^e`, satisfy
    `|V_w - V_v| ≥ 2`; with `numer_snoc`, `numer_odd`, `numer_injective` for the
-   odd integer numerator `Γ_w = 2^D B_w` and `normOffset_eq` for `V_w = Γ_w / 3^k`.
+   odd integer numerator `Γ_w = 2^D B_w` and `normOffset_eq` for `V_w = Γ_w / 3^k`;
+9. `tilted_aggregation` (Table 1, row 2; Lemma 2.1(2)): for a finite family `W` of
+   words of length `k`, `3^{-k} Σ_r (Σ_{cylinder k w = r} A_w)^2 ≤ π^2 Σ_{w∈W} P_*(w)(1 + V_w^2)`
+   with the tilted law `P_*(w) = Π 3·4^{-aᵢ}`; the left side is `‖Σ_{w∈W} A_w 1_{I_w}‖₂^2`
+   written as a sum over the residue classes mod `3^k`. Ingredients: `card_cube_le`
+   (`N^3 ≤ 2 Σ (1 + V^2)` for 2-spaced offsets) and `geometric_mult_pi`
+   (`(Σ u_d N_d)^2 ≤ (π^2/2) Σ u_d^2 N_d^3` for `u_d = K 2^{-d}`, via `hasSum_zeta_two`).
+   Not formalised: the identification with the Haar `L²` norm on `ℤ₃` and the passage
+   to infinite families.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding

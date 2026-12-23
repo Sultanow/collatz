@@ -54,6 +54,38 @@ def offset_spacing_check(max_len: int = 6, extra: int = 6) -> int:
     return checked
 
 
+def tilted_aggregation_check(max_len: int = 5, extra: int = 7) -> float:
+    """Lemma 2.1(2): 3^{-k} sum over cylinders of (sum A_w)^2 <= pi^2 E_*[(1 + V^2) 1_W]
+    for the family W of all words of length k and division total at most k + extra."""
+    import math
+    from itertools import combinations
+
+    worst = 0.0
+    for k in range(1, max_len + 1):
+        modulus = 3 ** k
+        for top in range(k, k + extra + 1):
+            classes: dict[int, Fraction] = {}
+            rhs = Fraction(0)
+            for D in range(k, top + 1):
+                for cuts in combinations(range(1, D), k - 1):
+                    parts = [b - a for a, b in zip((0,) + cuts, cuts + (D,))]
+                    B, partial, prob = Fraction(0), 0, Fraction(1)
+                    for i, a in enumerate(parts, start=1):
+                        partial += a
+                        B += Fraction(3 ** (i - 1), 2 ** partial)
+                        prob *= Fraction(3, 4 ** a)
+                    A = Fraction(3 ** k, 2 ** D)
+                    assert prob == A * A / 3 ** k
+                    cylinder = B.numerator * pow(B.denominator, -1, modulus) % modulus
+                    classes[cylinder] = classes.get(cylinder, Fraction(0)) + A
+                    rhs += prob * (1 + (B / A) ** 2)
+            lhs = sum(x * x for x in classes.values()) / 3 ** k
+            ratio = float(lhs / rhs)
+            assert ratio <= math.pi ** 2, (k, top, ratio)
+            worst = max(worst, ratio)
+    return worst
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -85,6 +117,8 @@ def main() -> None:
     spacing = offset_spacing_check()
     print(f"PASS: {tested} finite arithmetic and recursion checks; weighted identity holds.")
     print(f"PASS: {spacing} neighbouring pairs satisfy the offset spacing |V_w - V_v| >= 2.")
+    worst = tilted_aggregation_check()
+    print(f"PASS: tilted aggregation holds on all tested families (largest ratio {worst:.4f} <= pi^2).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

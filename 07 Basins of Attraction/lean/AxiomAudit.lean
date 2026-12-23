@@ -79,3 +79,18 @@ import CollatzBasins
 #print axioms CollatzBasins.OffsetSpacing.dvd_of_dvd_mul_two_pow
 #print axioms CollatzBasins.OffsetSpacing.int_spacing
 #print axioms CollatzBasins.OffsetSpacing.offset_spacing
+
+-- Farrior–Sultanow, carry-potential paper, Table 1 row 2: L² bound for families of words.
+#print axioms CollatzBasins.TiltedAggregation.cube_le_two_mul_sum
+#print axioms CollatzBasins.TiltedAggregation.card_cube_le
+#print axioms CollatzBasins.TiltedAggregation.sq_sum_le_three_mul
+#print axioms CollatzBasins.TiltedAggregation.geometric_tail
+#print axioms CollatzBasins.TiltedAggregation.sum_sq_succ_le_cube
+#print axioms CollatzBasins.TiltedAggregation.geometric_mult
+#print axioms CollatzBasins.TiltedAggregation.tiltedProb_eq
+#print axioms CollatzBasins.TiltedAggregation.dvd_of_cylinder_eq
+#print axioms CollatzBasins.TiltedAggregation.spacing_of_cylinder_eq
+#print axioms CollatzBasins.TiltedAggregation.tilted_aggregation_of_bound
+#print axioms CollatzBasins.TiltedAggregation.partial_basel_le
+#print axioms CollatzBasins.TiltedAggregation.geometric_mult_pi
+#print axioms CollatzBasins.TiltedAggregation.tilted_aggregation
