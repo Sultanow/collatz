@@ -68,7 +68,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 
 ## Carry-potential modules (Farrior–Sultanow)
 
-`CollatzBasins/MassPotential.lean` and `CollatzBasins/CarryAlgebra.lean` support
+`CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean` and
+`CollatzBasins/OffsetSpacing.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -87,7 +88,12 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 5. `endpoint_bound`, `pot_endpoint`: `V ≤ (4j+3) log 2` from the stated size
    bounds of the terminal iterates and the removed shift;
 6. `hellinger_lambda`, `hellinger_lambda_lt_one`, `hellinger_unequal_normalized`;
-7. `no_closed_finite_set`: combinatorial core of the non-atomicity argument.
+7. `no_closed_finite_set`: combinatorial core of the non-atomicity argument;
+8. `offset_spacing` (Table 1, row 1; imported in the paper as Lemma 2.1(1)):
+   distinct words of equal length and division total whose offsets lie in the
+   same 3-adic cylinder, i.e. `B_w - B_v = 3^k m / 2^e`, satisfy
+   `|V_w - V_v| ≥ 2`; with `numer_snoc`, `numer_odd`, `numer_injective` for the
+   odd integer numerator `Γ_w = 2^D B_w` and `normOffset_eq` for `V_w = Γ_w / 3^k`.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding

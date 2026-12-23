@@ -67,3 +67,15 @@ import CollatzBasins
 #print axioms CollatzBasins.StrippedCarry.hellinger_lambda_lt_one
 #print axioms CollatzBasins.StrippedCarry.hellinger_unequal_normalized
 #print axioms CollatzBasins.StrippedCarry.no_closed_finite_set
+
+-- Farrior–Sultanow, carry-potential paper, Table 1 row 1: offset spacing of words.
+#print axioms CollatzBasins.OffsetSpacing.numer_snoc
+#print axioms CollatzBasins.OffsetSpacing.numer_odd
+#print axioms CollatzBasins.OffsetSpacing.two_pow_mul_odd_inj
+#print axioms CollatzBasins.OffsetSpacing.numer_injective
+#print axioms CollatzBasins.OffsetSpacing.offset_eq
+#print axioms CollatzBasins.OffsetSpacing.multiplier_eq
+#print axioms CollatzBasins.OffsetSpacing.normOffset_eq
+#print axioms CollatzBasins.OffsetSpacing.dvd_of_dvd_mul_two_pow
+#print axioms CollatzBasins.OffsetSpacing.int_spacing
+#print axioms CollatzBasins.OffsetSpacing.offset_spacing

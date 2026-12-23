@@ -10,6 +10,7 @@ import CollatzBasins.FiniteHorizonTransport
 import CollatzBasins.ReturnLargeShell
 import CollatzBasins.MassPotential
 import CollatzBasins.CarryAlgebra
+import CollatzBasins.OffsetSpacing
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

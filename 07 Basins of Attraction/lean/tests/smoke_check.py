@@ -27,6 +27,33 @@ def reaches_within(c: int, n: int, a: int, N: int) -> bool:
     return False
 
 
+def offset_spacing_check(max_len: int = 6, extra: int = 6) -> int:
+    """Lemma 2.1(1): distinct words of equal length, division total and 3-adic
+    cylinder have normalized offsets at distance at least two."""
+    from itertools import combinations
+
+    checked = 0
+    for k in range(1, max_len + 1):
+        modulus = 3 ** k
+        for D in range(k, k + extra + 1):
+            groups: dict[int, list[Fraction]] = {}
+            for cuts in combinations(range(1, D), k - 1):
+                parts = [b - a for a, b in zip((0,) + cuts, cuts + (D,))]
+                B, partial = Fraction(0), 0
+                for i, a in enumerate(parts, start=1):
+                    partial += a
+                    B += Fraction(3 ** (i - 1), 2 ** partial)
+                A = Fraction(3 ** k, 2 ** D)
+                cylinder = B.numerator * pow(B.denominator, -1, modulus) % modulus
+                groups.setdefault(cylinder, []).append(B / A)
+            for values in groups.values():
+                values.sort()
+                for x, y in zip(values, values[1:]):
+                    assert y - x >= 2, (k, D, x, y)
+                    checked += 1
+    return checked
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -55,7 +82,9 @@ def main() -> None:
     lhs = sum((w(n) for n in source if reaches_within(c, n, a, N + 1)), Fraction(0))
     rhs = sum((w(n) for n in source if n == a or reaches_within(c, step(c, n), a, N)), Fraction(0))
     assert lhs == rhs
+    spacing = offset_spacing_check()
     print(f"PASS: {tested} finite arithmetic and recursion checks; weighted identity holds.")
+    print(f"PASS: {spacing} neighbouring pairs satisfy the offset spacing |V_w - V_v| >= 2.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
