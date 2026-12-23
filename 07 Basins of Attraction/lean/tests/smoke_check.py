@@ -155,6 +155,40 @@ def quarter_shift_check(levels: int = 6) -> int:
     return checked
 
 
+def cap_bound_check(max_len: int = 5, max_exp: int = 10) -> float:
+    """Appendix A.6, first paragraph: in every cylinder of depth n the words surviving at
+    level b carry sum A_w <= (7n+1) b (1+n/6) + 1, and those of one total at most b (1+n/6)."""
+    from itertools import product
+    worst = 0.0
+    for n in range(1, max_len + 1):
+        mod = 3 ** n
+        inv2 = pow(2, -1, mod)
+        words = []
+        for w in product(range(1, max_exp + 1), repeat=n):
+            prefix, D, res, ok_max = 1.0, 0, 0, 1.0
+            mults = []
+            for i, a in enumerate(w, start=1):
+                D += a
+                res = (res + 3 ** (i - 1) * pow(inv2, D, mod)) % mod
+                mults.append(3.0 ** i / 2.0 ** D)
+            words.append((res, D, max([1.0] + mults), 3.0 ** n / 2.0 ** D))
+        for b in (1.0, 2.0, 4.0, 8.0, 32.0):
+            cyl: dict[int, float] = {}
+            per_total: dict[tuple[int, int], float] = {}
+            for res, D, peak, A in words:
+                if peak <= b:
+                    cyl[res] = cyl.get(res, 0.0) + A
+                    per_total[(res, D)] = per_total.get((res, D), 0.0) + A
+            for v in per_total.values():
+                assert v <= b * (1 + n / 6) + 1e-12, (n, b, v)
+            for v in cyl.values():
+                bound = (7 * n + 1) * b * (1 + n / 6) + 1
+                assert v <= bound + 1e-12, (n, b, v)
+                worst = max(worst, v / bound)
+    return worst
+
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -221,6 +255,9 @@ def main() -> None:
     quarter = quarter_shift_check()
     print(f"PASS: quarter shift and zero mass on 3Z at {quarter} residues (levels 0-5);"
           " order of 4 modulo 3^(n+1) is 3^n for n < 8.")
+    cap = cap_bound_check()
+    print(f"PASS: cap bound (7n+1) b (1+n/6) + 1 on all cylinders, n <= 5, b in 1..32"
+          f" (largest ratio {cap:.4f}); one total at most b (1+n/6).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

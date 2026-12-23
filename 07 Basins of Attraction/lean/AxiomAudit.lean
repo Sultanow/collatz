@@ -138,3 +138,15 @@ import CollatzBasins
 #print axioms CollatzBasins.QuarterShift.quarter_shift_pow
 #print axioms CollatzBasins.QuarterShift.law_eq_zero_of_three_dvd
 #print axioms CollatzBasins.QuarterShift.orderOf_four
+
+-- Farrior–Sultanow, carry-potential paper, Appendix A.6 (Table 1, row 9): finite cap bound.
+#print axioms CollatzBasins.CapBound.offset_eq_sum
+#print axioms CollatzBasins.CapBound.offset_le_of_survives
+#print axioms CollatzBasins.CapBound.card_mul_le
+#print axioms CollatzBasins.CapBound.cap_multiplicity
+#print axioms CollatzBasins.CapBound.tsum_qgeom
+#print axioms CollatzBasins.CapBound.tsum_qwt
+#print axioms CollatzBasins.CapBound.qwt_eq
+#print axioms CollatzBasins.CapBound.sum_three_quarters_le
+#print axioms CollatzBasins.CapBound.chernoff_tail
+#print axioms CollatzBasins.CapBound.cap_sup_bound

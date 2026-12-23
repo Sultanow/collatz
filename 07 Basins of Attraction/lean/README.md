@@ -73,6 +73,8 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`b2ff653`](https://github.com/Sultanow/collatz/commit/b2ff653a91a803d83078f1f97ac7c10f34875059)
 (2026-12-23), and with the constant `π²/2` in `TiltedAggregation` at commit
 [`b1bfeac`](https://github.com/Sultanow/collatz/commit/b1bfeaccdfc3e5fd1d9b0ff455b44a81705bb739)
+(2026-12-23), and with `QuarterShift` at commit
+[`d53ea93`](https://github.com/Sultanow/collatz/commit/d53ea93e2e81b92b3c8afcb2f605efbd9c9709f8)
 (2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -90,8 +92,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 
 `CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
 `CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
-`CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean` and
-`CollatzBasins/QuarterShift.lean` support
+`CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
+`CollatzBasins/QuarterShift.lean` and `CollatzBasins/CapBound.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -146,6 +148,14 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `x ≡ 0 mod 3`; `orderOf_four`: the order of `4` modulo `3^(n+1)` is `3^n` (from Mathlib's
    `ZMod.orderOf_one_add_prime`). Not formalised: the passage to the density `f`, the
    ergodicity argument and the overlap bound itself, which Appendix A.5 proves in writing.
+13. `cap_sup_bound` (Table 1, row 9, first paragraph of Appendix A.6): every finite family
+   of words of length `n` in one cylinder whose prefix multipliers are all at most `b`
+   carries `Σ A_w ≤ (7n + 1) b (1 + n/6) + 1`. Ingredients: `offset_eq_sum`
+   (`B_w = (1/3) Σ A_{w.take i}`), the multiplicity bound `card_mul_le` from the offset
+   spacing, `cap_multiplicity` (one total: `Σ A_w ≤ b (1 + n/6)`) and the Chernoff tail
+   `chernoff_tail` (totals `D > 8n`: `Σ A_w ≤ 1`). Not formalised: the identification of
+   `P_n σ_b` with these sums and the `L¹`/`L^r` half of Appendix A.6, which uses Tao's
+   mixing estimate.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding
