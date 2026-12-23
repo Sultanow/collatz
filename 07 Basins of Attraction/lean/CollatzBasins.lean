@@ -12,6 +12,7 @@ import CollatzBasins.MassPotential
 import CollatzBasins.CarryAlgebra
 import CollatzBasins.OffsetSpacing
 import CollatzBasins.TiltedAggregation
+import CollatzBasins.PositiveEnergy
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

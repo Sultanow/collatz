@@ -86,6 +86,40 @@ def tilted_aggregation_check(max_len: int = 5, extra: int = 7) -> float:
     return worst
 
 
+def positive_energy_check(levels: int = 5, max_exp: int = 80) -> list[float]:
+    """Equation (2.2): H_2(n+1) = H_2(n) + sum_j 2*4^{-j} Cor_n(g_{2j}), with the law of
+    S_n modulo 3^n built from S = 2^{-a}(1 + 3S') (exponents truncated at max_exp)."""
+    def law(n: int) -> dict[int, float]:
+        p = {0: 1.0}
+        for m in range(1, n + 1):
+            mod = 3 ** m
+            inv2 = pow(2, -1, mod)
+            q: dict[int, float] = {}
+            for y, py in p.items():
+                for a in range(1, max_exp):
+                    x = pow(inv2, a, mod) * (1 + 3 * y) % mod
+                    q[x] = q.get(x, 0.0) + py * 2.0 ** (-a)
+            p = q
+        return p
+
+    def h2(n: int) -> float:
+        return 3 ** n * sum(v * v for v in law(n).values())
+
+    def cor(n: int, d: int) -> float:
+        p, mod = law(n), 3 ** n
+        c = (2 ** d - 1) // 3
+        return 3 ** n * sum(v * p.get((pow(2, d, mod) * x + c) % mod, 0.0) for x, v in p.items())
+
+    energies = []
+    for n in range(levels):
+        lhs = h2(n + 1) - h2(n)
+        rhs = sum(2 * 4.0 ** (-j) * cor(n, 2 * j) for j in range(1, 40))
+        assert abs(lhs - rhs) < 1e-9, (n, lhs, rhs)
+        energies.append(lhs)
+    assert abs(energies[0] - 2 / 3) < 1e-12
+    return energies
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -119,6 +153,9 @@ def main() -> None:
     print(f"PASS: {spacing} neighbouring pairs satisfy the offset spacing |V_w - V_v| >= 2.")
     worst = tilted_aggregation_check()
     print(f"PASS: tilted aggregation holds on all tested families (largest ratio {worst:.4f} <= pi^2).")
+    energies = positive_energy_check()
+    print("PASS: positive energy identity at levels 0-4; E_1..E_5 =",
+          ", ".join(f"{e:.6f}" for e in energies))
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

@@ -65,7 +65,9 @@ and `CarryAlgebra` at commit
 (2026-12-19) and with `OffsetSpacing` at commit
 [`fd6b96e`](https://github.com/Sultanow/collatz/commit/fd6b96e62ce3f28aab9d0853c96edafc7dc71d09)
 (2026-12-23; 59 theorems in the axiom audit, only `propext`, `Classical.choice`
-and `Quot.sound`). The manual sandboxed replay was not run at `fd6b96e`.
+and `Quot.sound`) and with `TiltedAggregation` at commit
+[`fe8d3c0`](https://github.com/Sultanow/collatz/commit/fe8d3c07a4987ded2dc7c82f61292b95ee460fb8)
+(2026-12-23). The manual sandboxed replay was not run at `fd6b96e` or `fe8d3c0`.
 
 **Certification boundary:** This records the precise commits above, not all
 future changes to `master`. Later-added modules require their own successful
@@ -81,7 +83,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 ## Carry-potential modules (Farrior–Sultanow)
 
 `CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
-`CollatzBasins/OffsetSpacing.lean` and `CollatzBasins/TiltedAggregation.lean` support
+`CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean` and
+`CollatzBasins/PositiveEnergy.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -114,6 +117,14 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    (`(Σ u_d N_d)^2 ≤ (π^2/2) Σ u_d^2 N_d^3` for `u_d = K 2^{-d}`, via `hasSum_zeta_two`).
    Not formalised: the identification with the Haar `L²` norm on `ℤ₃` and the passage
    to infinite families.
+10. `positive_energy` (Table 1, row 4; equation (2.2)): with the geometric exponent
+   law `P(a = j) = 2^{-j}`, `law n x = P(S_n ≡ x mod 3^n)`, `H2 n = 3^n Σ_x law(x)^2` and
+   `Cor n h = 3^n Σ_x law(x) law(h x)`,
+   `H2 (n+1) = H2 n + Σ_{j≥1} 2·4^{-j} Cor n (g_{2j})`, `g_d(y) = 2^d y + (2^d - 1)/3`;
+   all sums are in `ℝ≥0∞`, and `sum_law` shows that `law n` is a probability distribution.
+   Ingredients: the self-similarity `res_cons`, the mod-3 compatibility `cons_eq_iff` and
+   the regrouping `geom_pair_sum`. Not formalised: the identification of these finite sums
+   with the Haar integrals of `f_n = 3^n law n` on `ℤ₃`.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding

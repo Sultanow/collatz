@@ -94,3 +94,19 @@ import CollatzBasins
 #print axioms CollatzBasins.TiltedAggregation.partial_basel_le
 #print axioms CollatzBasins.TiltedAggregation.geometric_mult_pi
 #print axioms CollatzBasins.TiltedAggregation.tilted_aggregation
+
+-- Farrior–Sultanow, carry-potential paper, Table 1 row 4: positive energy identity.
+#print axioms CollatzBasins.PositiveEnergy.res_cons
+#print axioms CollatzBasins.PositiveEnergy.down_res
+#print axioms CollatzBasins.PositiveEnergy.three_mul_eq_iff
+#print axioms CollatzBasins.PositiveEnergy.even_of_two_pow_eq
+#print axioms CollatzBasins.PositiveEnergy.cons_eq_iff
+#print axioms CollatzBasins.PositiveEnergy.sum_law_mul
+#print axioms CollatzBasins.PositiveEnergy.pairSum_succ
+#print axioms CollatzBasins.PositiveEnergy.tsum_geom_mul
+#print axioms CollatzBasins.PositiveEnergy.geom_pair_sum
+#print axioms CollatzBasins.PositiveEnergy.odd_even_sum
+#print axioms CollatzBasins.PositiveEnergy.positive_energy
+#print axioms CollatzBasins.PositiveEnergy.tsum_geom
+#print axioms CollatzBasins.PositiveEnergy.tsum_wt
+#print axioms CollatzBasins.PositiveEnergy.sum_law
