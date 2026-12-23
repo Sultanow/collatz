@@ -189,6 +189,40 @@ def cap_bound_check(max_len: int = 5, max_exp: int = 10) -> float:
 
 
 
+def first_passage_check(max_len: int = 8, max_exp: int = 4) -> int:
+    """Appendix A.7: a first passage over b = 2^s ends with exponent 1, has b < A_w <= 3b/2,
+    is a record, has cap 2b/A_w in [4/3, 2), occurs at one dyadic level only, and satisfies
+    the finite shell identity for all short continuations."""
+    from itertools import product
+
+    def mults(w):
+        out, A = [Fraction(1)], Fraction(1)
+        for a in w:
+            A = A * 3 / 2 ** a
+            out.append(A)
+        return out
+
+    found = 0
+    suffixes = [v for k in range(4) for v in product(range(1, 5), repeat=k)]
+    for n in range(1, max_len + 1):
+        for w in product(range(1, max_exp + 1), repeat=n):
+            m = mults(w)
+            levels = [s for s in range(6)
+                      if m[-1] > 2 ** s and all(x <= 2 ** s for x in m[:-1])]
+            assert len(levels) <= 1, (w, levels)
+            for s in levels:
+                b, A = Fraction(2 ** s), m[-1]
+                assert w[-1] == 1 and b < A <= Fraction(3, 2) * b, w
+                assert all(x <= A for x in m)
+                assert Fraction(4, 3) <= 2 * b / A < 2
+                for v in suffixes:
+                    lhs = all(x <= 2 * b for x in mults(w + v))
+                    rhs = all(x <= 2 * b / A for x in mults(v))
+                    assert lhs == rhs, (w, v)
+                found += 1
+    return found
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -258,6 +292,9 @@ def main() -> None:
     cap = cap_bound_check()
     print(f"PASS: cap bound (7n+1) b (1+n/6) + 1 on all cylinders, n <= 5, b in 1..32"
           f" (largest ratio {cap:.4f}); one total at most b (1+n/6).")
+    passages = first_passage_check()
+    print(f"PASS: {passages} first passages over 2^s: last exponent 1, b < A <= 3b/2, record,"
+          " cap in [4/3, 2), one level only, finite shell identity.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

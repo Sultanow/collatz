@@ -16,6 +16,7 @@ import CollatzBasins.PositiveEnergy
 import CollatzBasins.RecordMoments
 import CollatzBasins.QuarterShift
 import CollatzBasins.CapBound
+import CollatzBasins.FirstPassage
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

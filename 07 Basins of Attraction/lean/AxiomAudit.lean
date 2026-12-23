@@ -150,3 +150,11 @@ import CollatzBasins
 #print axioms CollatzBasins.CapBound.sum_three_quarters_le
 #print axioms CollatzBasins.CapBound.chernoff_tail
 #print axioms CollatzBasins.CapBound.cap_sup_bound
+
+-- Farrior–Sultanow, carry-potential paper, Appendix A.7 (Table 1, row 10): first passages.
+#print axioms CollatzBasins.FirstPassage.multiplier_singleton
+#print axioms CollatzBasins.FirstPassage.first_passage_shape
+#print axioms CollatzBasins.FirstPassage.first_passage_isRecord
+#print axioms CollatzBasins.FirstPassage.first_passage_cap
+#print axioms CollatzBasins.FirstPassage.first_passage_dyadic_unique
+#print axioms CollatzBasins.FirstPassage.shell_iff

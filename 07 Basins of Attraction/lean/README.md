@@ -73,8 +73,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`b2ff653`](https://github.com/Sultanow/collatz/commit/b2ff653a91a803d83078f1f97ac7c10f34875059)
 (2026-12-23), and with the constant `π²/2` in `TiltedAggregation` at commit
 [`b1bfeac`](https://github.com/Sultanow/collatz/commit/b1bfeaccdfc3e5fd1d9b0ff455b44a81705bb739)
-(2026-12-23), and with `QuarterShift` at commit
+(2026-12-23), with `QuarterShift` at commit
 [`d53ea93`](https://github.com/Sultanow/collatz/commit/d53ea93e2e81b92b3c8afcb2f605efbd9c9709f8)
+(2026-12-23) and with `CapBound` at commit
+[`7ebe0ae`](https://github.com/Sultanow/collatz/commit/7ebe0ae7c8ab4c56ea6cf5b6cd2cb09a0052a1be)
 (2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -93,7 +95,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
 `CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
 `CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
-`CollatzBasins/QuarterShift.lean` and `CollatzBasins/CapBound.lean` support
+`CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean` and
+`CollatzBasins/FirstPassage.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -156,6 +159,14 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `chernoff_tail` (totals `D > 8n`: `Σ A_w ≤ 1`). Not formalised: the identification of
    `P_n σ_b` with these sums and the `L¹`/`L^r` half of Appendix A.6, which uses Tao's
    mixing estimate.
+14. First passages (Table 1, row 10, combinatorial part of Appendix A.7): a word `w` with
+   `A_w > b` whose proper prefixes all have multiplier at most `b` ends with exponent `1` and
+   has `b < A_w ≤ 3b/2` (`first_passage_shape`), is a record (`first_passage_isRecord`), has
+   suffix cap `2b/A_w ∈ [4/3, 2)` (`first_passage_cap`) and is a first passage over at most
+   one dyadic level `2^s` (`first_passage_dyadic_unique`). `shell_iff` is the shell identity
+   at finite horizon: all prefix multipliers of `w ++ v` are at most `2b` exactly when all
+   prefix multipliers of `v` are at most `2b/A_w`. Not formalised: the independence of the
+   suffix and the resulting identity of subdensities.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding
