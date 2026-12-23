@@ -120,6 +120,30 @@ def positive_energy_check(levels: int = 5, max_exp: int = 80) -> list[float]:
     return energies
 
 
+def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
+    """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
+    (exponents truncated at max_exp, which only lowers the left side)."""
+    tbar = 245361 / 258500
+    worst = []
+    for p in (1, 2, 3):
+        bound = (p / (3 * (1 - tbar))) ** p
+        for k in range(1, max_len + 1):
+            total = 0.0
+            stack = [(0, 1.0, 1.0, 0.0, 1.0)]
+            while stack:
+                depth, prob, A, B, top = stack.pop()
+                if depth == k:
+                    if A >= top:
+                        total += prob * (B / A) ** p
+                    continue
+                for a in range(1, max_exp):
+                    A2 = A * 3 / 2 ** a
+                    stack.append((depth + 1, prob * 3 * 4.0 ** (-a), A2, B + A2 / 3, max(top, A2)))
+            assert total <= bound, (p, k, total, bound)
+        worst.append(total)
+    return worst
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -156,6 +180,9 @@ def main() -> None:
     energies = positive_energy_check()
     print("PASS: positive energy identity at levels 0-4; E_1..E_5 =",
           ", ".join(f"{e:.6f}" for e in energies))
+    moments = record_moment_check()
+    print("PASS: record moments below (p/(3(1-tbar)))^p; at k=4 for p=1,2,3:",
+          ", ".join(f"{m:.4f}" for m in moments))
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

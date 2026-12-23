@@ -110,3 +110,20 @@ import CollatzBasins
 #print axioms CollatzBasins.PositiveEnergy.tsum_geom
 #print axioms CollatzBasins.PositiveEnergy.tsum_wt
 #print axioms CollatzBasins.PositiveEnergy.sum_law
+
+-- Farrior–Sultanow, carry-potential paper, Table 1 row 3: offset moments on record events.
+#print axioms CollatzBasins.RecordMoments.multiplier_append
+#print axioms CollatzBasins.RecordMoments.normOffset_cons
+#print axioms CollatzBasins.RecordMoments.normOffset_eq_sum
+#print axioms CollatzBasins.RecordMoments.ratio_le_one
+#print axioms CollatzBasins.RecordMoments.pow_sum_le_weighted
+#print axioms CollatzBasins.RecordMoments.record_pointwise
+#print axioms CollatzBasins.RecordMoments.tsum_tgeom
+#print axioms CollatzBasins.RecordMoments.tsum_suffix_prod
+#print axioms CollatzBasins.RecordMoments.tsum_twt
+#print axioms CollatzBasins.RecordMoments.sqrt_inv_multiplier
+#print axioms CollatzBasins.RecordMoments.sqrt_bound
+#print axioms CollatzBasins.RecordMoments.theta_le
+#print axioms CollatzBasins.RecordMoments.tbar_le_rho_pow
+#print axioms CollatzBasins.RecordMoments.sum_lam_le
+#print axioms CollatzBasins.RecordMoments.record_moment_bound

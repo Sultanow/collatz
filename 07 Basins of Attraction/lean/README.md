@@ -67,7 +67,9 @@ and `CarryAlgebra` at commit
 (2026-12-23; 59 theorems in the axiom audit, only `propext`, `Classical.choice`
 and `Quot.sound`) and with `TiltedAggregation` at commit
 [`fe8d3c0`](https://github.com/Sultanow/collatz/commit/fe8d3c07a4987ded2dc7c82f61292b95ee460fb8)
-(2026-12-23). The manual sandboxed replay was not run at `fd6b96e` or `fe8d3c0`.
+(2026-12-23) and with `PositiveEnergy` at commit
+[`2f54d3e`](https://github.com/Sultanow/collatz/commit/2f54d3ef4b6cd6a882c6dc24b12f8f76b9528bb6)
+(2026-12-23). The manual sandboxed replay was not run at `fd6b96e`, `fe8d3c0` or `2f54d3e`.
 
 **Certification boundary:** This records the precise commits above, not all
 future changes to `master`. Later-added modules require their own successful
@@ -83,8 +85,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 ## Carry-potential modules (Farrior–Sultanow)
 
 `CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
-`CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean` and
-`CollatzBasins/PositiveEnergy.lean` support
+`CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
+`CollatzBasins/PositiveEnergy.lean` and `CollatzBasins/RecordMoments.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -125,6 +127,13 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    Ingredients: the self-similarity `res_cons`, the mod-3 compatibility `cons_eq_iff` and
    the regrouping `geom_pair_sum`. Not formalised: the identification of these finite sums
    with the Haar integrals of `f_n = 3^n law n` on `ℤ₃`.
+11. `record_moment_bound` (Table 1, row 3; Lemma 2.1(3)): under the tilted law
+   `P_*(a = j) = 3·4^{-j}`, on the record event `A_k = max_{i≤k} A_i`,
+   `E_*[V_k^p 1_{Rec_k}] ≤ (p / (3(1 - t̄)))^p` for all `p ≥ 1` and `k`, with
+   `t̄ = 245361/258500 ≥ E_*[(3·2^{-a})^{-1/2}]` (`theta_le`). Ingredients:
+   `normOffset_eq_sum` (`V_k = (1/3) Σ A_i/A_k`), the weighted power mean
+   `pow_sum_le_weighted` and the suffix factorisation `tsum_suffix_prod`. Nothing is left
+   unformalised in this statement.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding
