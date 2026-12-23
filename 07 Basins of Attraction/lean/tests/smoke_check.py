@@ -55,7 +55,7 @@ def offset_spacing_check(max_len: int = 6, extra: int = 6) -> int:
 
 
 def tilted_aggregation_check(max_len: int = 5, extra: int = 7) -> float:
-    """Lemma 2.1(2): 3^{-k} sum over cylinders of (sum A_w)^2 <= pi^2 E_*[(1 + V^2) 1_W]
+    """Lemma 2.1(2): 3^{-k} sum over cylinders of (sum A_w)^2 <= (pi^2/2) E_*[(1 + V^2) 1_W]
     for the family W of all words of length k and division total at most k + extra."""
     import math
     from itertools import combinations
@@ -81,7 +81,7 @@ def tilted_aggregation_check(max_len: int = 5, extra: int = 7) -> float:
                     rhs += prob * (1 + (B / A) ** 2)
             lhs = sum(x * x for x in classes.values()) / 3 ** k
             ratio = float(lhs / rhs)
-            assert ratio <= math.pi ** 2, (k, top, ratio)
+            assert ratio <= math.pi ** 2 / 2, (k, top, ratio)
             worst = max(worst, ratio)
     return worst
 
@@ -176,7 +176,7 @@ def main() -> None:
     print(f"PASS: {tested} finite arithmetic and recursion checks; weighted identity holds.")
     print(f"PASS: {spacing} neighbouring pairs satisfy the offset spacing |V_w - V_v| >= 2.")
     worst = tilted_aggregation_check()
-    print(f"PASS: tilted aggregation holds on all tested families (largest ratio {worst:.4f} <= pi^2).")
+    print(f"PASS: tilted aggregation holds on all tested families (largest ratio {worst:.4f} <= pi^2/2).")
     energies = positive_energy_check()
     print("PASS: positive energy identity at levels 0-4; E_1..E_5 =",
           ", ".join(f"{e:.6f}" for e in energies))

@@ -69,7 +69,9 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`fe8d3c0`](https://github.com/Sultanow/collatz/commit/fe8d3c07a4987ded2dc7c82f61292b95ee460fb8)
 (2026-12-23) and with `PositiveEnergy` at commit
 [`2f54d3e`](https://github.com/Sultanow/collatz/commit/2f54d3ef4b6cd6a882c6dc24b12f8f76b9528bb6)
-(2026-12-23). The manual sandboxed replay was not run at `fd6b96e`, `fe8d3c0` or `2f54d3e`.
+(2026-12-23) and with `RecordMoments` at commit
+[`b2ff653`](https://github.com/Sultanow/collatz/commit/b2ff653a91a803d83078f1f97ac7c10f34875059)
+(2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
 future changes to `master`. Later-added modules require their own successful
@@ -112,11 +114,12 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `|V_w - V_v| ≥ 2`; with `numer_snoc`, `numer_odd`, `numer_injective` for the
    odd integer numerator `Γ_w = 2^D B_w` and `normOffset_eq` for `V_w = Γ_w / 3^k`;
 9. `tilted_aggregation` (Table 1, row 2; Lemma 2.1(2)): for a finite family `W` of
-   words of length `k`, `3^{-k} Σ_r (Σ_{cylinder k w = r} A_w)^2 ≤ π^2 Σ_{w∈W} P_*(w)(1 + V_w^2)`
+   words of length `k`, `3^{-k} Σ_r (Σ_{cylinder k w = r} A_w)^2 ≤ (π^2/2) Σ_{w∈W} P_*(w)(1 + V_w^2)`
    with the tilted law `P_*(w) = Π 3·4^{-aᵢ}`; the left side is `‖Σ_{w∈W} A_w 1_{I_w}‖₂^2`
-   written as a sum over the residue classes mod `3^k`. Ingredients: `card_cube_le`
-   (`N^3 ≤ 2 Σ (1 + V^2)` for 2-spaced offsets) and `geometric_mult_pi`
-   (`(Σ u_d N_d)^2 ≤ (π^2/2) Σ u_d^2 N_d^3` for `u_d = K 2^{-d}`, via `hasSum_zeta_two`).
+   written as a sum over the residue classes mod `3^k`. Ingredients: `sum_sq_succ_le_spaced`
+   (`Σ_{l≤N} l^2 ≤ Σ (1 + V^2)` for 2-spaced offsets) and `geometric_mult_sq`
+   (`(Σ u_d N_d)^2 ≤ 3c Σ_d u_d^2 Σ_{l≤N_d} l^2`, with `c = π^2/6` from `hasSum_zeta_two`).
+   The constant `π^2/2` sharpens the `π^2` of the paper (improvement by J. Farrior).
    Not formalised: the identification with the Haar `L²` norm on `ℤ₃` and the passage
    to infinite families.
 10. `positive_energy` (Table 1, row 4; equation (2.2)): with the geometric exponent

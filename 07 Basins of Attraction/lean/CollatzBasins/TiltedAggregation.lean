@@ -11,7 +11,8 @@ Formal counterpart of input (2) of Lemma 2.1 in Farrior–Sultanow, *Carry-Poten
 Contraction and Superpolynomial Convergence of Primitive Fourier Energy for a Critical
 3-Adic Self-Similar Measure*, imported there from the companion preprint (Lemmas 4.1–4.3):
 for every family `W` of words of length `k`,
-`‖Σ_{w∈W} A_w 1_{I_w}‖₂^2 ≤ π^2 E_*[(1 + V_k^2) 1_W]`.
+`‖Σ_{w∈W} A_w 1_{I_w}‖₂^2 ≤ π^2 E_*[(1 + V_k^2) 1_W]`. The bound proved here is the sharper
+`‖Σ_{w∈W} A_w 1_{I_w}‖₂^2 ≤ (π^2/2) E_*[(1 + V_k^2) 1_W]` (an improvement found by Farrior).
 
 Words, `A_w = multiplier w`, `B_w = offset w` and `V_w = normOffset w` are those of
 `CollatzBasins.OffsetSpacing`. The cylinder `I_w = B_w + 3^k ℤ₃` is the residue class of
@@ -23,11 +24,13 @@ disjoint, so `‖G_W‖₂^2 = 3^{-k} Σ_r (Σ_{cylinder k w = r} A_w)^2`; this 
 
 Formalized here:
 * `card_cube_le`: `N` nonnegative reals at pairwise distance at least two satisfy
-  `N^3 ≤ 2 Σ (1 + x^2)` (second half of Lemma 4.1);
+  `N^3 ≤ 2 Σ (1 + x^2)` (second half of Lemma 4.1), and the sharper
+  `sum_sq_succ_le_spaced`: `Σ_{l=1}^{N} l^2 ≤ Σ (1 + x^2)`;
 * `geometric_mult_pi`: `(Σ u_d N_d)^2 ≤ (π^2/2) Σ u_d^2 N_d^3` for `u_d = K 2^{-d}` with
   distinct indices `d ∈ ℕ` (Lemma 4.2; integer indices reduce to this by a shift), via the
-  abstract `geometric_mult` and `hasSum_zeta_two`;
-* `tilted_aggregation`: the bound itself for finite families (Lemma 4.3).
+  abstract `geometric_mult` and `hasSum_zeta_two`; its sharp form `geometric_mult_sq` keeps
+  `Σ_{l=1}^{N_d} l^2` in place of `N_d^3`;
+* `tilted_aggregation`: the bound with constant `π^2/2` for finite families (Lemma 4.3).
 
 Not formalized: the identification of the left side with the `L²` norm for Haar measure on
 `ℤ₃` described above, and the passage to infinite families by monotone convergence.
@@ -154,14 +157,15 @@ theorem sum_range_ite_lt {L n : ℕ} (h : n ≤ L) (f : ℕ → ℝ) :
   simp only [mem_filter, mem_range]
   omega
 
-/-- **Geometric multiplicities**, abstract form (Lemma 4.2 of the companion preprint):
-for amplitudes with dominated tails, multiplicities `N d` and any bound `c` for the partial
-sums of `Σ 1/l^2`, `(Σ u_d N_d)^2 ≤ 3c Σ u_d^2 N_d^3`. -/
-theorem geometric_mult (u : ℕ → ℝ) (hu : ∀ d, 0 ≤ u d)
+/-- **Geometric multiplicities**, sharp form: for amplitudes with dominated tails,
+multiplicities `N d` and any bound `c` for the partial sums of `Σ 1/l^2`,
+`(Σ u_d N_d)^2 ≤ 3c Σ_d u_d^2 Σ_{l=1}^{N_d} l^2`. -/
+theorem geometric_mult_sq (u : ℕ → ℝ) (hu : ∀ d, 0 ≤ u d)
     (htail : ∀ d (J : Finset ℕ), (∀ e ∈ J, d < e) → ∑ e ∈ J, u e ≤ u d)
     (c : ℝ) (hc : ∀ L, ∑ l ∈ range L, 1 / ((l : ℝ) + 1) ^ 2 ≤ c)
     (J : Finset ℕ) (N : ℕ → ℕ) :
-    (∑ d ∈ J, u d * N d) ^ 2 ≤ 3 * c * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3 := by
+    (∑ d ∈ J, u d * N d) ^ 2 ≤
+      3 * c * ∑ d ∈ J, u d ^ 2 * ∑ l ∈ range (N d), ((l : ℝ) + 1) ^ 2 := by
   set L := ∑ d ∈ J, N d with hL
   have hNL : ∀ d ∈ J, N d ≤ L := fun d hd => single_le_sum (fun _ _ => Nat.zero_le _) hd
   -- the layer sums `z l = Σ_{N d > l} u d`
@@ -187,7 +191,7 @@ theorem geometric_mult (u : ℕ → ℝ) (hu : ∀ d, 0 ≤ u d)
     simpa only [hz, sum_filter] using this
   have hc0 : 0 ≤ c := le_trans (by positivity) (hc 1)
   have hsq : ∑ l ∈ range L, (((l : ℝ) + 1) * z l) ^ 2 ≤
-      3 * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3 := by
+      3 * ∑ d ∈ J, u d ^ 2 * ∑ l ∈ range (N d), ((l : ℝ) + 1) ^ 2 := by
     calc ∑ l ∈ range L, (((l : ℝ) + 1) * z l) ^ 2
         ≤ ∑ l ∈ range L, ((l : ℝ) + 1) ^ 2 *
             (3 * ∑ d ∈ J, if l < N d then u d ^ 2 else 0) := by
@@ -204,9 +208,6 @@ theorem geometric_mult (u : ℕ → ℝ) (hu : ∀ d, 0 ≤ u d)
           congr 1
           refine sum_congr rfl fun d hd => ?_
           rw [sum_range_ite_lt (hNL d hd) (fun l => ((l : ℝ) + 1) ^ 2)]
-      _ ≤ 3 * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3 := by
-          gcongr with d _
-          exact sum_sq_succ_le_cube (N d)
   have hw : ∑ l ∈ range L, (1 / ((l : ℝ) + 1)) ^ 2 ≤ c := by
     simpa only [div_pow, one_pow] using hc L
   have hnn : 0 ≤ ∑ l ∈ range L, (((l : ℝ) + 1) * z l) ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
@@ -215,8 +216,32 @@ theorem geometric_mult (u : ℕ → ℝ) (hu : ∀ d, 0 ≤ u d)
       ≤ (∑ l ∈ range L, (1 / ((l : ℝ) + 1)) ^ 2) *
           ∑ l ∈ range L, (((l : ℝ) + 1) * z l) ^ 2 := hcs
     _ ≤ c * ∑ l ∈ range L, (((l : ℝ) + 1) * z l) ^ 2 := mul_le_mul_of_nonneg_right hw hnn
-    _ ≤ c * (3 * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3) := mul_le_mul_of_nonneg_left hsq hc0
-    _ = 3 * c * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3 := by ring
+    _ ≤ c * (3 * ∑ d ∈ J, u d ^ 2 * ∑ l ∈ range (N d), ((l : ℝ) + 1) ^ 2) :=
+        mul_le_mul_of_nonneg_left hsq hc0
+    _ = 3 * c * ∑ d ∈ J, u d ^ 2 * ∑ l ∈ range (N d), ((l : ℝ) + 1) ^ 2 := by ring
+
+/-- **Geometric multiplicities**, abstract form (Lemma 4.2 of the companion preprint):
+`(Σ u_d N_d)^2 ≤ 3c Σ u_d^2 N_d^3`. -/
+theorem geometric_mult (u : ℕ → ℝ) (hu : ∀ d, 0 ≤ u d)
+    (htail : ∀ d (J : Finset ℕ), (∀ e ∈ J, d < e) → ∑ e ∈ J, u e ≤ u d)
+    (c : ℝ) (hc : ∀ L, ∑ l ∈ range L, 1 / ((l : ℝ) + 1) ^ 2 ≤ c)
+    (J : Finset ℕ) (N : ℕ → ℕ) :
+    (∑ d ∈ J, u d * N d) ^ 2 ≤ 3 * c * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3 := by
+  have hc0 : 0 ≤ c := le_trans (by positivity) (hc 1)
+  refine (geometric_mult_sq u hu htail c hc J N).trans ?_
+  gcongr with d _
+  exact sum_sq_succ_le_cube (N d)
+
+/-- **Counting, sharp form**: for `N` nonnegative reals at pairwise distance at least two,
+`Σ_{l=1}^{N} l^2 ≤ Σ (1 + x^2)`, because the `l`-th smallest is at least `2(l-1)`. -/
+theorem sum_sq_succ_le_spaced (s : Finset ℝ) (hnn : ∀ x ∈ s, 0 ≤ x)
+    (hsep : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → 2 ≤ |x - y|) :
+    ∑ l ∈ range s.card, ((l : ℝ) + 1) ^ 2 ≤ ∑ x ∈ s, (1 + x ^ 2) := by
+  refine le_trans (sum_le_sum fun l _ => ?_) (spaced_sum_aux s hnn hsep).1
+  rcases Nat.eq_zero_or_pos l with rfl | hl
+  · norm_num
+  · have : (1 : ℝ) ≤ l := by exact_mod_cast hl
+    nlinarith
 
 /-! ### Words, cylinders and the tilted law -/
 
@@ -290,16 +315,16 @@ theorem normOffset_nonneg (w : List ℕ) : 0 ≤ normOffset w := by
 /-! ### The tilted aggregation bound -/
 
 /-- **Tilted aggregation** (Lemma 4.3 of the companion preprint), with the constant left as
-`6c` for any bound `c` on the partial sums of `Σ 1/l^2`. The left side is `‖G_W‖₂^2` for
+`3c` for any bound `c` on the partial sums of `Σ 1/l^2`. The left side is `‖G_W‖₂^2` for
 `G_W = Σ_{w∈W} A_w 1_{I_w}`: the cylinders `I_w` are the residue classes `cylinder k w`
-modulo `3^k`, each of Haar measure `3^{-k}`. The right side is `6c E_*[(1 + V_k^2) 1_W]`. -/
+modulo `3^k`, each of Haar measure `3^{-k}`. The right side is `3c E_*[(1 + V_k^2) 1_W]`. -/
 theorem tilted_aggregation_of_bound (c : ℝ)
     (hc : ∀ L, ∑ l ∈ range L, 1 / ((l : ℝ) + 1) ^ 2 ≤ c)
     (k : ℕ) (W : Finset (List ℕ)) (hlen : ∀ w ∈ W, w.length = k)
     (hpos : ∀ w ∈ W, ∀ a ∈ w, 1 ≤ a) :
     1 / (3 : ℝ) ^ k * ∑ r ∈ W.image (cylinder k),
         (∑ w ∈ W with cylinder k w = r, (multiplier w : ℝ)) ^ 2 ≤
-      6 * c * ∑ w ∈ W, tiltedProb w * (1 + (normOffset w : ℝ) ^ 2) := by
+      3 * c * ∑ w ∈ W, tiltedProb w * (1 + (normOffset w : ℝ) ^ 2) := by
   have hc0 : 0 ≤ c := le_trans (by positivity) (hc 1)
   set K : ℝ := (3 : ℝ) ^ k with hK
   have hK0 : 0 ≤ K := by positivity
@@ -311,7 +336,7 @@ theorem tilted_aggregation_of_bound (c : ℝ)
     simp only [hu, hK, one_div_pow, mul_one_div, Rat.cast_div, rat_cast_pow, Rat.cast_ofNat]
   -- the bound inside one cylinder class
   have hclass : ∀ r, (∑ w ∈ W with cylinder k w = r, (multiplier w : ℝ)) ^ 2 ≤
-      6 * c * ∑ w ∈ W with cylinder k w = r,
+      3 * c * ∑ w ∈ W with cylinder k w = r,
         (multiplier w : ℝ) ^ 2 * (1 + (normOffset w : ℝ) ^ 2) := by
     intro r
     set Wr := W.filter fun w => cylinder k w = r with hWr
@@ -325,11 +350,11 @@ theorem tilted_aggregation_of_bound (c : ℝ)
       refine sum_congr rfl fun d _ => ?_
       rw [nsmul_eq_mul, mul_comm]
     -- (b) geometric multiplicities
-    have hG := geometric_mult u hu0
+    have hG := geometric_mult_sq u hu0
       (fun d J hJ => geometric_tail K hK0 d J hJ) c hc J N
     -- (c) counting inside one class and one total
-    have hN3 : ∀ d ∈ J, (N d : ℝ) ^ 3 ≤
-        2 * ∑ w ∈ Wr with w.sum = d, (1 + (normOffset w : ℝ) ^ 2) := by
+    have hN3 : ∀ d ∈ J, ∑ l ∈ range (N d), ((l : ℝ) + 1) ^ 2 ≤
+        ∑ w ∈ Wr with w.sum = d, (1 + (normOffset w : ℝ) ^ 2) := by
       intro d _
       set F := Wr.filter fun w => w.sum = d with hF
       have hinj : Set.InjOn (fun w => (normOffset w : ℝ)) F := by
@@ -344,7 +369,7 @@ theorem tilted_aggregation_of_bound (c : ℝ)
         rw [hwv, sub_self, abs_zero] at this
         norm_num at this
       have hcard : (F.image fun w => (normOffset w : ℝ)).card = N d := card_image_of_injOn hinj
-      have hcube := card_cube_le (F.image fun w => (normOffset w : ℝ))
+      have hcube := sum_sq_succ_le_spaced (F.image fun w => (normOffset w : ℝ))
         (by
           intro x hx
           obtain ⟨w, _, rfl⟩ := mem_image.1 hx
@@ -372,16 +397,12 @@ theorem tilted_aggregation_of_bound (c : ℝ)
       rw [hmult w (hWrW w (mem_filter.1 hw).1), (mem_filter.1 hw).2]
     calc (∑ w ∈ Wr, (multiplier w : ℝ)) ^ 2
         = (∑ d ∈ J, u d * N d) ^ 2 := by rw [hA]
-      _ ≤ 3 * c * ∑ d ∈ J, u d ^ 2 * (N d : ℝ) ^ 3 := hG
+      _ ≤ 3 * c * ∑ d ∈ J, u d ^ 2 * ∑ l ∈ range (N d), ((l : ℝ) + 1) ^ 2 := hG
       _ ≤ 3 * c * ∑ d ∈ J, u d ^ 2 *
-            (2 * ∑ w ∈ Wr with w.sum = d, (1 + (normOffset w : ℝ) ^ 2)) := by
+            ∑ w ∈ Wr with w.sum = d, (1 + (normOffset w : ℝ) ^ 2) := by
           gcongr with d hd
           exact hN3 d hd
-      _ = 6 * c * ∑ d ∈ J, u d ^ 2 *
-            ∑ w ∈ Wr with w.sum = d, (1 + (normOffset w : ℝ) ^ 2) := by
-          rw [mul_sum, mul_sum]
-          exact sum_congr rfl fun d _ => by ring
-      _ = 6 * c * ∑ w ∈ Wr, (multiplier w : ℝ) ^ 2 * (1 + (normOffset w : ℝ) ^ 2) := by
+      _ = 3 * c * ∑ w ∈ Wr, (multiplier w : ℝ) ^ 2 * (1 + (normOffset w : ℝ) ^ 2) := by
           rw [hfib]
   -- sum over the cylinder classes
   have htot : ∑ r ∈ W.image (cylinder k), ∑ w ∈ W with cylinder k w = r,
@@ -399,10 +420,10 @@ theorem tilted_aggregation_of_bound (c : ℝ)
   have := hclass r
   have h3 : (0 : ℝ) ≤ 1 / 3 ^ k := by positivity
   calc 1 / (3 : ℝ) ^ k * (∑ w ∈ W with cylinder k w = r, (multiplier w : ℝ)) ^ 2
-      ≤ 1 / (3 : ℝ) ^ k * (6 * c * ∑ w ∈ W with cylinder k w = r,
+      ≤ 1 / (3 : ℝ) ^ k * (3 * c * ∑ w ∈ W with cylinder k w = r,
           (multiplier w : ℝ) ^ 2 * (1 + (normOffset w : ℝ) ^ 2)) :=
         mul_le_mul_of_nonneg_left this h3
-    _ = 6 * c * (1 / (3 : ℝ) ^ k * ∑ w ∈ W with cylinder k w = r,
+    _ = 3 * c * (1 / (3 : ℝ) ^ k * ∑ w ∈ W with cylinder k w = r,
           (multiplier w : ℝ) ^ 2 * (1 + (normOffset w : ℝ) ^ 2)) := by ring
 
 /-! ### The constant `π^2` -/
@@ -426,15 +447,15 @@ theorem geometric_mult_pi (K : ℝ) (hK : 0 ≤ K) (J : Finset ℕ) (N : ℕ →
 
 /-- **Tilted aggregation** (Lemma 4.3 of the companion preprint; Lemma 2.1(2) of the
 carry-potential paper) for a finite family `W` of words of length `k`:
-`‖G_W‖₂^2 ≤ π^2 E_*[(1 + V_k^2) 1_W]`, with `‖G_W‖₂^2` written as the sum over cylinders
+`‖G_W‖₂^2 ≤ (π^2/2) E_*[(1 + V_k^2) 1_W]`, with `‖G_W‖₂^2` written as the sum over cylinders
 explained in the module docstring. -/
 theorem tilted_aggregation (k : ℕ) (W : Finset (List ℕ)) (hlen : ∀ w ∈ W, w.length = k)
     (hpos : ∀ w ∈ W, ∀ a ∈ w, 1 ≤ a) :
     1 / (3 : ℝ) ^ k * ∑ r ∈ W.image (cylinder k),
         (∑ w ∈ W with cylinder k w = r, (multiplier w : ℝ)) ^ 2 ≤
-      π ^ 2 * ∑ w ∈ W, tiltedProb w * (1 + (normOffset w : ℝ) ^ 2) := by
+      π ^ 2 / 2 * ∑ w ∈ W, tiltedProb w * (1 + (normOffset w : ℝ) ^ 2) := by
   have h := tilted_aggregation_of_bound (π ^ 2 / 6) partial_basel_le k W hlen hpos
-  calc _ ≤ 6 * (π ^ 2 / 6) * ∑ w ∈ W, tiltedProb w * (1 + (normOffset w : ℝ) ^ 2) := h
+  calc _ ≤ 3 * (π ^ 2 / 6) * ∑ w ∈ W, tiltedProb w * (1 + (normOffset w : ℝ) ^ 2) := h
     _ = _ := by ring
 
 end TiltedAggregation

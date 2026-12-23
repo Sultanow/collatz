@@ -94,6 +94,8 @@ import CollatzBasins
 #print axioms CollatzBasins.TiltedAggregation.partial_basel_le
 #print axioms CollatzBasins.TiltedAggregation.geometric_mult_pi
 #print axioms CollatzBasins.TiltedAggregation.tilted_aggregation
+#print axioms CollatzBasins.TiltedAggregation.geometric_mult_sq
+#print axioms CollatzBasins.TiltedAggregation.sum_sq_succ_le_spaced
 
 -- Farrior–Sultanow, carry-potential paper, Table 1 row 4: positive energy identity.
 #print axioms CollatzBasins.PositiveEnergy.res_cons
