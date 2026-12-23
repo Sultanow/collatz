@@ -18,6 +18,7 @@ import CollatzBasins.QuarterShift
 import CollatzBasins.CapBound
 import CollatzBasins.FirstPassage
 import CollatzBasins.BinaryCode
+import CollatzBasins.CodeTail
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

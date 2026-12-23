@@ -265,6 +265,26 @@ def binary_code_check(max_len: int = 6, max_exp: int = 5, max_total: int = 12) -
     return checked
 
 
+def code_tail_check(max_m: int = 3, max_L: int = 10) -> int:
+    """Lemma 6.1(3), size of the iterates: if the code of N/3^m ends within L bits, that is
+    step^L(N) = 0, then 0 <= N/3^m <= 2^L - 1; with L = 2j this gives |x| <= 4^j."""
+    def step(m: int, N: int) -> int:
+        return N // 2 if N % 2 == 0 else 3 * (N - 3 ** m) // 2
+
+    hits = 0
+    for m in range(max_m + 1):
+        bound = 3 ** m * 2 ** (max_L + 1)
+        for N in range(-bound, bound + 1):
+            x = N
+            for L in range(max_L + 1):
+                if x == 0:
+                    assert 0 <= N <= (2 ** L - 1) * 3 ** m, (m, N, L)
+                    hits += 1
+                    break
+                x = step(m, x)
+    return hits
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -340,6 +360,8 @@ def main() -> None:
     codes = binary_code_check()
     print(f"PASS: exact reverse binary coding at {codes} words and strings: block code, zero tail,"
           " weight 3^k 4^(-D), bijection for D <= 12.")
+    tails = code_tail_check()
+    print(f"PASS: {tails} numerators whose code ends within L <= 10 bits lie in [0, (2^L - 1) 3^m].")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

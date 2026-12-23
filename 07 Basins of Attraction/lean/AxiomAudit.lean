@@ -181,3 +181,9 @@ import CollatzBasins
 #print axioms CollatzBasins.BinaryCode.wordCode_injective
 #print axioms CollatzBasins.BinaryCode.flatten_decode
 #print axioms CollatzBasins.BinaryCode.wordCode_decode
+
+-- Farrior–Sultanow, carry-potential paper, proof of Lemma 6.1(3): size of the endpoint iterates.
+#print axioms CollatzBasins.CodeTail.iterate_bound
+#print axioms CollatzBasins.CodeTail.iterate_mem_Icc
+#print axioms CollatzBasins.CodeTail.abs_le_four_pow
+#print axioms CollatzBasins.CodeTail.abs_le_four_pow_real

@@ -77,8 +77,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`d53ea93`](https://github.com/Sultanow/collatz/commit/d53ea93e2e81b92b3c8afcb2f605efbd9c9709f8)
 (2026-12-23), with `CapBound` at commit
 [`7ebe0ae`](https://github.com/Sultanow/collatz/commit/7ebe0ae7c8ab4c56ea6cf5b6cd2cb09a0052a1be)
-(2026-12-23) and with `FirstPassage` at commit
+(2026-12-23), with `FirstPassage` at commit
 [`7c17773`](https://github.com/Sultanow/collatz/commit/7c1777347032d294c4d56c6c4f4a6ebf96cb972f)
+(2026-12-23) and with `BinaryCode` at commit
+[`e7b44a4`](https://github.com/Sultanow/collatz/commit/e7b44a4117651ca1e71908c2327c95662483c603)
 (2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -98,7 +100,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
 `CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
 `CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
-`CollatzBasins/FirstPassage.lean` and `CollatzBasins/BinaryCode.lean` support
+`CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean` and
+`CollatzBasins/CodeTail.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -177,10 +180,15 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `wordCode_injective` and `wordCode_decode`: at fixed `D` the coding is a bijection between
    compositions of `D` and `0/1` strings of length `D` beginning with `1`. Nothing is left
    unformalised in this lemma beyond the reading of `step_spec` as the map on `ℤ₂`.
+16. `iterate_bound` (size of the endpoint iterates in the proof of Lemma 6.1(3)): if the code
+   of `x = N/3^m` ends within `L` bits, `(step m)^[L] N = 0`, then `0 ≤ x ≤ 2^L - 1`
+   (`iterate_mem_Icc`); with `L = 2j`, `|x| ≤ 4^j` (`abs_le_four_pow_real`), which is the
+   hypothesis `hx`, `hy` of `endpoint_bound`. The bound `|C_m| ≤ 4^j (1 + 4^j)` on the
+   endpoint shift is still a hypothesis there.
 
 **Not formalised:** the 2-adic
-valuation of the removed shift and the code-length bounds feeding
-`endpoint_bound`, the probabilistic block-drift estimate (strong law, small-ball
+valuation of the removed shift, the code-length relation and the bound on the
+endpoint shift feeding `endpoint_bound`, the probabilistic block-drift estimate (strong law, small-ball
 bound), the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.
