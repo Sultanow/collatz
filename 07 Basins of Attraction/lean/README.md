@@ -71,6 +71,8 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`2f54d3e`](https://github.com/Sultanow/collatz/commit/2f54d3ef4b6cd6a882c6dc24b12f8f76b9528bb6)
 (2026-12-23) and with `RecordMoments` at commit
 [`b2ff653`](https://github.com/Sultanow/collatz/commit/b2ff653a91a803d83078f1f97ac7c10f34875059)
+(2026-12-23), and with the constant `π²/2` in `TiltedAggregation` at commit
+[`b1bfeac`](https://github.com/Sultanow/collatz/commit/b1bfeaccdfc3e5fd1d9b0ff455b44a81705bb739)
 (2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -88,7 +90,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 
 `CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
 `CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
-`CollatzBasins/PositiveEnergy.lean` and `CollatzBasins/RecordMoments.lean` support
+`CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean` and
+`CollatzBasins/QuarterShift.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -137,6 +140,12 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `normOffset_eq_sum` (`V_k = (1/3) Σ A_i/A_k`), the weighted power mean
    `pow_sum_le_weighted` and the suffix factorisation `tsum_suffix_prod`. Nothing is left
    unformalised in this statement.
+12. `quarter_shift` (Table 1, row 5, finite-level core of Appendix A.5): with `law` as in
+   item 10, `4⁻¹ · law n x ≤ law n (x/4)` for every `n` and every residue `x` modulo `3^n`,
+   iterated in `quarter_shift_pow`; `law_eq_zero_of_three_dvd`: `law (n+1) x = 0` for
+   `x ≡ 0 mod 3`; `orderOf_four`: the order of `4` modulo `3^(n+1)` is `3^n` (from Mathlib's
+   `ZMod.orderOf_one_add_prime`). Not formalised: the passage to the density `f`, the
+   ergodicity argument and the overlap bound itself, which Appendix A.5 proves in writing.
 
 **Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
 valuation of the removed shift and the code-length bounds feeding

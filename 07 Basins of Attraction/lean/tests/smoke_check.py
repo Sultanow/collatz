@@ -120,6 +120,41 @@ def positive_energy_check(levels: int = 5, max_exp: int = 80) -> list[float]:
     return energies
 
 
+def syracuse_law(n: int, max_exp: int = 80) -> dict[int, float]:
+    """Law of S modulo 3^n from S = 2^{-a}(1 + 3S'), exponents truncated at max_exp."""
+    p = {0: 1.0}
+    for m in range(1, n + 1):
+        mod = 3 ** m
+        inv2 = pow(2, -1, mod)
+        q: dict[int, float] = {}
+        for y, py in p.items():
+            for a in range(1, max_exp):
+                x = pow(inv2, a, mod) * (1 + 3 * y) % mod
+                q[x] = q.get(x, 0.0) + py * 2.0 ** (-a)
+        p = q
+    return p
+
+
+def quarter_shift_check(levels: int = 6) -> int:
+    """Appendix A.5 at finite level: P(S = x/4) >= P(S = x)/4 modulo 3^n, P(3 | S) = 0,
+    and the order of 4 modulo 3^(n+1) is 3^n."""
+    checked = 0
+    for n in range(levels):
+        p, mod = syracuse_law(n), 3 ** n
+        inv4 = pow(4, -1, mod) if mod > 1 else 0
+        for x in range(mod):
+            assert p.get(x, 0.0) / 4 <= p.get(inv4 * x % mod, 0.0) + 1e-15, (n, x)
+            if n >= 1 and x % 3 == 0:
+                assert p.get(x, 0.0) == 0.0, (n, x)
+            checked += 1
+    for n in range(8):
+        mod, k, y = 3 ** (n + 1), 1, 4 % 3 ** (n + 1)
+        while y != 1:
+            y, k = y * 4 % mod, k + 1
+        assert k == 3 ** n, (n, k)
+    return checked
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -183,6 +218,9 @@ def main() -> None:
     moments = record_moment_check()
     print("PASS: record moments below (p/(3(1-tbar)))^p; at k=4 for p=1,2,3:",
           ", ".join(f"{m:.4f}" for m in moments))
+    quarter = quarter_shift_check()
+    print(f"PASS: quarter shift and zero mass on 3Z at {quarter} residues (levels 0-5);"
+          " order of 4 modulo 3^(n+1) is 3^n for n < 8.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

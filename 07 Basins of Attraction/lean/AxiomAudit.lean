@@ -129,3 +129,12 @@ import CollatzBasins
 #print axioms CollatzBasins.RecordMoments.tbar_le_rho_pow
 #print axioms CollatzBasins.RecordMoments.sum_lam_le
 #print axioms CollatzBasins.RecordMoments.record_moment_bound
+
+-- Farrior–Sultanow, carry-potential paper, Appendix A.5 (Table 1, row 5): finite-level core.
+#print axioms CollatzBasins.QuarterShift.geom_add_two
+#print axioms CollatzBasins.QuarterShift.S_cons_add_two
+#print axioms CollatzBasins.QuarterShift.law_succ
+#print axioms CollatzBasins.QuarterShift.quarter_shift
+#print axioms CollatzBasins.QuarterShift.quarter_shift_pow
+#print axioms CollatzBasins.QuarterShift.law_eq_zero_of_three_dvd
+#print axioms CollatzBasins.QuarterShift.orderOf_four
