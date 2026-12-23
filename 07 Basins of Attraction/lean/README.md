@@ -75,8 +75,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`b1bfeac`](https://github.com/Sultanow/collatz/commit/b1bfeaccdfc3e5fd1d9b0ff455b44a81705bb739)
 (2026-12-23), with `QuarterShift` at commit
 [`d53ea93`](https://github.com/Sultanow/collatz/commit/d53ea93e2e81b92b3c8afcb2f605efbd9c9709f8)
-(2026-12-23) and with `CapBound` at commit
+(2026-12-23), with `CapBound` at commit
 [`7ebe0ae`](https://github.com/Sultanow/collatz/commit/7ebe0ae7c8ab4c56ea6cf5b6cd2cb09a0052a1be)
+(2026-12-23) and with `FirstPassage` at commit
+[`7c17773`](https://github.com/Sultanow/collatz/commit/7c1777347032d294c4d56c6c4f4a6ebf96cb972f)
 (2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -95,8 +97,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/MassPotential.lean`, `CollatzBasins/CarryAlgebra.lean`,
 `CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
 `CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
-`CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean` and
-`CollatzBasins/FirstPassage.lean` support
+`CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
+`CollatzBasins/FirstPassage.lean` and `CollatzBasins/BinaryCode.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -167,8 +169,16 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    at finite horizon: all prefix multipliers of `w ++ v` are at most `2b` exactly when all
    prefix multipliers of `v` are at most `2b/A_w`. Not formalised: the independence of the
    suffix and the resulting identity of subdensities.
+15. `code_numer` (Lemma 5.1, exact reverse binary coding): on `x = N/3^m` the map
+   `T(x) = 3^β (x - β)/2`, `β = x mod 2`, acts on the numerator by `step m` and the parity of
+   `x` in `ℤ₂` is that of `N` (`step_spec`). For `X_w = Γ_w/3^{k-1}` the first `D` bits are
+   `1 0^{a_k-1} ⋯ 1 0^{a_1-1}` and the `D`-th iterate is `0` (`code_zero`: all later bits
+   vanish); `weight_wordCode`: the bit weights `3/4`, `1/4` multiply to `3^k 4^{-D} = P_*(w)`;
+   `wordCode_injective` and `wordCode_decode`: at fixed `D` the coding is a bijection between
+   compositions of `D` and `0/1` strings of length `D` beginning with `1`. Nothing is left
+   unformalised in this lemma beyond the reading of `step_spec` as the map on `ℤ₂`.
 
-**Not formalised:** the reverse binary coding of Syracuse words, the 2-adic
+**Not formalised:** the 2-adic
 valuation of the removed shift and the code-length bounds feeding
 `endpoint_bound`, the probabilistic block-drift estimate (strong law, small-ball
 bound), the cylinder-overlap reduction, Tao's mixing estimate and every

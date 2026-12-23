@@ -158,3 +158,26 @@ import CollatzBasins
 #print axioms CollatzBasins.FirstPassage.first_passage_cap
 #print axioms CollatzBasins.FirstPassage.first_passage_dyadic_unique
 #print axioms CollatzBasins.FirstPassage.shell_iff
+
+-- Farrior–Sultanow, carry-potential paper, Lemma 5.1: exact reverse binary coding.
+#print axioms CollatzBasins.BinaryCode.odd_three_pow
+#print axioms CollatzBasins.BinaryCode.step_spec
+#print axioms CollatzBasins.BinaryCode.code_add
+#print axioms CollatzBasins.BinaryCode.length_code
+#print axioms CollatzBasins.BinaryCode.code_zero
+#print axioms CollatzBasins.BinaryCode.iterate_step_zero
+#print axioms CollatzBasins.BinaryCode.code_two_pow
+#print axioms CollatzBasins.BinaryCode.wordCode_snoc
+#print axioms CollatzBasins.BinaryCode.length_block
+#print axioms CollatzBasins.BinaryCode.code_numer_aux
+#print axioms CollatzBasins.BinaryCode.code_numer
+#print axioms CollatzBasins.BinaryCode.weight_append
+#print axioms CollatzBasins.BinaryCode.weight_block
+#print axioms CollatzBasins.BinaryCode.weight_wordCode
+#print axioms CollatzBasins.BinaryCode.takeWhile_block_append
+#print axioms CollatzBasins.BinaryCode.head_flatten_block
+#print axioms CollatzBasins.BinaryCode.decode_flatten_block
+#print axioms CollatzBasins.BinaryCode.decode_wordCode
+#print axioms CollatzBasins.BinaryCode.wordCode_injective
+#print axioms CollatzBasins.BinaryCode.flatten_decode
+#print axioms CollatzBasins.BinaryCode.wordCode_decode

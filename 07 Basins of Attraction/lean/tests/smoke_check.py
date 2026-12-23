@@ -223,6 +223,48 @@ def first_passage_check(max_len: int = 8, max_exp: int = 4) -> int:
     return found
 
 
+def binary_code_check(max_len: int = 6, max_exp: int = 5, max_total: int = 12) -> int:
+    """Lemma 5.1: the code of X_w = Gamma_w / 3^(k-1) under T(x) = 3^b (x - b)/2 is
+    1 0^(a_k - 1) ... 1 0^(a_1 - 1) followed by zeros, its bit weight is 3^k 4^(-D), and at
+    fixed D the code is a bijection onto 0/1 strings of length D beginning with 1."""
+    from itertools import product
+
+    def word_code(w):
+        return [bit for a in reversed(w) for bit in [1] + [0] * (a - 1)]
+
+    checked = 0
+    for k in range(1, max_len + 1):
+        for w in product(range(1, max_exp + 1), repeat=k):
+            g = 0
+            for i, a in enumerate(w):
+                g = 2 ** a * g + 3 ** i
+            x, D, bits = Fraction(g, 3 ** (k - 1)), sum(w), []
+            for _ in range(D + 3):
+                b = x.numerator % 2  # the denominator is a power of 3, hence odd
+                bits.append(b)
+                x = Fraction(3) ** b * (x - b) / 2
+            assert bits == word_code(w) + [0, 0, 0], w
+            weight = Fraction(1)
+            for b in bits[:D]:
+                weight *= Fraction(3, 4) if b else Fraction(1, 4)
+            assert weight == Fraction(3 ** k, 4 ** D)
+            checked += 1
+    def compositions(D):
+        if D == 0:
+            yield ()
+            return
+        for a in range(1, D + 1):
+            for rest in compositions(D - a):
+                yield (a,) + rest
+
+    for D in range(1, max_total + 1):
+        codes = [tuple(word_code(w)) for w in compositions(D)]
+        strings = {(1,) + s for s in product((0, 1), repeat=D - 1)}
+        assert len(set(codes)) == len(codes) and set(codes) == strings, D
+        checked += len(codes)
+    return checked
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -295,6 +337,9 @@ def main() -> None:
     passages = first_passage_check()
     print(f"PASS: {passages} first passages over 2^s: last exponent 1, b < A <= 3b/2, record,"
           " cap in [4/3, 2), one level only, finite shell identity.")
+    codes = binary_code_check()
+    print(f"PASS: exact reverse binary coding at {codes} words and strings: block code, zero tail,"
+          " weight 3^k 4^(-D), bijection for D <= 12.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
