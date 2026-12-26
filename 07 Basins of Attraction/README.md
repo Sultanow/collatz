@@ -49,6 +49,14 @@ Build: `cd docs && pdflatex main && bibtex main && pdflatex main && pdflatex mai
 }
 ```
 
+## Explainers (in German)
+
+Introductory material on a companion project, the joint work with Joshua Farrior on the Syracuse law and its carry-potential argument (code in [`carry-constants`](carry-constants)). It covers a different result from the paper above and does not prove the Collatz conjecture.
+
+* **Video:** [YouTube](https://youtu.be/n1JhO7bOgMQ)
+* **Slides:** [*Die mathematische Zwickmühle: Collatz und das Syracuse-Gesetz zum Mitrechnen*](https://de.slideshare.net/slideshow/die-mathematische-zwickmuhle-collatz-und-das-syracuse-gesetz-zum-mitrechnen/289679949), 14 slides with worked examples for pen and paper
+* **Newsletter:** [LinkedIn article](https://www.linkedin.com/pulse/%C3%BCber-unsichtbare-kettenreaktionen-eine-mathematische-und-sultanow-n0ioe/) without formulas, on what the argument suggests for risk management, formal verification and working with AI
+
 ## Structure
 
 ```
