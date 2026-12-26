@@ -83,8 +83,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`e7b44a4`](https://github.com/Sultanow/collatz/commit/e7b44a4117651ca1e71908c2327c95662483c603)
 (2026-12-23), with `CodeTail` at commit
 [`f15edfe`](https://github.com/Sultanow/collatz/commit/f15edfec23dd6b953db1c866559ad4558c7b4f48)
-(2026-12-23) and with `CarryShift` at commit
+(2026-12-23), with `CarryShift` at commit
 [`53a6e22`](https://github.com/Sultanow/collatz/commit/53a6e222ead2624dde882013ebe6759b3ef7dfda)
+(2026-12-26) and with `StrippedLemma` at commit
+[`c53f4f7`](https://github.com/Sultanow/collatz/commit/c53f4f755c71441b90f4c26f22f0ebf7b57117ae)
 (2026-12-26). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -105,8 +107,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
 `CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
 `CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
-`CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean` and
-`CollatzBasins/StrippedLemma.lean` support
+`CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
+`CollatzBasins/StrippedLemma.lean` and `CollatzBasins/Hellinger.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -183,8 +185,8 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `1 0^{a_k-1} ⋯ 1 0^{a_1-1}` and the `D`-th iterate is `0` (`code_zero`: all later bits
    vanish); `weight_wordCode`: the bit weights `3/4`, `1/4` multiply to `3^k 4^{-D} = P_*(w)`;
    `wordCode_injective` and `wordCode_decode`: at fixed `D` the coding is a bijection between
-   compositions of `D` and `0/1` strings of length `D` beginning with `1`. Nothing is left
-   unformalised in this lemma beyond the reading of `step_spec` as the map on `ℤ₂`.
+   compositions of `D` and `0/1` strings of length `D` beginning with `1`. The same statement
+   for `X_w` in the ring of 2-adic integers is in item 19.
 16. `iterate_bound` (size of the endpoint iterates in the proof of Lemma 6.1(3)): if the code
    of `x = N/3^m` ends within `L` bits, `(step m)^[L] N = 0`, then `0 ≤ x ≤ 2^L - 1`
    (`iterate_mem_Icc`); with `L = 2j`, `|x| ≤ 4^j` (`abs_le_four_pow_real`), which is the
@@ -204,13 +206,23 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    an integral carry `Z` and `m = min(D_x, D_y - d)`, the states `(q_i, t_i)` of the stripped
    transfer satisfy the decomposition (6.1), `t_i ∈ 3^{min(q_i,0)} ℤ`, `(q_i, t_i) ≠ (0, 0)`
    for `i ≤ m`, and for `i < m` the bits of `x_i` and `y_i` differ exactly when the integer
-   `3^{-min(q_i,0)} t_i` is odd (`Stripped`). `Stripped.potential`:
-   `V(q_m, t_m) ≤ (4|j| + 3) log 2`; the proof gives the sharper `(2|j| + 1) log 2`
-   (`Stripped.potential_sharp`). `state_align` and `state_joint` identify the state with the
+   `3^{-min(q_i,0)} t_i` is odd (`Stripped`), and
+   `V(q_m, t_m) ≤ (2|j| + 1) log 2` (`Stripped.potential_sharp`; `Stripped.potential` is the
+   weaker constant `4|j| + 3` of earlier versions of the paper). `state_align` and `state_joint` identify the state with the
    alignment and with the update (6.2). The iterates are those of `T` on numerators over
    `3^{k-1}` as in item 15.
+19. `hellinger_identity` (Proposition 5.2, on Mathlib's `ℤ_[2]`): for a 2-adic unit `u`,
+   `t ∈ ℤ_[2]` and `N ≥ 0`, the sum of `√(π_N(x) π_N(u x + t)) λ^{-r_N}` over `x mod 2^N` is
+   `1`, with `λ = √3/2`; `hellinger_mass_le`: the sum of `√(π_N(x) π_N(u x + t))` over
+   `{r_N ≥ R}` is at most `λ^R`. The proof uses the symmetric form `sum_term_affine` for two affine
+   images `v z + s`, `u z + t`. `bits_eq_iff`: the first `N` bits determine `x mod 2^N` and
+   conversely, so the sums do not depend on the representatives (`term_congr`).
+   `T_of_numer`, `code_of_numer` identify `T` on `ℤ_[2]` with `step m` on numerators, and
+   `code_X`, `iterate_X`, `piN_X` are Lemma 5.1 for `X_w ∈ ℤ_[2]`.
 
-**Not formalised:** the probabilistic block-drift estimate (strong law, small-ball
-bound), the cylinder-overlap reduction, Tao's mixing estimate and every
+**Not formalised:** the matching argument and the carry count (Proposition 5.3,
+Lemma 5.4), the probabilistic block-drift estimate (strong law, small-ball bound), the
+application of the mass-potential lemma to the stripped transfer and the overlap
+bounds (Propositions 6.4 and 6.5, Theorem 6.6), the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

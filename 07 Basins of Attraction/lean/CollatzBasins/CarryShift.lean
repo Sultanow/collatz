@@ -239,7 +239,8 @@ theorem endpoint_shift_neg (Dw Dv k s : ℕ) (j : ℤ) (hs : s ≤ k)
   rw [neg_mul, neg_div, abs_neg]
   exact abs_endpoint_shift j _ _ k s hs (by omega)
 
-/-- The bound used in Lemma 6.1(3): `|C_m| ≤ 4^{|j|} (1 + 4^{|j|})`. -/
+/-- The weaker bound that `StrippedCarry.endpoint_bound` takes as hypothesis:
+`|C_m| ≤ 4^{|j|} (1 + 4^{|j|})`. -/
 theorem le_paper_bound {C : ℚ} {j : ℤ} (h : |C| ≤ 4 ^ |j| - 1) :
     |C| ≤ 4 ^ |j| * (1 + 4 ^ |j|) := by
   have hj1 : (1 : ℚ) ≤ 4 ^ |j| := one_le_zpow₀ (by norm_num) (abs_nonneg j)

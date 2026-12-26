@@ -23,8 +23,9 @@ forms used in the paper.
 * `stripped_carry_pos`, `stripped_carry_neg`: Lemma 6.1 for the two orientations, for words with
   positive exponents, `j ≠ 0` and an integral carry `Z`.
 
-The endpoint bound is proved in the sharper form
-`1 + |t_m| / max(1, 3^{q_m}) ≤ 2^{2|j|+1}`; the paper's `V(q_m, t_m) ≤ (4|j|+3) log 2` follows.
+The endpoint bound is `1 + |t_m| / max(1, 3^{q_m}) ≤ 2^{2|j|+1}`, that is
+`V(q_m, t_m) ≤ (2|j|+1) log 2` (`Stripped.potential_sharp`). Earlier versions of the paper had the
+weaker constant `4|j|+3` (`Stripped.potential`).
 -/
 
 namespace CollatzBasins
@@ -344,7 +345,7 @@ structure Stripped (u u' : List ℕ) (d m J : ℕ) (t₀ : ℚ) : Prop where
   parity : ∀ i < m, ∀ τ : ℤ,
     (state u u' d t₀ (d + i)).2 = 3 ^ min (state u u' d t₀ (d + i)).1 0 * τ →
       (bit (iter u i) ≠ bit (iter u' (d + i)) ↔ Odd τ)
-  /-- (3), sharper form: `1 + |t_m| / max(1, 3^{q_m}) ≤ 2^{2|j|+1}`. -/
+  /-- (3): `1 + |t_m| / max(1, 3^{q_m}) ≤ 2^{2|j|+1}`. -/
   endpoint : 1 + |(state u u' d t₀ (d + m)).2| / max 1 (3 ^ (state u u' d t₀ (d + m)).1) ≤
     2 ^ (2 * J + 1)
 
@@ -596,7 +597,7 @@ theorem stripped_carry_neg {w v : List ℕ} (hw : w ≠ []) (hv : v ≠ []) (pw 
 
 /-! ### The carry potential -/
 
-/-- The endpoint estimate in terms of `V(q,t) = log(1 + |t| / max(1, 3^q))`, sharper form:
+/-- **Lemma 6.1(3)** in terms of `V(q,t) = log(1 + |t| / max(1, 3^q))`:
 `V(q_m, t_m) ≤ (2|j| + 1) log 2`. -/
 theorem Stripped.potential_sharp {u u' : List ℕ} {d m J : ℕ} {t₀ : ℚ}
     (h : Stripped u u' d m J t₀) :
@@ -612,7 +613,7 @@ theorem Stripped.potential_sharp {u u' : List ℕ} {d m J : ℕ} {t₀ : ℚ}
   calc _ ≤ Real.log (2 ^ (2 * J + 1)) := Real.log_le_log h0 h1
     _ = (2 * J + 1) * Real.log 2 := by rw [Real.log_pow]; push_cast; ring
 
-/-- **Lemma 6.1(3)** as stated in the paper: `V(q_m, t_m) ≤ (4|j| + 3) log 2`. -/
+/-- The weaker bound of earlier versions of the paper: `V(q_m, t_m) ≤ (4|j| + 3) log 2`. -/
 theorem Stripped.potential {u u' : List ℕ} {d m J : ℕ} {t₀ : ℚ} (h : Stripped u u' d m J t₀) :
     Real.log (1 + |((state u u' d t₀ (d + m)).2 : ℝ)| /
       max 1 ((3 : ℝ) ^ (state u u' d t₀ (d + m)).1)) ≤ (4 * J + 3) * Real.log 2 := by

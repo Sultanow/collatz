@@ -421,6 +421,42 @@ def stripped_lemma_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> 
     return pairs, negative, worst
 
 
+def hellinger_check(max_n: int = 7, extra_bits: int = 3) -> tuple[int, float]:
+    """Proposition 5.2: sum over x mod 2^N of sqrt(pi_N(x) pi_N(ux+t)) lambda^(-r_N) = 1 for odd
+    u and all t, and the Hellinger mass on {r_N >= R} is at most lambda^R. Integers u, t suffice,
+    because the first N bits depend only on the classes modulo 2^N."""
+    lam = 3 ** 0.5 / 2
+
+    def bits(x: int, n: int) -> tuple[int, ...]:
+        out = []
+        for _ in range(n):  # T is computed modulo a power of 2 that drops by one per step
+            b = x % 2
+            out.append(b)
+            x = 3 ** b * (x - b) // 2
+        return tuple(out)
+
+    cases, worst = 0, 0.0
+    for n in range(max_n + 1):
+        size = 2 ** n
+        code = [bits(x, n) for x in range(size)]
+        assert len(set(code)) == size  # bijection with bit strings
+        assert all(bits(x + size * k, n) == code[x] for x in range(size) for k in range(1, extra_bits))
+        mass = [0.25 ** (n - sum(c)) * 0.75 ** sum(c) for c in code]
+        for u in range(1, max(size, 2), 2):
+            for t in range(size):
+                by_r = [0.0] * (n + 1)
+                for x in range(size):
+                    y = (u * x + t) % size
+                    r = sum(a != b for a, b in zip(code[x], code[y]))
+                    by_r[r] += (mass[x] * mass[y]) ** 0.5
+                total = sum(m * lam ** (-r) for r, m in enumerate(by_r))
+                worst = max(worst, abs(total - 1))
+                assert abs(total - 1) < 1e-12, (n, u, t, total)
+                assert all(sum(by_r[k:]) <= lam ** k + 1e-12 for k in range(n + 1))
+                cases += 1
+    return cases, worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -504,6 +540,9 @@ def main() -> None:
     lemma, negative, ratio = stripped_lemma_check()
     print(f"PASS: Lemma 6.1 on {lemma} compatible pairs ({negative} with e < 0): lattice, (q,t) != (0,0),"
           f" parity decisions, endpoint size <= 2^(2|j|+1) (largest ratio {ratio:.4f}).")
+    cases, error = hellinger_check()
+    print(f"PASS: Hellinger identity for {cases} pairs (u, t), N <= 7 (largest error {error:.1e});"
+          " mass on r_N >= R at most lambda^R.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
