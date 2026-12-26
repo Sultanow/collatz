@@ -285,6 +285,79 @@ def code_tail_check(max_m: int = 3, max_L: int = 10) -> int:
     return hits
 
 
+def carry_shift_check(trials: int = 4000, seed: int = 7) -> int:
+    """Section 5.3 and Lemma 6.1: for random words w, v and j != 0 the relation
+    y = 2^d 3^q* x + t* + C* holds, |D_x - (D_y - d)| = 2|j|, v_2(C*) = d + m, each output bit
+    of y multiplies the shift by 3^b/2 (so v_2 drops by one per step), and |C_m| <= 4^|j| - 1."""
+    import random
+
+    def v2(q: Fraction) -> int:
+        n, d, v = q.numerator, q.denominator, 0
+        while n % 2 == 0:
+            n, v = n // 2, v + 1
+        while d % 2 == 0:
+            d, v = d // 2, v - 1
+        return v
+
+    def offset(w):
+        B, D = Fraction(0), 0
+        for i, a in enumerate(w):
+            D += a
+            B += Fraction(3 ** i, 2 ** D)
+        return B, D
+
+    def T(x: Fraction) -> tuple[Fraction, int]:
+        b = x.numerator % 2
+        return Fraction(3) ** b * (x - b) / 2, b
+
+    rng = random.Random(seed)
+    checked = 0
+    for _ in range(trials):
+        k = rng.randint(1, 5)
+        l = rng.randint(k, 7)
+        w = [rng.randint(1, 4) for _ in range(k)]
+        v = [rng.randint(1, 4) for _ in range(l)]
+        j = rng.choice([x for x in range(-4, 5) if x != 0])
+        (Bw, Dw), (Bv, Dv) = offset(w), offset(v)
+        cj = (Fraction(4) ** j - 1) / 3
+        L = max(Dv, Dw - 2 * j)
+        e = Dv - Dw + 2 * j
+        Z = Fraction(2) ** L * (Bv - Fraction(4) ** j * Bw - cj) / 3 ** k
+        Xw, Xv = Fraction(2 ** Dw) * Bw / 3 ** (k - 1), Fraction(2 ** Dv) * Bv / 3 ** (l - 1)
+        if e >= 0:
+            x, y, d, n_y, Dx, Dy = Xw, Xv, e, l, Dw, Dv
+            q, t, C = k - l, Z * Fraction(3) ** (k - l + 1), Fraction(2) ** L * cj / 3 ** (l - 1)
+        else:
+            x, y, d, n_y, Dx, Dy = Xv, Xw, -e, k, Dv, Dw
+            q, t, C = l - k, -3 * Z, -Fraction(2) ** L * cj / 3 ** (k - 1)
+        assert y == Fraction(2) ** d * Fraction(3) ** q * x + t + C
+        assert abs(Dx - (Dy - d)) == 2 * abs(j)
+        m = max(0, min(Dx, Dy - d))
+        if m == 0:
+            continue
+        assert v2(C) == d + m
+        # alignment (d steps on y), then joint steps; the shift picks up 3^b/2 per bit of y
+        C0, s, r = C, 0, d
+        for i in range(d + m):
+            yb = y.numerator % 2
+            if r > 0:
+                r, q, t = r - 1, q + yb, Fraction(3) ** yb * (t - yb) / 2
+            else:
+                xb = x.numerator % 2
+                t = (Fraction(3) ** (q + yb) * xb + Fraction(3) ** yb * t - Fraction(3) ** yb * yb) / 2
+                q, x = q + yb - xb, T(x)[0]
+            y, b = T(y)
+            s += b
+            C = C * Fraction(3) ** b / 2
+            assert y == Fraction(2) ** r * Fraction(3) ** q * x + t + C
+            assert C == C0 * Fraction(3) ** s / Fraction(2) ** (i + 1)
+            if i + 1 < d + m:
+                assert v2(C) == d + m - (i + 1) >= 1
+        assert s <= n_y and abs(C) <= Fraction(4) ** abs(j) - 1
+        checked += 1
+    return checked
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -362,6 +435,9 @@ def main() -> None:
           " weight 3^k 4^(-D), bijection for D <= 12.")
     tails = code_tail_check()
     print(f"PASS: {tails} numerators whose code ends within L <= 10 bits lie in [0, (2^L - 1) 3^m].")
+    pairs = carry_shift_check()
+    print(f"PASS: removed shift at {pairs} random carry pairs: relation, |D_x - (D_y - d)| = 2|j|,"
+          " v_2(C*) = d + m, stripped decomposition with shift factor 3^b/2, |C_m| <= 4^|j| - 1.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

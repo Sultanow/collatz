@@ -187,3 +187,30 @@ import CollatzBasins
 #print axioms CollatzBasins.CodeTail.iterate_mem_Icc
 #print axioms CollatzBasins.CodeTail.abs_le_four_pow
 #print axioms CollatzBasins.CodeTail.abs_le_four_pow_real
+
+-- Farrior–Sultanow, carry-potential paper, Section 5.3 and Lemma 6.1(2),(3): the removed shift.
+#print axioms CollatzBasins.CarryShift.padicValRat_two
+#print axioms CollatzBasins.CarryShift.padicValRat_three
+#print axioms CollatzBasins.CarryShift.padicValRat_four_pow_sub_one
+#print axioms CollatzBasins.CarryShift.four_pow_sub_one_ne
+#print axioms CollatzBasins.CarryShift.cj_natCast
+#print axioms CollatzBasins.CarryShift.cj_neg_natCast
+#print axioms CollatzBasins.CarryShift.cj_ne_zero
+#print axioms CollatzBasins.CarryShift.padicValRat_cj
+#print axioms CollatzBasins.CarryShift.code_length_pos
+#print axioms CollatzBasins.CarryShift.code_length_neg
+#print axioms CollatzBasins.CarryShift.abs_code_length
+#print axioms CollatzBasins.CarryShift.padicValRat_shift
+#print axioms CollatzBasins.CarryShift.val_shift_pos
+#print axioms CollatzBasins.CarryShift.val_shift_neg
+#print axioms CollatzBasins.CarryShift.shift_step
+#print axioms CollatzBasins.CarryShift.val_shift_iter
+#print axioms CollatzBasins.CarryShift.abs_cj_mul
+#print axioms CollatzBasins.CarryShift.abs_endpoint_shift
+#print axioms CollatzBasins.CarryShift.endpoint_shift_pos
+#print axioms CollatzBasins.CarryShift.endpoint_shift_neg
+#print axioms CollatzBasins.CarryShift.le_paper_bound
+#print axioms CollatzBasins.CarryShift.count_one_wordCode
+#print axioms CollatzBasins.CarryShift.count_one_take_wordCode
+#print axioms CollatzBasins.CarryShift.relation_pos
+#print axioms CollatzBasins.CarryShift.relation_neg

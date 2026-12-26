@@ -79,8 +79,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`7ebe0ae`](https://github.com/Sultanow/collatz/commit/7ebe0ae7c8ab4c56ea6cf5b6cd2cb09a0052a1be)
 (2026-12-23), with `FirstPassage` at commit
 [`7c17773`](https://github.com/Sultanow/collatz/commit/7c1777347032d294c4d56c6c4f4a6ebf96cb972f)
-(2026-12-23) and with `BinaryCode` at commit
+(2026-12-23), with `BinaryCode` at commit
 [`e7b44a4`](https://github.com/Sultanow/collatz/commit/e7b44a4117651ca1e71908c2327c95662483c603)
+(2026-12-23) and with `CodeTail` at commit
+[`f15edfe`](https://github.com/Sultanow/collatz/commit/f15edfec23dd6b953db1c866559ad4558c7b4f48)
 (2026-12-23). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -100,8 +102,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/OffsetSpacing.lean`, `CollatzBasins/TiltedAggregation.lean`,
 `CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
 `CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
-`CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean` and
-`CollatzBasins/CodeTail.lean` support
+`CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
+`CollatzBasins/CodeTail.lean` and `CollatzBasins/CarryShift.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -183,12 +185,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 16. `iterate_bound` (size of the endpoint iterates in the proof of Lemma 6.1(3)): if the code
    of `x = N/3^m` ends within `L` bits, `(step m)^[L] N = 0`, then `0 ≤ x ≤ 2^L - 1`
    (`iterate_mem_Icc`); with `L = 2j`, `|x| ≤ 4^j` (`abs_le_four_pow_real`), which is the
-   hypothesis `hx`, `hy` of `endpoint_bound`. The bound `|C_m| ≤ 4^j (1 + 4^j)` on the
-   endpoint shift is still a hypothesis there.
+   hypothesis `hx`, `hy` of `endpoint_bound`.
+17. The removed shift of the integer carry (Section 5.3 and Lemma 6.1(2),(3)): the relation
+   `y = 2^d 3^{q_*} x + t_* + C_*` between `X_w` and `X_v` in both orientations
+   (`relation_pos`, `relation_neg`); the code lengths `|D_x - (D_y - d)| = 2|j|`
+   (`abs_code_length`); `v₂(c_j) = min(0, 2j)` (`padicValRat_cj`) and `v₂(C_*) = d + m`
+   (`val_shift_pos`, `val_shift_neg`); each output bit multiplies the shift by `3^b/2` while
+   `(q, t)` follows the stripped transfer (`shift_step`), so its valuation after `i` steps is
+   `d + m - i` (`val_shift_iter`); and at the endpoint `|C_m| ≤ 4^{|j|} - 1`
+   (`endpoint_shift_pos`, `endpoint_shift_neg`), sharper than the hypothesis
+   `|C_m| ≤ 4^j (1 + 4^j)` of `endpoint_bound` (`le_paper_bound`). The ones read from `y` are
+   at most the length of its word (`count_one_take_wordCode`).
 
-**Not formalised:** the 2-adic
-valuation of the removed shift, the code-length relation and the bound on the
-endpoint shift feeding `endpoint_bound`, the probabilistic block-drift estimate (strong law, small-ball
+**Not formalised:** the bookkeeping that assembles items 15-17 into
+Lemma 6.1(1),(2) (the count `q_i = h_x - h_y` of remaining ones and the exclusion of
+the absorbing state), the probabilistic block-drift estimate (strong law, small-ball
 bound), the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.
