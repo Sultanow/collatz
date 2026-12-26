@@ -85,8 +85,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`f15edfe`](https://github.com/Sultanow/collatz/commit/f15edfec23dd6b953db1c866559ad4558c7b4f48)
 (2026-12-23), with `CarryShift` at commit
 [`53a6e22`](https://github.com/Sultanow/collatz/commit/53a6e222ead2624dde882013ebe6759b3ef7dfda)
-(2026-12-26) and with `StrippedLemma` at commit
+(2026-12-26), with `StrippedLemma` at commit
 [`c53f4f7`](https://github.com/Sultanow/collatz/commit/c53f4f755c71441b90f4c26f22f0ebf7b57117ae)
+(2026-12-26) and with `Hellinger` at commit
+[`3ba6b50`](https://github.com/Sultanow/collatz/commit/3ba6b50c65e6fec97ad1dff9906e0775c9f4ee29)
 (2026-12-26). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -108,7 +110,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
 `CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
 `CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
-`CollatzBasins/StrippedLemma.lean` and `CollatzBasins/Hellinger.lean` support
+`CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean` and
+`CollatzBasins/FixedCarry.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -219,9 +222,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    conversely, so the sums do not depend on the representatives (`term_congr`).
    `T_of_numer`, `code_of_numer` identify `T` on `ℤ_[2]` with `step m` on numerators, and
    `code_X`, `iterate_X`, `piN_X` are Lemma 5.1 for `X_w ∈ ℤ_[2]`.
+20. `fixed_carry_pos`, `fixed_carry_neg` (Proposition 5.3, for the two orientations
+   `e ≥ 0` and `e < 0`): for fixed lengths `k, l`, totals `D_w, D_v`, shift `j` and integral
+   carry `Z`, and any finite set of compatible pairs (`Compatible`), the pairs with at least
+   `R` discordances between the `m` bits of `x` and the bits `d, …, d + m - 1` of `y`
+   (`m ≤ D_x`, `d + m ≤ D_y`) have total weight `A_w A_v 3^{-l} = 3^k 2^{-D_w-D_v}` at most
+   `3^{-(l-k)/2} λ^R`. The core is `matching_bound`: if `y = 2^d u x + t` with a 2-adic unit
+   `u` and the `x`-codes of length `D_x` and the `y`-codes of length `D_y` are distinct, the
+   Hellinger mass of these pairs is at most `λ^R`; the proof groups the pairs by
+   `x mod 2^m` (`sum_piN_class`), applies Cauchy–Schwarz in each class and then
+   `hellinger_mass_le`, after the alignment `T^d (2^d z + t) = 3^s z + T^d t`
+   (`T_iter_two_pow`). `fixed_carry_core` obtains the common translation `t` from the rational
+   relation of item 17 through the embedding `ℤ_[2] → ℚ_[2]`, and `X_inj` turns the
+   injectivity of the binary code (item 15) into distinct codes of the pairs.
 
-**Not formalised:** the matching argument and the carry count (Proposition 5.3,
-Lemma 5.4), the probabilistic block-drift estimate (strong law, small-ball bound), the
+**Not formalised:** the carry count (Lemma 5.4), the probabilistic block-drift estimate (strong law, small-ball bound), the
 application of the mass-potential lemma to the stripped transfer and the overlap
 bounds (Propositions 6.4 and 6.5, Theorem 6.6), the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these

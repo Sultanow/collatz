@@ -22,6 +22,7 @@ import CollatzBasins.CodeTail
 import CollatzBasins.CarryShift
 import CollatzBasins.StrippedLemma
 import CollatzBasins.Hellinger
+import CollatzBasins.FixedCarry
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

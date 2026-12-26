@@ -457,6 +457,76 @@ def hellinger_check(max_n: int = 7, extra_bits: int = 3) -> tuple[int, float]:
     return cases, worst
 
 
+def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tuple[int, int, int, float]:
+    """Proposition 5.3 on all compatible pairs of short words, grouped by (k, l, D_w, D_v, j, Z):
+    every pair of a group satisfies y = 2^d (3^a/3^b) x + tau with the same tau (the matching
+    relation), and for every R the pairs with at least R discordances between the m bits of x
+    and the bits d..d+m-1 of y have weight sum 3^k 2^(-D_w-D_v) <= 3^(-(l-k)/2) lambda^R.
+    Returns pairs, tested groups, largest group, largest ratio of weight to bound."""
+    from itertools import product
+
+    lam = 3 ** 0.5 / 2
+
+    def offset(w):
+        B, D = Fraction(0), 0
+        for i, a in enumerate(w):
+            D += a
+            B += Fraction(3 ** i, 2 ** D)
+        return B, D
+
+    def bits(x: Fraction, n: int) -> list[int]:
+        out = []
+        for _ in range(n):
+            b = x.numerator % 2
+            out.append(b)
+            x = Fraction(3) ** b * (x - b) / 2
+        return out
+
+    words = [(w, *offset(w)) for n in range(1, max_len + 1)
+             for w in product(range(1, max_exp + 1), repeat=n)]
+    shifts = [j for j in range(-max_j, max_j + 1) if j != 0]
+    groups: dict[tuple, list] = {}
+    for w, Bw, Dw in words:
+        k = len(w)
+        for j in shifts:
+            target = Fraction(4) ** j * Bw + (Fraction(4) ** j - 1) / 3
+            for v, Bv, Dv in words:
+                num = Fraction(2) ** max(Dv, Dw - 2 * j) * (Bv - target)
+                if num.numerator % 3 ** k:
+                    continue
+                Z = num.numerator // 3 ** k
+                groups.setdefault((k, len(v), Dw, Dv, j, Z), []).append((Bw, Bv))
+    pairs, tested, largest, worst = 0, 0, 0, 0.0
+    for (k, l, Dw, Dv, j, Z), members in groups.items():
+        e = Dv - Dw + 2 * j
+        L = max(Dv, Dw - 2 * j)
+        cj = (Fraction(4) ** j - 1) / 3
+        if e >= 0:
+            d, Dx, Dy, a, b = e, Dw, Dv, k, l
+            tau = Z * Fraction(3) ** (k - l + 1) + Fraction(2) ** L * cj / 3 ** (l - 1)
+        else:
+            d, Dx, Dy, a, b = -e, Dv, Dw, l, k
+            tau = -3 * Z - Fraction(2) ** L * cj / 3 ** (k - 1)
+        if d > Dy:
+            continue
+        m = min(Dx, Dy - d)
+        tested, largest = tested + 1, max(largest, len(members))
+        by_r = [0.0] * (m + 1)
+        for Bw, Bv in members:
+            Xw, Xv = 2 ** Dw * Bw / 3 ** (k - 1), 2 ** Dv * Bv / 3 ** (l - 1)
+            x, y = (Xw, Xv) if e >= 0 else (Xv, Xw)
+            assert y - 2 ** d * Fraction(3) ** a / 3 ** b * x == tau, (k, l, Dw, Dv, j, Z)
+            bx, by = bits(x, m), bits(y, d + m)[d:]
+            by_r[sum(p != q for p, q in zip(bx, by))] += 3 ** k / 2 ** (Dw + Dv)
+            pairs += 1
+        for R in range(m + 1):
+            bound = 3 ** (-(l - k) / 2) * lam ** R
+            mass = sum(by_r[R:])
+            assert mass <= bound * (1 + 1e-12), (k, l, Dw, Dv, j, Z, R)
+            worst = max(worst, mass / bound)
+    return pairs, tested, largest, worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -543,6 +613,9 @@ def main() -> None:
     cases, error = hellinger_check()
     print(f"PASS: Hellinger identity for {cases} pairs (u, t), N <= 7 (largest error {error:.1e});"
           " mass on r_N >= R at most lambda^R.")
+    fixed, groups, largest, ratio = fixed_carry_check()
+    print(f"PASS: Proposition 5.3 on {fixed} compatible pairs in {groups} fixed-carry groups (up to"
+          f" {largest} pairs each): common translation tau, weight on r >= R at most 3^(-(l-k)/2) lambda^R (largest ratio {ratio:.4f}).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
