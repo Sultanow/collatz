@@ -457,12 +457,13 @@ def hellinger_check(max_n: int = 7, extra_bits: int = 3) -> tuple[int, float]:
     return cases, worst
 
 
-def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tuple[int, int, int, float]:
+def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tuple[int, int, int, int, float]:
     """Proposition 5.3 on all compatible pairs of short words, grouped by (k, l, D_w, D_v, j, Z):
     every pair of a group satisfies y = 2^d (3^a/3^b) x + tau with the same tau (the matching
-    relation), and for every R the pairs with at least R discordances between the m bits of x
-    and the bits d..d+m-1 of y have weight sum 3^k 2^(-D_w-D_v) <= 3^(-(l-k)/2) lambda^R.
-    Returns pairs, tested groups, largest group, largest ratio of weight to bound."""
+    relation), all pairs of a group have weight sum 3^k 2^(-D_w-D_v) <= 3^(-(l-k)/2) (also when
+    d > D_y), and for d <= D_y and every R the pairs with at least R discordances between the m
+    bits of x and the bits d..d+m-1 of y have weight sum <= 3^(-(l-k)/2) lambda^R.
+    Returns pairs, groups, largest group, groups with d > D_y, largest ratio of weight to bound."""
     from itertools import product
 
     lam = 3 ** 0.5 / 2
@@ -496,7 +497,7 @@ def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tup
                     continue
                 Z = num.numerator // 3 ** k
                 groups.setdefault((k, len(v), Dw, Dv, j, Z), []).append((Bw, Bv))
-    pairs, tested, largest, worst = 0, 0, 0, 0.0
+    pairs, tested, largest, beyond, worst = 0, 0, 0, 0, 0.0
     for (k, l, Dw, Dv, j, Z), members in groups.items():
         e = Dv - Dw + 2 * j
         L = max(Dv, Dw - 2 * j)
@@ -507,10 +508,19 @@ def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tup
         else:
             d, Dx, Dy, a, b = -e, Dv, Dw, l, k
             tau = -3 * Z - Fraction(2) ** L * cj / 3 ** (k - 1)
+        tested, largest = tested + 1, max(largest, len(members))
+        total = len(members) * 3 ** k / 2 ** (Dw + Dv)
+        assert total <= 3 ** (-(l - k) / 2) * (1 + 1e-12), (k, l, Dw, Dv, j, Z)
+        worst = max(worst, total / 3 ** (-(l - k) / 2))
         if d > Dy:
+            for Bw, Bv in members:
+                Xw, Xv = 2 ** Dw * Bw / 3 ** (k - 1), 2 ** Dv * Bv / 3 ** (l - 1)
+                x, y = (Xw, Xv) if e >= 0 else (Xv, Xw)
+                assert y - 2 ** d * Fraction(3) ** a / 3 ** b * x == tau, (k, l, Dw, Dv, j, Z)
+            pairs += len(members)
+            beyond += 1
             continue
         m = min(Dx, Dy - d)
-        tested, largest = tested + 1, max(largest, len(members))
         by_r = [0.0] * (m + 1)
         for Bw, Bv in members:
             Xw, Xv = 2 ** Dw * Bw / 3 ** (k - 1), 2 ** Dv * Bv / 3 ** (l - 1)
@@ -524,7 +534,7 @@ def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tup
             mass = sum(by_r[R:])
             assert mass <= bound * (1 + 1e-12), (k, l, Dw, Dv, j, Z, R)
             worst = max(worst, mass / bound)
-    return pairs, tested, largest, worst
+    return pairs, tested, largest, beyond, worst
 
 
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
@@ -613,9 +623,10 @@ def main() -> None:
     cases, error = hellinger_check()
     print(f"PASS: Hellinger identity for {cases} pairs (u, t), N <= 7 (largest error {error:.1e});"
           " mass on r_N >= R at most lambda^R.")
-    fixed, groups, largest, ratio = fixed_carry_check()
+    fixed, groups, largest, beyond, ratio = fixed_carry_check()
     print(f"PASS: Proposition 5.3 on {fixed} compatible pairs in {groups} fixed-carry groups (up to"
-          f" {largest} pairs each): common translation tau, weight on r >= R at most 3^(-(l-k)/2) lambda^R (largest ratio {ratio:.4f}).")
+          f" {largest} pairs each, {beyond} with d > D_y): common translation tau, total weight at most"
+          f" 3^(-(l-k)/2), weight on r >= R at most 3^(-(l-k)/2) lambda^R (largest ratio {ratio:.4f}).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

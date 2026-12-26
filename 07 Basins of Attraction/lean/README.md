@@ -87,8 +87,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`53a6e22`](https://github.com/Sultanow/collatz/commit/53a6e222ead2624dde882013ebe6759b3ef7dfda)
 (2026-12-26), with `StrippedLemma` at commit
 [`c53f4f7`](https://github.com/Sultanow/collatz/commit/c53f4f755c71441b90f4c26f22f0ebf7b57117ae)
-(2026-12-26) and with `Hellinger` at commit
+(2026-12-26), with `Hellinger` at commit
 [`3ba6b50`](https://github.com/Sultanow/collatz/commit/3ba6b50c65e6fec97ad1dff9906e0775c9f4ee29)
+(2026-12-26) and with `FixedCarry` at commit
+[`fff137e`](https://github.com/Sultanow/collatz/commit/fff137e4eaffae16a395ae08443e8847025d0adc)
 (2026-12-26). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -235,6 +237,9 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    (`T_iter_two_pow`). `fixed_carry_core` obtains the common translation `t` from the rational
    relation of item 17 through the embedding `ℤ_[2] → ℚ_[2]`, and `X_inj` turns the
    injectivity of the binary code (item 15) into distinct codes of the pairs.
+   `fixed_carry_total` is the unrestricted bound: all compatible pairs together have weight at
+   most `3^{-(l-k)/2}`, in both orientations and with no condition on the code lengths, also
+   when `d > D_y` (`matching_total`: Cauchy–Schwarz and `sum_piN_le` on both sides).
 
 **Not formalised:** the carry count (Lemma 5.4), the probabilistic block-drift estimate (strong law, small-ball bound), the
 application of the mass-potential lemma to the stripped transfer and the overlap

@@ -22,7 +22,9 @@ Measure*, on the ring `ℤ_[2]` of 2-adic integers, with `T`, `π_N`, `r_N` and 
   carry. For fixed lengths `k, l`, totals `D_w, D_v`, `j` and carry `Z`, the compatible pairs with
   `r ≥ R` have total weight `A_w A_v 3^{-l}` at most `3^{-(l-k)/2} λ^R`. The common translation of
   all pairs is obtained from the rational relation of `CarryShift` through the embedding
-  `ℤ_[2] → ℚ_[2]`.
+  `ℤ_[2] → ℚ_[2]`;
+* `fixed_carry_total`: the unrestricted bound of Proposition 5.3: all compatible pairs together
+  have weight at most `3^{-(l-k)/2}`, with no condition on the code lengths.
 -/
 
 namespace CollatzBasins
@@ -292,18 +294,21 @@ theorem X_inj {w w' : List ℕ} (hw : w ≠ []) (hw' : w' ≠ []) (pw : ∀ a �
 
 /-! ### Compatible pairs -/
 
-/-- **The matching bound for words.** If every pair of a family satisfies the rational relation
-`N_y / 3^{k_y - 1} - 2^d (3^a / 3^b) N_x / 3^{k_x - 1} = τ` between the numerators of its two
-words, with the same `τ`, the bound of `matching_bound` holds for `x = X_{w_x}`, `y = X_{w_y}`. -/
-theorem fixed_carry_core {α : Type*} (S : Finset α) (wx wy : α → List ℕ)
-    {kx ky Dx Dy d m a b : ℕ} (R : ℕ) (τ : ℚ) (hm : m ≤ Dx) (hdm : d + m ≤ Dy)
+/-- The setup of the matching bound for words. If every pair of a family satisfies the rational
+relation `N_y / 3^{k_y - 1} - 2^d (3^a / 3^b) N_x / 3^{k_x - 1} = τ` between the numerators of its
+two words, with the same `τ`, then all pairs share one translation `t` with
+`X_{w_y} = 2^d (3^a / 3^b) X_{w_x} + t`, and the codes of length `D_x` of the `X_{w_x}` and of
+length `D_y` of the `X_{w_y}` are distinct. -/
+theorem fixed_carry_setup {α : Type*} (S : Finset α) (wx wy : α → List ℕ)
+    {kx ky Dx Dy d a b : ℕ} (τ : ℚ)
     (hS : ∀ p ∈ S, wx p ≠ [] ∧ wy p ≠ [] ∧ (∀ c ∈ wx p, 1 ≤ c) ∧ (∀ c ∈ wy p, 1 ≤ c) ∧
       (wx p).length = kx ∧ (wy p).length = ky ∧ (wx p).sum = Dx ∧ (wy p).sum = Dy)
     (hrel : ∀ p ∈ S, (numer (wy p) : ℚ) / 3 ^ (ky - 1) -
       2 ^ d * ((3 : ℚ) ^ a / 3 ^ b) * ((numer (wx p) : ℚ) / 3 ^ (kx - 1)) = τ)
     (hinj : ∀ p ∈ S, ∀ q ∈ S, wx p = wx q → wy p = wy q → p = q) :
-    ∑ p ∈ S with R ≤ rN m (X (wx p)) (T^[d] (X (wy p))),
-      Real.sqrt (piN Dx (X (wx p)) * piN Dy (X (wy p))) ≤ lam ^ R := by
+    (∃ t, ∀ p ∈ S, X (wy p) = 2 ^ d * (pow3 a b * X (wx p)) + t) ∧
+    (∀ p ∈ S, ∀ q ∈ S, 2 ^ Dx ∣ X (wx p) - X (wx q) → p = q) ∧
+    (∀ p ∈ S, ∀ q ∈ S, 2 ^ Dy ∣ X (wy p) - X (wy q) → p = q) := by
   have hτ : ∀ p ∈ S, emb (X (wy p) - 2 ^ d * (pow3 a b * X (wx p))) = Rat.castHom ℚ_[2] τ := by
     intro p hp
     obtain ⟨-, -, -, -, hkx, hky, -, -⟩ := hS p hp
@@ -352,8 +357,39 @@ theorem fixed_carry_core {α : Type*} (S : Finset α) (wx wy : α → List ℕ)
     have e2 : X (wx p) = X (wx q) := (hX p hp q hq).mpr (by rw [e1])
     have e3 := hwx p hp q hq (by rw [e2, sub_self]; exact dvd_zero _)
     exact hinj p hp q hq e3 e1
+  exact ⟨⟨t, ht⟩, hxinj, hyinj⟩
+
+/-- **The matching bound for words.** If every pair of a family satisfies the rational relation
+`N_y / 3^{k_y - 1} - 2^d (3^a / 3^b) N_x / 3^{k_x - 1} = τ` between the numerators of its two
+words, with the same `τ`, the bound of `matching_bound` holds for `x = X_{w_x}`, `y = X_{w_y}`. -/
+theorem fixed_carry_core {α : Type*} (S : Finset α) (wx wy : α → List ℕ)
+    {kx ky Dx Dy d m a b : ℕ} (R : ℕ) (τ : ℚ) (hm : m ≤ Dx) (hdm : d + m ≤ Dy)
+    (hS : ∀ p ∈ S, wx p ≠ [] ∧ wy p ≠ [] ∧ (∀ c ∈ wx p, 1 ≤ c) ∧ (∀ c ∈ wy p, 1 ≤ c) ∧
+      (wx p).length = kx ∧ (wy p).length = ky ∧ (wx p).sum = Dx ∧ (wy p).sum = Dy)
+    (hrel : ∀ p ∈ S, (numer (wy p) : ℚ) / 3 ^ (ky - 1) -
+      2 ^ d * ((3 : ℚ) ^ a / 3 ^ b) * ((numer (wx p) : ℚ) / 3 ^ (kx - 1)) = τ)
+    (hinj : ∀ p ∈ S, ∀ q ∈ S, wx p = wx q → wy p = wy q → p = q) :
+    ∑ p ∈ S with R ≤ rN m (X (wx p)) (T^[d] (X (wy p))),
+      Real.sqrt (piN Dx (X (wx p)) * piN Dy (X (wy p))) ≤ lam ^ R := by
+  obtain ⟨⟨t, ht⟩, hxinj, hyinj⟩ := fixed_carry_setup S wx wy τ hS hrel hinj
   exact matching_bound S (fun p => X (wx p)) (fun p => X (wy p)) R hm hdm (isUnit_pow3 a b) ht
     hxinj hyinj
+
+/-- Without restriction on the discordances: pairs whose codes are distinct on both sides have
+Hellinger mass at most one. -/
+theorem matching_total {α : Type*} (S : Finset α) (x y : α → ℤ_[2]) {Dx Dy : ℕ}
+    (hx : ∀ p ∈ S, ∀ q ∈ S, 2 ^ Dx ∣ x p - x q → p = q)
+    (hy : ∀ p ∈ S, ∀ q ∈ S, 2 ^ Dy ∣ y p - y q → p = q) :
+    ∑ p ∈ S, Real.sqrt (piN Dx (x p) * piN Dy (y p)) ≤ 1 := by
+  calc ∑ p ∈ S, Real.sqrt (piN Dx (x p) * piN Dy (y p))
+      = ∑ p ∈ S, Real.sqrt (piN Dx (x p)) * Real.sqrt (piN Dy (y p)) :=
+        sum_congr rfl fun p _ => Real.sqrt_mul (piN_nonneg _ _) _
+    _ ≤ Real.sqrt (∑ p ∈ S, piN Dx (x p)) * Real.sqrt (∑ p ∈ S, piN Dy (y p)) :=
+        Real.sum_sqrt_mul_sqrt_le _ (fun p => piN_nonneg _ _) (fun p => piN_nonneg _ _)
+    _ ≤ Real.sqrt 1 * Real.sqrt 1 :=
+        mul_le_mul (Real.sqrt_le_sqrt (sum_piN_le Dx S x hx))
+          (Real.sqrt_le_sqrt (sum_piN_le Dy S y hy)) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    _ = 1 := by simp
 
 /-- The pairs of Proposition 5.3: words with positive exponents, lengths `k, l`, totals
 `D_w, D_v`, and carry `Z = 2^L (B_v - 4^j B_w - c_j) / 3^k`. -/
@@ -385,6 +421,45 @@ theorem weight_eq (k l Dw Dv : ℕ) :
     field_simp
   rw [e, Real.sqrt_sq (by positivity)]
 
+theorem rel_pos {k l Dw Dv d : ℕ} {j Z : ℤ} (hd : (d : ℤ) = (Dv : ℤ) - Dw + 2 * j)
+    {p : List ℕ × List ℕ} (hp : Compatible k l Dw Dv j Z p) :
+    (numer p.2 : ℚ) / 3 ^ (l - 1) -
+      2 ^ d * ((3 : ℚ) ^ k / 3 ^ l) * ((numer p.1 : ℚ) / 3 ^ (k - 1)) = tauPos k l Dw Dv j Z := by
+  obtain ⟨hw, hv, -, -, hk, hl, hDw, hDv, hZ⟩ := hp
+  have hr := CarryShift.relation_pos (offset p.1) (offset p.2) p.1.sum p.2.sum p.1.length
+    p.2.length j (by omega)
+  rw [hZ, two_pow_mul_offset, two_pow_mul_offset, zpow_length hw, zpow_length hv, hk, hl, hDw,
+    hDv, ← hd, zpow_natCast] at hr
+  rw [tauPos, hr, zpow_sub₀ (by norm_num : (3 : ℚ) ≠ 0), zpow_natCast, zpow_natCast]
+  ring
+
+theorem rel_neg {k l Dw Dv d : ℕ} {j Z : ℤ} (he : (Dv : ℤ) - Dw + 2 * j < 0)
+    (hd : (d : ℤ) = -((Dv : ℤ) - Dw + 2 * j)) {p : List ℕ × List ℕ}
+    (hp : Compatible k l Dw Dv j Z p) :
+    (numer p.1 : ℚ) / 3 ^ (k - 1) -
+      2 ^ d * ((3 : ℚ) ^ l / 3 ^ k) * ((numer p.2 : ℚ) / 3 ^ (l - 1)) = tauNeg k Dw Dv j Z := by
+  obtain ⟨hw, hv, -, -, hk, hl, hDw, hDv, hZ⟩ := hp
+  have hr := CarryShift.relation_neg (offset p.1) (offset p.2) p.1.sum p.2.sum p.1.length
+    p.2.length j (by omega)
+  rw [hZ, two_pow_mul_offset, two_pow_mul_offset, zpow_length hw, zpow_length hv, hk, hl, hDw,
+    hDv, ← hd, zpow_natCast] at hr
+  rw [tauNeg, hr, zpow_sub₀ (by norm_num : (3 : ℚ) ≠ 0), zpow_natCast, zpow_natCast]
+  ring
+
+theorem weight_pair {k l Dw Dv : ℕ} {j Z : ℤ} {p : List ℕ × List ℕ}
+    (hp : Compatible k l Dw Dv j Z p) :
+    (3 : ℝ) ^ k / 2 ^ Dw * (3 ^ l / 2 ^ Dv) / 3 ^ l =
+      Real.sqrt (3 ^ k / 3 ^ l) * Real.sqrt (piN Dw (X p.1) * piN Dv (X p.2)) := by
+  obtain ⟨hw, hv, pw, pv, hk, hl, hDw, hDv, -⟩ := hp
+  rw [weight_eq, ← hDw, ← hDv, piN_X _ hw pw, piN_X _ hv pv, hk, hl]
+
+theorem compatible_words {k l Dw Dv : ℕ} {j Z : ℤ} {p : List ℕ × List ℕ}
+    (hp : Compatible k l Dw Dv j Z p) :
+    p.1 ≠ [] ∧ p.2 ≠ [] ∧ (∀ c ∈ p.1, 1 ≤ c) ∧ (∀ c ∈ p.2, 1 ≤ c) ∧ p.1.length = k ∧
+      p.2.length = l ∧ p.1.sum = Dw ∧ p.2.sum = Dv := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, -⟩ := hp
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
+
 /-- **Proposition 5.3, first orientation** (`e = D_v - D_w + 2j ≥ 0`, `x = X_w`, `y = X_v`,
 `d = e`). For `m ≤ D_w` and `d + m ≤ D_v`, the compatible pairs with at least `R` discordances
 among the `m` compared bits have total weight `A_w A_v 3^{-l}` at most `3^{-(l-k)/2} λ^R`. -/
@@ -393,29 +468,10 @@ theorem fixed_carry_pos (S : Finset (List ℕ × List ℕ)) {k l Dw Dv d m : ℕ
     (hS : ∀ p ∈ S, Compatible k l Dw Dv j Z p) :
     ∑ p ∈ S with R ≤ rN m (X p.1) (T^[d] (X p.2)),
       (3 : ℝ) ^ k / 2 ^ Dw * (3 ^ l / 2 ^ Dv) / 3 ^ l ≤ Real.sqrt (3 ^ k / 3 ^ l) * lam ^ R := by
-  have hrel : ∀ p ∈ S, (numer p.2 : ℚ) / 3 ^ (l - 1) -
-      2 ^ d * ((3 : ℚ) ^ k / 3 ^ l) * ((numer p.1 : ℚ) / 3 ^ (k - 1)) = tauPos k l Dw Dv j Z := by
-    intro p hp
-    obtain ⟨hw, hv, -, -, hk, hl, hDw, hDv, hZ⟩ := hS p hp
-    have hr := CarryShift.relation_pos (offset p.1) (offset p.2) p.1.sum p.2.sum p.1.length
-      p.2.length j (by omega)
-    rw [hZ, two_pow_mul_offset, two_pow_mul_offset, zpow_length hw, zpow_length hv, hk, hl, hDw,
-      hDv, ← hd, zpow_natCast] at hr
-    rw [tauPos, hr, zpow_sub₀ (by norm_num : (3 : ℚ) ≠ 0), zpow_natCast, zpow_natCast]
-    ring
   have hcore := fixed_carry_core S Prod.fst Prod.snd (kx := k) (ky := l) (a := k) (b := l) R
-    (tauPos k l Dw Dv j Z) hm hdm
-    (fun p hp => by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, -⟩ := hS p hp
-      exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩)
-    hrel (fun p _ q _ h1 h2 => Prod.ext h1 h2)
-  have hw : ∀ p ∈ S.filter (fun p => R ≤ rN m (X p.1) (T^[d] (X p.2))),
-      (3 : ℝ) ^ k / 2 ^ Dw * (3 ^ l / 2 ^ Dv) / 3 ^ l =
-        Real.sqrt (3 ^ k / 3 ^ l) * Real.sqrt (piN Dw (X p.1) * piN Dv (X p.2)) := by
-    intro p hp
-    obtain ⟨hw, hv, pw, pv, hk, hl, hDw, hDv, -⟩ := hS p (mem_filter.mp hp).1
-    rw [weight_eq, ← hDw, ← hDv, piN_X _ hw pw, piN_X _ hv pv, hk, hl]
-  rw [sum_congr rfl hw, ← mul_sum]
+    (tauPos k l Dw Dv j Z) hm hdm (fun p hp => compatible_words (hS p hp))
+    (fun p hp => rel_pos hd (hS p hp)) (fun p _ q _ h1 h2 => Prod.ext h1 h2)
+  rw [sum_congr rfl fun p hp => weight_pair (hS p (mem_filter.mp hp).1), ← mul_sum]
   exact mul_le_mul_of_nonneg_left hcore (Real.sqrt_nonneg _)
 
 /-- **Proposition 5.3, second orientation** (`e = D_v - D_w + 2j < 0`, `x = X_v`, `y = X_w`,
@@ -426,30 +482,44 @@ theorem fixed_carry_neg (S : Finset (List ℕ × List ℕ)) {k l Dw Dv d m : ℕ
     (hdm : d + m ≤ Dw) (hS : ∀ p ∈ S, Compatible k l Dw Dv j Z p) :
     ∑ p ∈ S with R ≤ rN m (X p.2) (T^[d] (X p.1)),
       (3 : ℝ) ^ k / 2 ^ Dw * (3 ^ l / 2 ^ Dv) / 3 ^ l ≤ Real.sqrt (3 ^ k / 3 ^ l) * lam ^ R := by
-  have hrel : ∀ p ∈ S, (numer p.1 : ℚ) / 3 ^ (k - 1) -
-      2 ^ d * ((3 : ℚ) ^ l / 3 ^ k) * ((numer p.2 : ℚ) / 3 ^ (l - 1)) = tauNeg k Dw Dv j Z := by
-    intro p hp
-    obtain ⟨hw, hv, -, -, hk, hl, hDw, hDv, hZ⟩ := hS p hp
-    have hr := CarryShift.relation_neg (offset p.1) (offset p.2) p.1.sum p.2.sum p.1.length
-      p.2.length j (by omega)
-    rw [hZ, two_pow_mul_offset, two_pow_mul_offset, zpow_length hw, zpow_length hv, hk, hl, hDw,
-      hDv, ← hd, zpow_natCast] at hr
-    rw [tauNeg, hr, zpow_sub₀ (by norm_num : (3 : ℚ) ≠ 0), zpow_natCast, zpow_natCast]
-    ring
   have hcore := fixed_carry_core S Prod.snd Prod.fst (kx := l) (ky := k) (a := l) (b := k) R
     (tauNeg k Dw Dv j Z) hm hdm
     (fun p hp => by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, -⟩ := hS p hp
+      obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := compatible_words (hS p hp)
       exact ⟨h2, h1, h4, h3, h6, h5, h8, h7⟩)
-    hrel (fun p _ q _ h1 h2 => Prod.ext h2 h1)
-  have hw : ∀ p ∈ S.filter (fun p => R ≤ rN m (X p.2) (T^[d] (X p.1))),
-      (3 : ℝ) ^ k / 2 ^ Dw * (3 ^ l / 2 ^ Dv) / 3 ^ l =
-        Real.sqrt (3 ^ k / 3 ^ l) * Real.sqrt (piN Dv (X p.2) * piN Dw (X p.1)) := by
-    intro p hp
-    obtain ⟨hw, hv, pw, pv, hk, hl, hDw, hDv, -⟩ := hS p (mem_filter.mp hp).1
-    rw [weight_eq, mul_comm (piN Dv (X p.2)), ← hDw, ← hDv, piN_X _ hw pw, piN_X _ hv pv, hk, hl]
-  rw [sum_congr rfl hw, ← mul_sum]
+    (fun p hp => rel_neg he hd (hS p hp)) (fun p _ q _ h1 h2 => Prod.ext h2 h1)
+  rw [sum_congr rfl fun p hp => (weight_pair (hS p (mem_filter.mp hp).1)).trans
+    (by rw [mul_comm (piN Dw _)]), ← mul_sum]
   exact mul_le_mul_of_nonneg_left hcore (Real.sqrt_nonneg _)
+
+/-- **Proposition 5.3, unrestricted bound.** For fixed lengths `k, l`, totals `D_w, D_v`, `j`
+and carry `Z`, all compatible pairs together have weight `A_w A_v 3^{-l}` at most
+`3^{-(l-k)/2}`, in both orientations and with no condition on the code lengths (also when
+`d > D_y`, where no bits are compared). -/
+theorem fixed_carry_total (S : Finset (List ℕ × List ℕ)) {k l Dw Dv : ℕ} {j Z : ℤ}
+    (hS : ∀ p ∈ S, Compatible k l Dw Dv j Z p) :
+    ∑ _p ∈ S, (3 : ℝ) ^ k / 2 ^ Dw * (3 ^ l / 2 ^ Dv) / 3 ^ l ≤ Real.sqrt (3 ^ k / 3 ^ l) := by
+  have hmass : ∑ p ∈ S, Real.sqrt (piN Dw (X p.1) * piN Dv (X p.2)) ≤ 1 := by
+    rcases le_or_gt 0 ((Dv : ℤ) - Dw + 2 * j) with he | he
+    · obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le he
+      obtain ⟨-, hx, hy⟩ := fixed_carry_setup S Prod.fst Prod.snd (a := k) (b := l)
+        (tauPos k l Dw Dv j Z) (fun p hp => compatible_words (hS p hp))
+        (fun p hp => rel_pos hd.symm (hS p hp)) (fun p _ q _ h1 h2 => Prod.ext h1 h2)
+      exact matching_total S _ _ hx hy
+    · obtain ⟨d, hd⟩ := Int.eq_ofNat_of_zero_le (by omega : (0 : ℤ) ≤ -((Dv : ℤ) - Dw + 2 * j))
+      obtain ⟨-, hx, hy⟩ := fixed_carry_setup S Prod.snd Prod.fst (a := l) (b := k)
+        (tauNeg k Dw Dv j Z)
+        (fun p hp => by
+          obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := compatible_words (hS p hp)
+          exact ⟨h2, h1, h4, h3, h6, h5, h8, h7⟩)
+        (fun p hp => rel_neg he hd.symm (hS p hp)) (fun p _ q _ h1 h2 => Prod.ext h2 h1)
+      calc ∑ p ∈ S, Real.sqrt (piN Dw (X p.1) * piN Dv (X p.2))
+          = ∑ p ∈ S, Real.sqrt (piN Dv (X p.2) * piN Dw (X p.1)) :=
+            sum_congr rfl fun p _ => by rw [mul_comm]
+        _ ≤ 1 := matching_total S _ _ hx hy
+  rw [sum_congr rfl fun p hp => weight_pair (hS p hp), ← mul_sum]
+  calc _ ≤ Real.sqrt (3 ^ k / 3 ^ l) * 1 := mul_le_mul_of_nonneg_left hmass (Real.sqrt_nonneg _)
+    _ = _ := mul_one _
 
 end FixedCarry
 

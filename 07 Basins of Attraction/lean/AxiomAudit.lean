@@ -315,7 +315,14 @@ import CollatzBasins
 #print axioms CollatzBasins.FixedCarry.isUnit_pow3
 #print axioms CollatzBasins.FixedCarry.emb_pow3
 #print axioms CollatzBasins.FixedCarry.X_inj
+#print axioms CollatzBasins.FixedCarry.fixed_carry_setup
 #print axioms CollatzBasins.FixedCarry.fixed_carry_core
+#print axioms CollatzBasins.FixedCarry.matching_total
 #print axioms CollatzBasins.FixedCarry.weight_eq
+#print axioms CollatzBasins.FixedCarry.rel_pos
+#print axioms CollatzBasins.FixedCarry.rel_neg
+#print axioms CollatzBasins.FixedCarry.weight_pair
+#print axioms CollatzBasins.FixedCarry.compatible_words
 #print axioms CollatzBasins.FixedCarry.fixed_carry_pos
 #print axioms CollatzBasins.FixedCarry.fixed_carry_neg
+#print axioms CollatzBasins.FixedCarry.fixed_carry_total
