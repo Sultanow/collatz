@@ -20,7 +20,8 @@ for K,gs,ths,rs,ws,ts,gsave,ksave,psave in [
  assert g.b<rate.a and g.b<alpha.a
  M=(1-w)*iv.log(3)/iv.log(2)/mu-1/iv.log(2)-2*e0
  assert M.a>0
- raw=M*(-iv.log(rho))/K-4*theta*e0*iv.log(2)/K
+ # endpoint constant (2|j|+1) log 2 of Lemma 6.1(3); before 26 December 2026: (4|j|+3) log 2
+ raw=M*(-iv.log(rho))/K-2*theta*e0*iv.log(2)/K
  xi=delta+(1+delta)*alpha+(2*w+delta+w*delta)*iv.log(3)/(2*mu)
  assert (raw-xi).a>zeta.b and (e0*iv.log(4)).a>zeta.b
  assert ((2*w+delta+w*delta)*iv.log(3)/mu/f('1e7')).b<(zeta/2).a

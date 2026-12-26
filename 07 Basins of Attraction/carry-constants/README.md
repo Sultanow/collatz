@@ -24,6 +24,8 @@ These are computer-assisted bounds, not Lean certificates. The qualitative theor
 
 `verify_collision_improvement.py` checks, in 55-digit interval arithmetic (mpmath), the parameter conditions of Remark 6.8 for the three rows. With the K = 16 row it gives, conditional on the block bound and the analytical inputs of the paper, D(B) = O(B^(-1.75e-8)), J_(1+3.5e-9) < infinity and p_c > 1 + 4.37499e-9.
 
+Since 26 December 2026 the script uses the endpoint constant (2|j|+1) log 2 of Lemma 6.1(3) in place of (4|j|+3) log 2. This raises R_K by 2 theta epsilon_0 log(2)/K, about 5e-8 for K = 16; the resulting bounds for D(B), J_p and p_c are unchanged, because the margins that determine them do not involve R_K.
+
 ## Files
 
 | File | Content |
