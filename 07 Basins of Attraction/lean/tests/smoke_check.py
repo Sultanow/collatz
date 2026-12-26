@@ -537,6 +537,68 @@ def fixed_carry_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tup
     return pairs, tested, largest, beyond, worst
 
 
+def carry_count_check(max_exp: int = 3, max_depth: int = 9, max_j: int = 3) -> tuple[int, int, float]:
+    """Lemma 5.4 on first passages over dyadic scales b <= s_w, s_v <= c <= 4b (b = 2, 4, 8, 16):
+    for compatible pairs with k <= l and integral carry Z, |Z| <= 3 3^(l-k) 4^|j| Q P with the
+    least admissible Q = max(1, c/b) for b^delta and P = max(1, V_w, V_v) for b^((1+delta)alpha);
+    per (k, l, D_w, D_v, j) at most 2M + 1 distinct carries; m >= min(D_w, D_v) - 2|j|.
+    Returns pairs, carry classes, largest ratio |Z| / bound."""
+
+    def passages(b: int) -> list[tuple[tuple[int, ...], Fraction, Fraction, int]]:
+        out, stack = [], [((), Fraction(1), Fraction(0), 0)]
+        while stack:
+            w, A, B, D = stack.pop()
+            if len(w) >= max_depth:
+                continue
+            for a in range(1, max_exp + 1):
+                # S = B_w + A_w S' and S' = (1 + 3 S'') / 2^a
+                w2, A2, B2, D2 = w + (a,), 3 * A / 2 ** a, B + A / 2 ** a, D + a
+                if A2 > b:
+                    out.append((w2, A2, B2, D2))
+                else:
+                    stack.append((w2, A2, B2, D2))
+        return out
+
+    pairs, worst = 0, 0.0
+    classes: dict[tuple, set] = {}
+    bounds: dict[tuple, Fraction] = {}
+    for s in range(1, 5):
+        b = 2 ** s
+        for c in (b, 2 * b, 4 * b):
+            scales = [x for x in (b, 2 * b, 4 * b) if x <= c]
+            words = [(sc, *wd) for sc in scales for wd in passages(sc)]
+            for sw, w, Aw, Bw, Dw in words:
+                for sv, v, Av, Bv, Dv in words:
+                    k, l = len(w), len(v)
+                    if k > l:
+                        continue
+                    assert b < Aw <= Fraction(3, 2) * sw and b < Av <= Fraction(3, 2) * sv
+                    Q = max(Fraction(1), Fraction(c, b))
+                    P = max(Fraction(1), Bw / Aw, Bv / Av)
+                    for j in range(-max_j, max_j + 1):
+                        if j == 0:
+                            continue
+                        cj = (Fraction(4) ** j - 1) / 3
+                        num = Fraction(2) ** max(Dv, Dw - 2 * j) * (Bv - Fraction(4) ** j * Bw - cj)
+                        assert num.denominator == 1
+                        if num.numerator % 3 ** k:
+                            continue
+                        Z = num.numerator // 3 ** k
+                        bound = 3 * 3 ** (l - k) * 4 ** abs(j) * Q * P
+                        assert abs(Z) <= bound, (w, v, j, Z, bound)
+                        worst = max(worst, float(abs(Z) / bound))
+                        e = Dv - Dw + 2 * j
+                        m = min(Dw, Dw - 2 * j) if e >= 0 else min(Dv, Dv + 2 * j)
+                        assert m >= min(Dw, Dv) - 2 * abs(j)
+                        key = (b, c, k, l, Dw, Dv, j)
+                        classes.setdefault(key, set()).add(Z)
+                        bounds[key] = max(bounds.get(key, Fraction(0)), bound)
+                        pairs += 1
+    for key, zs in classes.items():
+        assert len(zs) <= 2 * bounds[key] + 1, key
+    return pairs, len(classes), worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -627,6 +689,10 @@ def main() -> None:
     print(f"PASS: Proposition 5.3 on {fixed} compatible pairs in {groups} fixed-carry groups (up to"
           f" {largest} pairs each, {beyond} with d > D_y): common translation tau, total weight at most"
           f" 3^(-(l-k)/2), weight on r >= R at most 3^(-(l-k)/2) lambda^R (largest ratio {ratio:.4f}).")
+    cpairs, cclasses, cratio = carry_count_check()
+    print(f"PASS: Lemma 5.4 on {cpairs} compatible pairs of first passages (b <= 16, c <= 4b):"
+          f" |Z| <= 3 3^(l-k) 4^|j| b^delta b^((1+delta)alpha) (largest ratio {cratio:.4f}),"
+          f" carries per class at most 2M + 1 ({cclasses} classes), m >= min(D_w, D_v) - 2|j|.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

@@ -89,8 +89,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`c53f4f7`](https://github.com/Sultanow/collatz/commit/c53f4f755c71441b90f4c26f22f0ebf7b57117ae)
 (2026-12-26), with `Hellinger` at commit
 [`3ba6b50`](https://github.com/Sultanow/collatz/commit/3ba6b50c65e6fec97ad1dff9906e0775c9f4ee29)
-(2026-12-26) and with `FixedCarry` at commit
+(2026-12-26), with `FixedCarry` at commit
 [`fff137e`](https://github.com/Sultanow/collatz/commit/fff137e4eaffae16a395ae08443e8847025d0adc)
+(2026-12-26) and with its unrestricted bound at commit
+[`65f9f53`](https://github.com/Sultanow/collatz/commit/65f9f5348cb875e584c30457cc13e73bd865c898)
 (2026-12-26). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -112,8 +114,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
 `CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
 `CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
-`CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean` and
-`CollatzBasins/FixedCarry.lean` support
+`CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
+`CollatzBasins/FixedCarry.lean` and `CollatzBasins/CarryCount.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -240,8 +242,18 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `fixed_carry_total` is the unrestricted bound: all compatible pairs together have weight at
    most `3^{-(l-k)/2}`, in both orientations and with no condition on the code lengths, also
    when `d > D_y` (`matching_total`: Cauchy–Schwarz and `sum_piN_le` on both sides).
+21. Lemma 5.4 with explicit constants (`CarryCount`). A word is good at the scale `s` for
+   `ω, α` (`Good`) if `(1-ω) log s / μ_* ≤ ℓ(w) ≤ (1+ω) log s / μ_*` and `V_w ≤ s^α`, with
+   `μ_* = log 3 - (4/3) log 2 > 0` (`muStar_pos`). For scales in `[b, c]`, `c ≤ b^{1+δ}`:
+   both lengths are at most `(1+ω)(1+δ) log b / μ_*` (`length_le`) and
+   `l - k ≤ (2ω + δ + ωδ) log b / μ_*`, with no additive constant (`length_diff`); for a
+   compatible pair of good first passages (`FirstPassage.IsFirstPassage`) with `k ≤ l`,
+   `b ≥ 1` and `α, δ ≥ 0`, `|Z| ≤ 3 · 3^{l-k} 4^{|j|} b^{δ+(1+δ)α}` (`carry_bound`), so the
+   admissible carries are at most `6 · 3^{l-k} 4^{|j|} b^{δ+(1+δ)α} + 1` in number
+   (`carry_count`); and `min(D_x, D_y - d) ≥ min(D_w, D_v) - 2|j|` in both orientations
+   (`compared_bits_pos`, `compared_bits_neg`). The real-arithmetic core is `carry_core`.
 
-**Not formalised:** the carry count (Lemma 5.4), the probabilistic block-drift estimate (strong law, small-ball bound), the
+**Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound), the
 application of the mass-potential lemma to the stripped transfer and the overlap
 bounds (Propositions 6.4 and 6.5, Theorem 6.6), the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these

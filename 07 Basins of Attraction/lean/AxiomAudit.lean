@@ -326,3 +326,16 @@ import CollatzBasins
 #print axioms CollatzBasins.FixedCarry.fixed_carry_pos
 #print axioms CollatzBasins.FixedCarry.fixed_carry_neg
 #print axioms CollatzBasins.FixedCarry.fixed_carry_total
+#print axioms CollatzBasins.CarryCount.muStar_pos
+#print axioms CollatzBasins.CarryCount.log_le_of_scale
+#print axioms CollatzBasins.CarryCount.length_le
+#print axioms CollatzBasins.CarryCount.length_ge
+#print axioms CollatzBasins.CarryCount.length_diff
+#print axioms CollatzBasins.CarryCount.carry_core
+#print axioms CollatzBasins.CarryCount.abs_one_sub_le
+#print axioms CollatzBasins.CarryCount.four_zpow_le
+#print axioms CollatzBasins.CarryCount.carry_bound
+#print axioms CollatzBasins.CarryCount.card_le_of_abs_le
+#print axioms CollatzBasins.CarryCount.carry_count
+#print axioms CollatzBasins.CarryCount.compared_bits_pos
+#print axioms CollatzBasins.CarryCount.compared_bits_neg
