@@ -81,9 +81,11 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`7c17773`](https://github.com/Sultanow/collatz/commit/7c1777347032d294c4d56c6c4f4a6ebf96cb972f)
 (2026-12-23), with `BinaryCode` at commit
 [`e7b44a4`](https://github.com/Sultanow/collatz/commit/e7b44a4117651ca1e71908c2327c95662483c603)
-(2026-12-23) and with `CodeTail` at commit
+(2026-12-23), with `CodeTail` at commit
 [`f15edfe`](https://github.com/Sultanow/collatz/commit/f15edfec23dd6b953db1c866559ad4558c7b4f48)
-(2026-12-23). The manual sandboxed replay was not run at these commits.
+(2026-12-23) and with `CarryShift` at commit
+[`53a6e22`](https://github.com/Sultanow/collatz/commit/53a6e222ead2624dde882013ebe6759b3ef7dfda)
+(2026-12-26). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
 future changes to `master`. Later-added modules require their own successful
@@ -103,7 +105,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/PositiveEnergy.lean`, `CollatzBasins/RecordMoments.lean`,
 `CollatzBasins/QuarterShift.lean`, `CollatzBasins/CapBound.lean`,
 `CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
-`CollatzBasins/CodeTail.lean` and `CollatzBasins/CarryShift.lean` support
+`CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean` and
+`CollatzBasins/StrippedLemma.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -196,10 +199,18 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    (`endpoint_shift_pos`, `endpoint_shift_neg`), sharper than the hypothesis
    `|C_m| ≤ 4^j (1 + 4^j)` of `endpoint_bound` (`le_paper_bound`). The ones read from `y` are
    at most the length of its word (`count_one_take_wordCode`).
+18. `stripped_carry_pos`, `stripped_carry_neg` (Lemma 6.1, complete, for the two
+   orientations `e ≥ 0` and `e < 0`): for nonempty words with positive exponents, `j ≠ 0`,
+   an integral carry `Z` and `m = min(D_x, D_y - d)`, the states `(q_i, t_i)` of the stripped
+   transfer satisfy the decomposition (6.1), `t_i ∈ 3^{min(q_i,0)} ℤ`, `(q_i, t_i) ≠ (0, 0)`
+   for `i ≤ m`, and for `i < m` the bits of `x_i` and `y_i` differ exactly when the integer
+   `3^{-min(q_i,0)} t_i` is odd (`Stripped`). `Stripped.potential`:
+   `V(q_m, t_m) ≤ (4|j| + 3) log 2`; the proof gives the sharper `(2|j| + 1) log 2`
+   (`Stripped.potential_sharp`). `state_align` and `state_joint` identify the state with the
+   alignment and with the update (6.2). The iterates are those of `T` on numerators over
+   `3^{k-1}` as in item 15.
 
-**Not formalised:** the bookkeeping that assembles items 15-17 into
-Lemma 6.1(1),(2) (the count `q_i = h_x - h_y` of remaining ones and the exclusion of
-the absorbing state), the probabilistic block-drift estimate (strong law, small-ball
+**Not formalised:** the probabilistic block-drift estimate (strong law, small-ball
 bound), the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

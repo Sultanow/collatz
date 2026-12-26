@@ -214,3 +214,37 @@ import CollatzBasins
 #print axioms CollatzBasins.CarryShift.count_one_take_wordCode
 #print axioms CollatzBasins.CarryShift.relation_pos
 #print axioms CollatzBasins.CarryShift.relation_neg
+
+-- Farrior–Sultanow, carry-potential paper, Lemma 6.1: the stripped carry lemma.
+#print axioms CollatzBasins.StrippedLemma.EvenThird.add
+#print axioms CollatzBasins.StrippedLemma.EvenThird.neg
+#print axioms CollatzBasins.StrippedLemma.EvenThird.sub
+#print axioms CollatzBasins.StrippedLemma.EvenThird.mul_int
+#print axioms CollatzBasins.StrippedLemma.EvenThird.zpow_mul
+#print axioms CollatzBasins.StrippedLemma.three_pow_odd
+#print axioms CollatzBasins.StrippedLemma.evenThird_zpow_sub_one
+#print axioms CollatzBasins.StrippedLemma.EvenThird.even
+#print axioms CollatzBasins.StrippedLemma.bit_le_one
+#print axioms CollatzBasins.StrippedLemma.zpow_factor
+#print axioms CollatzBasins.StrippedLemma.one_step
+#print axioms CollatzBasins.StrippedLemma.ones_succ
+#print axioms CollatzBasins.StrippedLemma.ones_add
+#print axioms CollatzBasins.StrippedLemma.evenThird_step
+#print axioms CollatzBasins.StrippedLemma.step_eq_bitStep
+#print axioms CollatzBasins.StrippedLemma.evenThird_shift
+#print axioms CollatzBasins.StrippedLemma.run_inv
+#print axioms CollatzBasins.StrippedLemma.run_parity
+#print axioms CollatzBasins.StrippedLemma.run_absorbing
+#print axioms CollatzBasins.StrippedLemma.eq_zero_of_no_ones
+#print axioms CollatzBasins.StrippedLemma.iterate_shifted
+#print axioms CollatzBasins.StrippedLemma.state_align
+#print axioms CollatzBasins.StrippedLemma.state_joint
+#print axioms CollatzBasins.StrippedLemma.endpoint_sharp
+#print axioms CollatzBasins.StrippedLemma.stripped_core
+#print axioms CollatzBasins.StrippedLemma.shift_form
+#print axioms CollatzBasins.StrippedLemma.zpow_length
+#print axioms CollatzBasins.StrippedLemma.two_pow_mul_offset
+#print axioms CollatzBasins.StrippedLemma.stripped_carry_pos
+#print axioms CollatzBasins.StrippedLemma.stripped_carry_neg
+#print axioms CollatzBasins.StrippedLemma.Stripped.potential_sharp
+#print axioms CollatzBasins.StrippedLemma.Stripped.potential

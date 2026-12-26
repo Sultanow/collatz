@@ -358,6 +358,69 @@ def carry_shift_check(trials: int = 4000, seed: int = 7) -> int:
     return checked
 
 
+def stripped_lemma_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tuple[int, int, float]:
+    """Lemma 6.1 on all compatible pairs (Z integral, m > 0) of short words in both orientations:
+    lattice, absorbing state never reached, parity decisions of the stripped transfer, and
+    1 + |t_m|/max(1, 3^q_m) <= 2^(2|j|+1). Returns pairs, pairs with e < 0, largest ratio."""
+    from itertools import product
+
+    def offset(w):
+        B, D = Fraction(0), 0
+        for i, a in enumerate(w):
+            D += a
+            B += Fraction(3 ** i, 2 ** D)
+        return B, D
+
+    def T(x: Fraction) -> tuple[Fraction, int]:
+        b = x.numerator % 2
+        return Fraction(3) ** b * (x - b) / 2, b
+
+    words = [(w, *offset(w)) for n in range(1, max_len + 1)
+             for w in product(range(1, max_exp + 1), repeat=n)]
+    shifts = [j for j in range(-max_j, max_j + 1) if j != 0]
+    pairs = negative = 0
+    worst = 0.0
+    for w, Bw, Dw in words:
+        k = len(w)
+        for j in shifts:
+            p4, cj = Fraction(4) ** j, (Fraction(4) ** j - 1) / 3
+            target = p4 * Bw + cj
+            for v, Bv, Dv in words:
+                L = max(Dv, Dw - 2 * j)
+                num = Fraction(2) ** L * (Bv - target)
+                assert num.denominator == 1
+                if num.numerator % 3 ** k:
+                    continue
+                Z, l, e = num.numerator // 3 ** k, len(v), Dv - Dw + 2 * j
+                Xw, Xv = 2 ** Dw * Bw / 3 ** (k - 1), 2 ** Dv * Bv / 3 ** (l - 1)
+                if e >= 0:
+                    x, y, d, Dx, Dy = Xw, Xv, e, Dw, Dv
+                    q, t = k - l, Z * Fraction(3) ** (k - l + 1)
+                else:
+                    x, y, d, Dx, Dy = Xv, Xw, -e, Dv, Dw
+                    q, t = l - k, Fraction(-3 * Z)
+                m = min(Dx, Dy - d)
+                if m <= 0:
+                    continue
+                for _ in range(d):
+                    y, b = T(y)
+                    q, t = q + b, Fraction(3) ** b * (t - b) / 2
+                for i in range(m + 1):
+                    tau = t / Fraction(3) ** min(q, 0)
+                    assert tau.denominator == 1 and (q, t) != (0, 0), (w, v, j, i)
+                    if i == m:
+                        break
+                    (x, a), (y, b) = T(x), T(y)
+                    assert (a != b) == (tau.numerator % 2 == 1), (w, v, j, i)
+                    t = (Fraction(3) ** (q + b) * a + Fraction(3) ** b * t - Fraction(3) ** b * b) / 2
+                    q += b - a
+                size = 1 + abs(t) / max(Fraction(1), Fraction(3) ** q)
+                assert size <= 2 ** (2 * abs(j) + 1), (w, v, j)
+                worst = max(worst, float(size / 2 ** (2 * abs(j) + 1)))
+                pairs, negative = pairs + 1, negative + (e < 0)
+    return pairs, negative, worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -438,6 +501,9 @@ def main() -> None:
     pairs = carry_shift_check()
     print(f"PASS: removed shift at {pairs} random carry pairs: relation, |D_x - (D_y - d)| = 2|j|,"
           " v_2(C*) = d + m, stripped decomposition with shift factor 3^b/2, |C_m| <= 4^|j| - 1.")
+    lemma, negative, ratio = stripped_lemma_check()
+    print(f"PASS: Lemma 6.1 on {lemma} compatible pairs ({negative} with e < 0): lattice, (q,t) != (0,0),"
+          f" parity decisions, endpoint size <= 2^(2|j|+1) (largest ratio {ratio:.4f}).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

@@ -20,6 +20,7 @@ import CollatzBasins.FirstPassage
 import CollatzBasins.BinaryCode
 import CollatzBasins.CodeTail
 import CollatzBasins.CarryShift
+import CollatzBasins.StrippedLemma
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.
