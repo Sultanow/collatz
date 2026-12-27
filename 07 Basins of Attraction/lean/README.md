@@ -124,8 +124,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
 `CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
 `CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean`,
-`CollatzBasins/NearShift.lean`, `CollatzBasins/NearSum.lean` and
-`CollatzBasins/OverlapTail.lean` support
+`CollatzBasins/NearShift.lean`, `CollatzBasins/NearSum.lean`,
+`CollatzBasins/OverlapTail.lean` and `CollatzBasins/CarryOverlapPower.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -345,11 +345,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `A = 1 + (1+ω)(1+δ)/μ_*`. `overlap_power`: for every `n`, the weighted overlap
    `Σ_{1≤j≤n} w_j ∫ H_W (H_{W'} ∘ g_{2j})` is at most the bound of `near_power` plus that of
    `tail_power`.
+29. Theorem 6.6, power-saving cylinder overlaps, in the finite model and given the block
+   drift (`CarryOverlapPower.carry_overlap_power`). For every `K ≥ 1` and `γ ∈ (0,1)` with
+   the block drift of Lemma 6.2 there are `ω, α, δ, κ₁ > 0` and `C` such that for
+   `1 ≤ b ≤ c ≤ b^{1+δ}`, all finite families `W`, `W'` of good first passages over `b` and
+   over `c` with positive exponents, every depth `N ≥` their lengths and every number of
+   shifts `n`, `Σ_{1≤j≤n} w_j (∫ H_W (H_{W'} ∘ g_{2j}) + ∫ H_{W'} (H_W ∘ g_{2j})) ≤ C b^{-κ₁}`.
+   The parameters (`exists_params`): `ε₀ = min(1/(8μ_*), c₀|log ρ'|/(8 log 2))`,
+   `m = min(κ₂, ε₀ log 4)`, `ω = α = δ = t = min(1/4, m/(16 + 8 log 3/μ_*))` and `κ₁ = m/2`;
+   with these choices both exponents are at most `-3m/4` (`near_exponent_le`,
+   `tail_exponent_le`) and `(1 + log b)³ ≤ (1 + 12/m)³ b^{m/4}` (`one_add_log_cube_le`).
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract`, `carry_raw`, `near_shift`, `near_power` and `overlap_power` as a
-hypothesis), Theorem 6.6 beyond items 25 to 28 (the choice of the parameters and the final
-power saving), the identification of that model with the Haar integral on `ℤ₃`, the
-cylinder-overlap reduction, Tao's mixing estimate and every
+enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power` and
+`carry_overlap_power` as a hypothesis), the identification of the finite model of item 25 with
+the Haar integral on `ℤ₃` and the passage from finite families to all good first passages,
+the cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

@@ -1198,6 +1198,38 @@ def overlap_tail_check(max_exp: int = 3, max_len: int = 10, max_shift: int = 8) 
     return cases, worst, grid
 
 
+def carry_overlap_power_check() -> tuple[int, int, float]:
+    """Parameter choice of Theorem 6.6 (CarryOverlapPower): eps0 = min(1/(8mu), c0 lam/(8 log 2)),
+    m = min(kappa2, eps0 log 4), t = min(1/4, m/(16 + 8 log 3/mu)) satisfy the hypotheses of
+    overlap_power, both exponents with omega = alpha = delta = t are at most -3m/4, and
+    1 + log b <= (1 + 1/eta) b^eta; kappa1 = m/2."""
+    import math
+    from itertools import product
+
+    mu = math.log(3) - 4 / 3 * math.log(2)
+    c0 = 1 / (2 * mu)
+    cases = 0
+    smallest = math.inf
+    for lam, theta, K in product((1e-4, 2.6e-3, 0.05, 0.69), (0.0, 0.3, 0.999), (1, 12, 16)):
+        eps0 = min(1 / (8 * mu), c0 * lam / (8 * math.log(2)))
+        kappa2 = 3 * c0 * lam / (4 * K)
+        m = min(kappa2, eps0 * math.log(4))
+        t = min(0.25, m / (16 + 8 * math.log(3) / mu))
+        assert 0 < eps0 <= 1 / (8 * mu)
+        assert 2 * theta * eps0 * math.log(2) / K <= c0 * lam / (4 * K) * (1 + 1e-12)
+        assert 0 < t <= 0.25 and t * (16 + 8 * math.log(3) / mu) <= m * (1 + 1e-12)
+        near = t + (1 + t) * t + (2 * t + t + t * t) * math.log(3) / (2 * mu) - kappa2
+        tail = 2 * ((1 + t) * t) - eps0 * math.log(4)
+        assert near <= -3 * m / 4 + 1e-15 and tail <= -3 * m / 4 + 1e-15
+        smallest = min(smallest, m / 2)
+        cases += 1
+    grid = 0
+    for b, eta in product((1.0, 1.5, 10.0, 1e3, 1e9, 1e30), (1e-3, 0.05, 0.5, 2.0)):
+        assert 1 + math.log(b) <= (1 + 1 / eta) * b ** eta * (1 + 1e-12)
+        grid += 1
+    return cases, grid, smallest
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -1324,6 +1356,10 @@ def main() -> None:
           f" sum over J < j <= n within (2/3) 4^(-J) n n' (pi^2/2)(1+B)^2 ({tcases} cases, largest"
           f" ratio {tratio:.2e}), closed form of the weights, (1/4)^floor(eps log b) <= 4 b^(-eps log 4)"
           f" at {tgrid} grid points.")
+    pcases, pgrid, pkappa = carry_overlap_power_check()
+    print(f"PASS: Theorem 6.6 parameters on {pcases} choices of (|log rho'|, theta, K): hypotheses of"
+          f" overlap_power, near and tail exponents <= -3m/4, kappa1 = m/2 > 0 (smallest {pkappa:.2e});"
+          f" 1 + log b <= (1 + 1/eta) b^eta at {pgrid} grid points.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

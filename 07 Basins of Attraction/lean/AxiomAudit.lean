@@ -460,3 +460,10 @@ import CollatzBasins
 #print axioms CollatzBasins.OverlapTail.assemble_tail
 #print axioms CollatzBasins.OverlapTail.tail_power
 #print axioms CollatzBasins.OverlapTail.overlap_power
+#print axioms CollatzBasins.CarryOverlapPower.exists_params
+#print axioms CollatzBasins.CarryOverlapPower.near_exponent_le
+#print axioms CollatzBasins.CarryOverlapPower.tail_exponent_le
+#print axioms CollatzBasins.CarryOverlapPower.one_add_log_le
+#print axioms CollatzBasins.CarryOverlapPower.one_add_log_cube_le
+#print axioms CollatzBasins.CarryOverlapPower.one_order
+#print axioms CollatzBasins.CarryOverlapPower.carry_overlap_power
