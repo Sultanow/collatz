@@ -409,9 +409,18 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    by more than `K log 4` (`pot_vt_ge`). The constants are those of the paper's proof with
    `a = log(53/50)/2`, `γ = (1 + e^{-a})/2`; `K` is not computed.
 
-**Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power`,
-`carry_overlap_power`, `carry_overlap_power_series` and `carry_overlap_power_haar` as a
-hypothesis), the cylinder-overlap reduction, Tao's mixing estimate and every
-measure-theoretic statement about the Syracuse law. As above, do not call these modules
+35. The block drift and the unconditional results (`BlockDrift`). Genuine equal-bit paths of the
+   lattice kernel `Ek` follow the virtual dynamics of item 34 while they live and are killed
+   otherwise, so for every nonnegative `g(q, t)` the `n`-step kernel is at most the virtual sum,
+   `it Ek n (g ∘ (q, t)) s ≤ bitE n (g(q_s, vt q_s t_s l))` (`it_Ek_le`). With `virtual_drift`
+   this is the block drift `E^K F ≤ γ F` at every state `≠ (0,0)` (`block_drift`), the hypothesis
+   `hdrift` of `raw_contract`, `carry_raw` and `carry_overlap_power_haar`. Hence Proposition 6.4
+   (`raw_contract_unconditional`), Proposition 6.5 (`carry_raw_unconditional`) and Theorem 6.6 on
+   `ℤ₃` with the Haar measure (`carry_overlap_power_unconditional`) hold without hypotheses.
+
+**Not formalised:** the cylinder-overlap reduction, Tao's mixing estimate and every
+measure-theoretic statement about the Syracuse law. The block drift, which enters `raw_contract`,
+`carry_raw`, `near_shift`, `near_power`, `overlap_power`, `carry_overlap_power`,
+`carry_overlap_power_series` and `carry_overlap_power_haar` as a hypothesis, is proved in
+`BlockDrift.block_drift` (items 32–35). As above, do not call these modules
 Lean-certified before a green, commit-specific kernel-check run.

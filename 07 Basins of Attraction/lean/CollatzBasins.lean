@@ -37,6 +37,7 @@ import CollatzBasins.HaarModel
 import CollatzBasins.BitSums
 import CollatzBasins.SmallBall
 import CollatzBasins.VirtualDrift
+import CollatzBasins.BlockDrift
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

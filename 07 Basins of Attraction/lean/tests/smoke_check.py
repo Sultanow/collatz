@@ -1587,6 +1587,74 @@ def virtual_drift_check() -> tuple[int, int, float]:
     return exact, 80, worst
 
 
+def block_drift_check(K: int = 8) -> tuple[int, int, float]:
+    """Genuine against virtual equal-bit paths (BlockDrift.it_Ek_le). On lattice states (q, tau),
+    t = tau 3^min(q,0), the kernel Ek moves from an even tau with weights 1/4, 3/4 to (q, tau') with
+    tau' 3^min(q,0) = tNext(q, t, b, b), kills (0,0) and stops at odd tau. With exact rationals:
+    every tau' is an integer; along a path that stays alive the lattice translation equals the
+    virtual one P_n (t - (1 - 3^q) Y_n); and E^K f(s) <= sum_l w(l) f(q, vt(t, l)) for
+    f = exp(-V/K). States with q = 0 and tau != 0 have |t| >= 1 (block_drift)."""
+    from itertools import product
+    from math import exp, log
+
+    def tnext(q, t, b):
+        return (Fraction(3) ** (q + b) * b + 3 ** b * t - 3 ** b * b) / 2
+
+    def f(q, t):
+        return exp(-log(1 + abs(float(t)) / max(1.0, 3.0 ** q)) / K)
+
+    def genuine(q, tau, n):
+        if (q, tau) == (0, 0) or tau % 2:
+            return 0.0, 0
+        total, alive = 0.0, 0
+        scale = Fraction(3) ** min(q, 0)
+        for b, w in ((0, 0.25), (1, 0.75)):
+            t1 = tnext(q, tau * scale, b)
+            tau1 = t1 / scale
+            assert tau1.denominator == 1
+            tau1 = int(tau1)
+            if (q, tau1) == (0, 0):
+                continue
+            if n == 1:
+                total += w * f(q, tau1 * scale)
+                alive += 1
+            else:
+                v, a = genuine(q, tau1, n - 1)
+                total += w * v
+                alive += a
+        return total, alive
+
+    def virtual(q, t):
+        s = 0.0
+        for bits in product((0, 1), repeat=K):
+            x = t
+            for b in bits:
+                x = tnext(q, x, b)
+            P, Y = Fraction(1), Fraction(0)
+            for b in reversed(bits):
+                c = Fraction(3, 2) if b else Fraction(1, 2)
+                P, Y = c * P, b + Y / c
+            assert x == P * (t - (1 - Fraction(3) ** q) * Y)
+            s += 3 ** sum(bits) / 4 ** K * f(q, x)
+        return s
+
+    states, paths, worst = 0, 0, 0.0
+    for q in range(-2, 3):
+        for tau in range(-12, 13, 2):
+            if (q, tau) == (0, 0):
+                continue
+            t = tau * Fraction(3) ** min(q, 0)
+            if q == 0:
+                assert abs(t) >= 1
+            g, alive = genuine(q, tau, K)
+            v = virtual(q, t)
+            assert g <= v + 1e-12, (q, tau, g, v)
+            worst = max(worst, g / v)
+            states += 1
+            paths += alive
+    return states, paths, worst
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -1715,6 +1783,10 @@ def main() -> None:
           f" [2/3, 1], P(P_K < (53/50)^K) <= (9991/10000)^K for K <= {vk}, step drop <= log 4 and the"
           f" gains at random data; at K = 12 the drift ratio on a grid of states is {vworst:.3f} < 1"
           f" (sanity check, K is not computed in the proof).")
+    bstates, bpaths, bworst = block_drift_check()
+    print(f"PASS: genuine against virtual paths at K = 8 on {bstates} lattice states: lattice steps stay"
+          f" integral, the virtual translation is P_n (t - (1 - 3^q) Y_n) exactly, and E^K F <= the"
+          f" virtual sum ({bpaths} surviving last steps, largest ratio {bworst:.3f}).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

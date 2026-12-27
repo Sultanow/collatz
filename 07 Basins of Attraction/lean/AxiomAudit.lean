@@ -528,3 +528,8 @@ import CollatzBasins
 #print axioms CollatzBasins.VirtualDrift.gain_ne
 #print axioms CollatzBasins.VirtualDrift.drift_pointwise
 #print axioms CollatzBasins.VirtualDrift.virtual_drift
+#print axioms CollatzBasins.BlockDrift.it_Ek_le
+#print axioms CollatzBasins.BlockDrift.block_drift
+#print axioms CollatzBasins.BlockDrift.raw_contract_unconditional
+#print axioms CollatzBasins.BlockDrift.carry_raw_unconditional
+#print axioms CollatzBasins.BlockDrift.carry_overlap_power_unconditional
