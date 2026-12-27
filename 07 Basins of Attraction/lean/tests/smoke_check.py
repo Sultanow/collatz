@@ -1507,6 +1507,86 @@ def small_ball_check(max_k: int = 14) -> tuple[float, float, int, int]:
     return sup_last[0], sup_last[-1], max_k, escapes
 
 
+def virtual_drift_check() -> tuple[int, int, float]:
+    """Virtual block drift (VirtualDrift). Exact rationals: K equal-bit steps t -> tNext(q, t, b, b)
+    give t_K = P_K (t - (1 - 3^q) Y_K) (vt_eq) for q in -3..3 and all strings of length <= 6; the
+    slope factor |1 - 3^q| / max(1, 3^q) lies in [2/3, 1] for 0 < |q| <= 12 (slope_bounds);
+    P(P_K < (53/50)^K) <= (9991/10000)^K for K <= 80 (growth_tail). Floats: one equal-bit step
+    lowers the potential by at most log 4 (pot_vt_ge); the gains of gain_zero and gain_ne at random
+    data; and, as a sanity check only, E exp(-(V(q, t_K) - V(q, t))/K) < 1 at K = 12 on a grid of
+    states (the proof does not compute K)."""
+    import random
+    from itertools import product
+    from math import comb, exp, log
+
+    def tnext(q, t, b):
+        return (Fraction(3) ** (q + b) * b + 3 ** b * t - 3 ** b * b) / 2
+
+    def PY(bits):
+        P, Y = Fraction(1), Fraction(0)
+        for b in reversed(bits):
+            c = Fraction(3, 2) if b else Fraction(1, 2)
+            P, Y = c * P, b + Y / c
+        return P, Y
+
+    rng = random.Random(11)
+    exact = 0
+    for q in range(-3, 4):
+        u = Fraction(3) ** q
+        for _ in range(4):
+            t0 = Fraction(rng.randint(-50, 50), rng.randint(1, 9))
+            for k in range(7):
+                for bits in product((0, 1), repeat=k):
+                    t = t0
+                    for b in bits:
+                        t = tnext(q, t, b)
+                    P, Y = PY(bits)
+                    assert t == P * (t0 - (1 - u) * Y)
+                    exact += 1
+    for q in range(-12, 13):
+        if q:
+            u = Fraction(3) ** q
+            c = abs(1 - u) / max(1, u)
+            assert Fraction(2, 3) <= c <= 1, q
+    for k in range(81):
+        mass = sum(Fraction(comb(k, m) * 3 ** m, 4 ** k) for m in range(k + 1)
+                   if 3 ** m * 50 ** k < 53 ** k * 2 ** k)
+        assert mass <= Fraction(9991, 10000) ** k, k
+
+    def pot(q, t):
+        return log(1 + abs(t) / max(1.0, 3.0 ** q))
+
+    for _ in range(2000):
+        q = rng.randint(-6, 6)
+        t = rng.uniform(-100, 100)
+        b = rng.randint(0, 1)
+        t1 = float(tnext(q, Fraction(t), b))
+        assert pot(q, t1) >= pot(q, t) - log(4) - 1e-12
+        P, Y, xi = rng.uniform(0.01, 50), rng.uniform(0, 10), rng.uniform(0.01, 0.5)
+        if abs(t) >= 1:
+            assert log(P) - log(2) <= pot(0, P * t) - pot(0, t) + 1e-12
+        if q != 0:
+            u = 3.0 ** q
+            s = t / (1 - u)
+            if xi * (1 + abs(s)) <= abs(s - Y):
+                assert log(P) - log(3 / xi) <= pot(q, P * (t - (1 - u) * Y)) - pot(q, t) + 1e-9
+    K = 12
+    data = []
+    for bits in product((0, 1), repeat=K):
+        P, Y = PY(bits)
+        data.append((3 ** sum(bits) / 4 ** K, float(P), float(Y)))
+    worst = 0.0
+    for q in range(-4, 5):
+        u = 3.0 ** q
+        for t in [x / 4 for x in range(-40, 41)] + [1e3, -1e3, 1e6]:
+            if q == 0 and abs(t) < 1:
+                continue
+            e = sum(w * exp(-(pot(q, P * (t - (1 - u) * Y)) - pot(q, t)) / K) for w, P, Y in data)
+            worst = max(worst, e)
+    assert worst < 1, worst
+    return exact, 80, worst
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -1630,6 +1710,11 @@ def main() -> None:
           f" for K <= {sk} (at K = {sk}: {ssup_big:.3f} at d = 1/2, {ssup_small:.4f} at d = 1/128);"
           f" T^n s = 3 + (3/2)^n (s - 3), the deficit step, and {sesc} escapes left of 0 or beyond the"
           f" tail radius, all exact.")
+    vexact, vk, vworst = virtual_drift_check()
+    print(f"PASS: virtual drift: t_K = P_K (t - (1 - 3^q) Y_K) exactly in {vexact} cases, slope factor in"
+          f" [2/3, 1], P(P_K < (53/50)^K) <= (9991/10000)^K for K <= {vk}, step drop <= log 4 and the"
+          f" gains at random data; at K = 12 the drift ratio on a grid of states is {vworst:.3f} < 1"
+          f" (sanity check, K is not computed in the proof).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

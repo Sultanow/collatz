@@ -395,6 +395,19 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `T s = 3(s-1)/2` gives `T^n s = 3 + (3/2)^n (s - 3)` (`ball_chain`), and after at most one
    halving a fixed number of steps carries the ball left of `0` or beyond the tail radius
    (`ball_escape`), where its mass is below `α/2`.
+34. The virtual block drift (`VirtualDrift.virtual_drift`), the first statement of Lemma 6.2. With
+   equal bits imposed the slope `u = 3^q` stays fixed and the stripped translation evolves as
+   `t ↦ c_β (t - β (1 - u))` (`tNext_eq`), so after the bits of `l` the virtual translation is
+   `vt q t l = P_K (t - (1 - u) Y_K)` (`vt_eq`), with `P_K`, `Y_K` as in item 32. Proved: there
+   are `K ≥ 1` and `0 < γ < 1` such that for every `q` and every real `t` with `|t| ≥ 1` when
+   `q = 0`, `bitE K (exp(-pot q (vt q t l)/K)) ≤ γ exp(-pot q t/K)`. Ingredients:
+   `P(P_K < (53/50)^K) ≤ (9991/10000)^K` (`growth_tail`, from `chernoff`); the relative
+   small-ball estimate (6.5), `P(|s - Y_N| < ξ (1 + |s|)) ≤ η` for all `N ≥ N₀` and all `s`
+   (`rel_small_ball`, from `uniform_small_ball` and `tail_le`); the slope factor
+   `|1 - 3^q| / max(1, 3^q) ∈ [2/3, 1]` for `q ≠ 0` (`slope_bounds`); on the good events the
+   potential grows by at least `log P_K - log(3/ξ)` (`gain_zero`, `gain_ne`), and it never drops
+   by more than `K log 4` (`pot_vt_ge`). The constants are those of the paper's proof with
+   `a = log(53/50)/2`, `γ = (1 + e^{-a})/2`; `K` is not computed.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
 enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power`,

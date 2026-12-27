@@ -516,3 +516,15 @@ import CollatzBasins
 #print axioms CollatzBasins.SmallBall.ball_chain
 #print axioms CollatzBasins.SmallBall.ball_escape
 #print axioms CollatzBasins.SmallBall.uniform_small_ball
+#print axioms CollatzBasins.VirtualDrift.tNext_eq
+#print axioms CollatzBasins.VirtualDrift.vt_eq
+#print axioms CollatzBasins.VirtualDrift.pot_vt_ge
+#print axioms CollatzBasins.VirtualDrift.bitE_mono_len
+#print axioms CollatzBasins.VirtualDrift.growth_tail
+#print axioms CollatzBasins.VirtualDrift.rel_small_ball
+#print axioms CollatzBasins.VirtualDrift.slope_bounds
+#print axioms CollatzBasins.VirtualDrift.log_ratio_ge
+#print axioms CollatzBasins.VirtualDrift.gain_zero
+#print axioms CollatzBasins.VirtualDrift.gain_ne
+#print axioms CollatzBasins.VirtualDrift.drift_pointwise
+#print axioms CollatzBasins.VirtualDrift.virtual_drift
