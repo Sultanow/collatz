@@ -450,3 +450,13 @@ import CollatzBasins
 #print axioms CollatzBasins.NearSum.ceil_le_length
 #print axioms CollatzBasins.NearSum.assemble
 #print axioms CollatzBasins.NearSum.near_power
+#print axioms CollatzBasins.OverlapTail.sum_quarter_Ioc
+#print axioms CollatzBasins.OverlapTail.sum_wj_Ioc_le
+#print axioms CollatzBasins.OverlapTail.integ_nonneg
+#print axioms CollatzBasins.OverlapTail.far_shift_le
+#print axioms CollatzBasins.OverlapTail.tail_le
+#print axioms CollatzBasins.OverlapTail.quarter_pow_le
+#print axioms CollatzBasins.OverlapTail.offset_le
+#print axioms CollatzBasins.OverlapTail.assemble_tail
+#print axioms CollatzBasins.OverlapTail.tail_power
+#print axioms CollatzBasins.OverlapTail.overlap_power

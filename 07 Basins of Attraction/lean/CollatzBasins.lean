@@ -30,6 +30,7 @@ import CollatzBasins.CarryRaw
 import CollatzBasins.OverlapModel
 import CollatzBasins.NearShift
 import CollatzBasins.NearSum
+import CollatzBasins.OverlapTail
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

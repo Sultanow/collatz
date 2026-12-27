@@ -18,7 +18,7 @@ the carry count (Lemma 5.4).
 * `sum_eq_of_first_passage`: first passages over one level with the same length have the same
   division total;
 * `near_shift_core`: for fixed lengths `k, l` and a shift `j ≥ 1`, the compatible pairs of good
-  first passages over `b` and over `c` have total weight `A_w A_v 3^{-max(k,l)}` at most
+  first passages over levels `s` and `t` in `[b, c]` have total weight `A_w A_v 3^{-max(k,l)}` at most
   `(6·3^{|l-k|}4^j b^{δ+(1+δ)α} + 1) · 3^{-|l-k|/2} · 4^θ 2^{θ(2j+1)/K} ρ^{⌊M/K⌋}`,
   `M = min(k,l) - 2j`, given the conclusions of `raw_contract`;
 * `near_shift`: the same with `θ, ρ` from the block drift of Lemma 6.2.
@@ -298,15 +298,16 @@ theorem nearBound_nonneg (K : ℕ) {θ ρ α δ b : ℝ} (hρ : 0 ≤ ρ) (hb : 
   have : 0 ≤ b ^ (δ + (1 + δ) * α) := Real.rpow_nonneg hb _
   positivity
 
-/-- **Near shift at fixed lengths.** Let `W` consist of good first passages over `b` and `W'` of
-good first passages over `c`, `b ≤ c ≤ b^{1+δ}`, all with positive exponents. For `j ≥ 1` and
+/-- **Near shift at fixed lengths.** Let `W` consist of good first passages over `s` and `W'` of
+good first passages over `t`, with `s, t ∈ [b, c]`, `c ≤ b^{1+δ}`, all with positive exponents. For `j ≥ 1` and
 lengths `k, l`, the overlap is at most `nearBound`, given the conclusions of `raw_contract`.
 Pairs are grouped by their carry; each class is bounded by Proposition 6.5 (`class_bound`) and the
 number of classes by Lemma 5.4 (`CarryCount.carry_count`). -/
-theorem near_shift_core {ω α δ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc : b ≤ c) (hα : 0 ≤ α)
+theorem near_shift_core {ω α δ : ℝ} {b c s t : ℚ} (hb : 1 ≤ (b : ℝ)) (hbs : b ≤ s) (hsc : s ≤ c)
+    (hbt : b ≤ t) (htc : t ≤ c) (hα : 0 ≤ α)
     (hδ : 0 ≤ δ) (hc : (c : ℝ) ≤ (b : ℝ) ^ (1 + δ)) (W W' : Finset (List ℕ))
-    (hW : ∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage b w ∧ CarryCount.Good ω α b w)
-    (hW' : ∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage c v ∧ CarryCount.Good ω α c v)
+    (hW : ∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage s w ∧ CarryCount.Good ω α s w)
+    (hW' : ∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage t v ∧ CarryCount.Good ω α t v)
     {j : ℕ} (hj : 1 ≤ j) (k l K : ℕ) (hK : 1 ≤ K) {θ ρ : ℝ} (hθ : 0 ≤ θ) (hρ0 : 0 ≤ ρ)
     (hρ1 : ρ ≤ 1)
     (hblock : ∀ s, MassPotential.it (RawContraction.Ek + RawContraction.lam • RawContraction.Dk) K
@@ -344,8 +345,8 @@ theorem near_shift_core {ω α δ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc
   -- the facts on one pair
   have hpair : ∀ p ∈ P, Compat j p.1 p.2 ∧ p.1.length = k ∧ p.2.length = l ∧
       p.1.sum = w₀.sum ∧ p.2.sum = v₀.sum ∧ p.1 ≠ [] ∧ p.2 ≠ [] ∧
-      (∀ a ∈ p.1, 1 ≤ a) ∧ (∀ a ∈ p.2, 1 ≤ a) ∧ IsFirstPassage b p.1 ∧ IsFirstPassage c p.2 ∧
-      CarryCount.Good ω α b p.1 ∧ CarryCount.Good ω α c p.2 := by
+      (∀ a ∈ p.1, 1 ≤ a) ∧ (∀ a ∈ p.2, 1 ≤ a) ∧ IsFirstPassage s p.1 ∧ IsFirstPassage t p.2 ∧
+      CarryCount.Good ω α s p.1 ∧ CarryCount.Good ω α t p.2 := by
     intro p hp
     obtain ⟨hpm, hC⟩ := mem_filter.mp hp
     obtain ⟨h1, h2⟩ := mem_product.mp hpm
@@ -386,7 +387,7 @@ theorem near_shift_core {ω α δ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc
       (Dw := w₀.sum) (Dv := v₀.sum) (j := (j : ℤ)) fun Z hZ => by
         obtain ⟨p, hp, rfl⟩ := mem_image.mp hZ
         obtain ⟨-, -, -, -, -, -, -, -, -, fw, fv, gw, gv⟩ := hpair p hp
-        exact ⟨p, b, c, le_rfl, hbc, hbc, le_rfl, hcomp p hp, fw, fv, gw, gv⟩
+        exact ⟨p, s, t, hbs, hsc, hbt, htc, hcomp p hp, fw, fv, gw, gv⟩
     rw [Int.natAbs_natCast] at hcount
     calc _ ≤ ∑ _Z ∈ P.image Zf, Real.sqrt (3 ^ k / 3 ^ l) * ((4 : ℝ) ^ θ *
           (2 : ℝ) ^ (θ * (2 * j + 1) / K) * ρ ^ ((min k l - 2 * j) / K)) := sum_le_sum hcls
@@ -433,7 +434,7 @@ theorem near_shift_core {ω α δ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc
       (Dw := v₀.sum) (Dv := w₀.sum) (j := -(j : ℤ)) fun Z hZ => by
         obtain ⟨p, hp, rfl⟩ := mem_image.mp hZ
         obtain ⟨-, -, -, -, -, -, -, -, -, fw, fv, gw, gv⟩ := hpair p hp
-        exact ⟨p.swap, c, b, hbc, le_rfl, le_rfl, hbc, hcomp p hp, fv, fw, gv, gw⟩
+        exact ⟨p.swap, t, s, hbt, htc, hbs, hsc, hcomp p hp, fv, fw, gv, gw⟩
     rw [Int.natAbs_neg, Int.natAbs_natCast] at hcount
     calc _ ≤ ∑ _Z ∈ P.image Zf, Real.sqrt (3 ^ l / 3 ^ k) * ((4 : ℝ) ^ θ *
           (2 : ℝ) ^ (θ * (2 * j + 1) / K) * ρ ^ ((min k l - 2 * j) / K)) := sum_le_sum hcls
@@ -452,10 +453,10 @@ theorem near_shift (K : ℕ) (hK : 1 ≤ K) {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : �
     (hdrift : ∀ s, s ≠ (0, 0) →
       MassPotential.it RawContraction.Ek K (RawContraction.F K) s ≤ γ * RawContraction.F K s) :
     ∃ θ ρ : ℝ, 0 < θ ∧ θ < 1 ∧ 0 ≤ ρ ∧ ρ < 1 ∧
-      ∀ (ω α δ : ℝ) (b c : ℚ), 1 ≤ (b : ℝ) → b ≤ c → 0 ≤ α → 0 ≤ δ →
-        (c : ℝ) ≤ (b : ℝ) ^ (1 + δ) → ∀ W W' : Finset (List ℕ),
-        (∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage b w ∧ CarryCount.Good ω α b w) →
-        (∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage c v ∧ CarryCount.Good ω α c v) →
+      ∀ (ω α δ : ℝ) (b c s t : ℚ), 1 ≤ (b : ℝ) → b ≤ s → s ≤ c → b ≤ t → t ≤ c → 0 ≤ α →
+        0 ≤ δ → (c : ℝ) ≤ (b : ℝ) ^ (1 + δ) → ∀ W W' : Finset (List ℕ),
+        (∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage s w ∧ CarryCount.Good ω α s w) →
+        (∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage t v ∧ CarryCount.Good ω α t v) →
         ∀ j : ℕ, 1 ≤ j → ∀ k l : ℕ, overlapKL j k l W W' ≤ nearBound K θ ρ α δ b j k l := by
   obtain ⟨θ, ρ, hθ0, hθ1, hρ, hblock, hstep⟩ := RawContraction.raw_contract K hK hγ0 hγ1 hdrift
   have hρ0 : 0 ≤ ρ := by
@@ -467,8 +468,9 @@ theorem near_shift (K : ℕ) (hK : 1 ≤ K) {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : �
     by_contra h
     push Not at h
     nlinarith
-  exact ⟨θ, ρ, hθ0, hθ1, hρ0, hρ, fun ω α δ b c hb hbc hα hδ hc W W' hW hW' j hj k l =>
-    near_shift_core hb hbc hα hδ hc W W' hW hW' hj k l K hK hθ0.le hρ0 hρ.le hblock hstep⟩
+  exact ⟨θ, ρ, hθ0, hθ1, hρ0, hρ, fun ω α δ b c s t hb hbs hsc hbt htc hα hδ hc W W' hW hW' j hj
+    k l => near_shift_core hb hbs hsc hbt htc hα hδ hc W W' hW hW' hj k l K hK hθ0.le hρ0 hρ.le
+      hblock hstep⟩
 
 end NearShift
 

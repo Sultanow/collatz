@@ -124,7 +124,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
 `CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
 `CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean`,
-`CollatzBasins/NearShift.lean` and `CollatzBasins/NearSum.lean` support
+`CollatzBasins/NearShift.lean`, `CollatzBasins/NearSum.lean` and
+`CollatzBasins/OverlapTail.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -315,8 +316,8 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    (`compatible_of_compat_ge`). First passages over one level with one length have one division
    total (`sum_eq_of_first_passage`). `class_bound` bounds one carry class by Proposition 6.5
    where `min(D_x, D_y - d) ≥ 0` and by Proposition 5.3 otherwise, with the factor
-   `ρ^{⌊(min(k,l) - 2|j|)/K⌋}`. `near_shift_core`: for good first passages over `b` and over `c`,
-   `1 ≤ b ≤ c ≤ b^{1+δ}`, a shift `j ≥ 1` and lengths `k, l`, the overlap
+   `ρ^{⌊(min(k,l) - 2|j|)/K⌋}`. `near_shift_core`: for good first passages over levels `s` and
+   `t` in `[b, c]`, `1 ≤ b`, `c ≤ b^{1+δ}`, a shift `j ≥ 1` and lengths `k, l`, the overlap
    `Σ A_w A_v 3^{-max(k,l)}` over the compatible pairs is at most
    `(6·3^{|l-k|} 4^j b^{δ+(1+δ)α} + 1) · 3^{-|l-k|/2} · 4^θ 2^{θ(2j+1)/K} ρ^{⌊(min(k,l)-2j)/K⌋}`,
    given the conclusions of `raw_contract`; `near_shift` takes `θ ∈ (0,1)` and `ρ ∈ [0,1)` from
@@ -332,12 +333,23 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `0 ≤ ε₀ ≤ 1/(8μ_*)` and `2θε₀ log 2 / K ≤ c₀|log ρ'|/(4K)`, with `c₀ = 1/(2μ_*)` and
    `ρ' = max(ρ, 1/2)`, the near shifts contribute at most
    `14 ε₀ (1 + (1+ω)(1+δ)/μ_*)² 4^θ 2^{θ/K} ρ'^{-1} (1 + log b)³ b^{ξ₀-κ₂}`,
-   `ξ₀ = δ + (1+δ)α + (2ω+δ+ωδ) log 3/(2μ_*)`, `κ₂ = 3c₀|log ρ'|/(4K)`.
+   `ξ₀ = δ + (1+δ)α + (2ω+δ+ωδ) log 3/(2μ_*)`, `κ₂ = 3c₀|log ρ'|/(4K)`. Items 26 and 27 hold for
+   both assignments of the levels `s, t ∈ [b, c]` to the two families.
+28. The shift tail (`OverlapTail`), the end of the proof of Theorem 6.6. `sum_wj_Ioc_le`:
+   `Σ_{J<j≤n} w_j ≤ (2/3) 4^{-J}`. `far_shift_le` bounds one shift by Cauchy–Schwarz and the
+   uniform `L²` bound of item 25, and `tail_le` gives
+   `Σ_{J<j≤n} w_j ∫ H_W (H_{W'} ∘ g_{2j}) ≤ (2/3) 4^{-J} n n' (π²/2)(1 + B)(1 + B')` when
+   `V_w ≤ B`, `V_v ≤ B'`. `tail_power`: for good first passages over levels in `[b, c]` and
+   `J = ⌊ε₀ log b⌋`, with `V ≤ s^α ≤ b^{(1+δ)α}` (`offset_le`) in place of the record moments,
+   the tail is at most `(32/3)(π²/2) A² (1 + log b)² b^{2(1+δ)α - ε₀ log 4}`,
+   `A = 1 + (1+ω)(1+δ)/μ_*`. `overlap_power`: for every `n`, the weighted overlap
+   `Σ_{1≤j≤n} w_j ∫ H_W (H_{W'} ∘ g_{2j})` is at most the bound of `near_power` plus that of
+   `tail_power`.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract`, `carry_raw`, `near_shift` and `near_power` as a hypothesis),
-Theorem 6.6 beyond items 25 to 27 (the shift tail and the choice of the parameters), the
-identification of that model with the Haar integral on `ℤ₃`, the
+enters `raw_contract`, `carry_raw`, `near_shift`, `near_power` and `overlap_power` as a
+hypothesis), Theorem 6.6 beyond items 25 to 28 (the choice of the parameters and the final
+power saving), the identification of that model with the Haar integral on `ℤ₃`, the
 cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

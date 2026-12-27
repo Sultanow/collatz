@@ -94,10 +94,11 @@ theorem weighted_near_le (K : ℕ) {θ ρ α δ b : ℝ} (hρ : 0 ≤ ρ) (hb : 
     _ = 14 * B * Real.sqrt (3 ^ n) * F := by rw [← hs]; ring
 
 /-- **Near shifts, summed** (finite form). -/
-theorem near_sum_core {ω α δ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc : b ≤ c) (hα : 0 ≤ α)
+theorem near_sum_core {ω α δ : ℝ} {b c s t : ℚ} (hb : 1 ≤ (b : ℝ)) (hbs : b ≤ s) (hsc : s ≤ c)
+    (hbt : b ≤ t) (htc : t ≤ c) (hα : 0 ≤ α)
     (hδ : 0 ≤ δ) (hc : (c : ℝ) ≤ (b : ℝ) ^ (1 + δ)) (W W' : Finset (List ℕ))
-    (hW : ∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage b w ∧ CarryCount.Good ω α b w)
-    (hW' : ∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage c v ∧ CarryCount.Good ω α c v)
+    (hW : ∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage s w ∧ CarryCount.Good ω α s w)
+    (hW' : ∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage t v ∧ CarryCount.Good ω α t v)
     (N : ℕ) (hNW : ∀ w ∈ W, w.length ≤ N) (hNW' : ∀ v ∈ W', v.length ≤ N)
     (J G L₀ : ℕ)
     (hG : ∀ w ∈ W, ∀ v ∈ W', max w.length v.length - min w.length v.length ≤ G)
@@ -123,7 +124,8 @@ theorem near_sum_core {ω α δ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc :
     have hlow := hL w hw v hv
     calc wj j * overlapKL j w.length v.length W W' ≤
           wj j * nearBound K θ ρ α δ b j w.length v.length :=
-          mul_le_mul_of_nonneg_left (near_shift_core hb hbc hα hδ hc W W' hW hW' hj1 _ _ K hK hθ
+          mul_le_mul_of_nonneg_left (near_shift_core hb hbs hsc hbt htc hα hδ hc W W' hW hW' hj1
+            _ _ K hK hθ
             hρ0 hρ1 hblock hstep) (wj_nonneg j)
       _ ≤ _ := weighted_near_le K hρ0 hb hα hδ j _ _
       _ ≤ T := by
@@ -156,10 +158,10 @@ theorem near_sum (K : ℕ) (hK : 1 ≤ K) {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ 
     (hdrift : ∀ s, s ≠ (0, 0) →
       MassPotential.it RawContraction.Ek K (RawContraction.F K) s ≤ γ * RawContraction.F K s) :
     ∃ θ ρ : ℝ, 0 < θ ∧ θ < 1 ∧ 0 ≤ ρ ∧ ρ < 1 ∧
-      ∀ (ω α δ : ℝ) (b c : ℚ), 1 ≤ (b : ℝ) → b ≤ c → 0 ≤ α → 0 ≤ δ →
-        (c : ℝ) ≤ (b : ℝ) ^ (1 + δ) → ∀ W W' : Finset (List ℕ),
-        (∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage b w ∧ CarryCount.Good ω α b w) →
-        (∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage c v ∧ CarryCount.Good ω α c v) →
+      ∀ (ω α δ : ℝ) (b c s t : ℚ), 1 ≤ (b : ℝ) → b ≤ s → s ≤ c → b ≤ t → t ≤ c → 0 ≤ α →
+        0 ≤ δ → (c : ℝ) ≤ (b : ℝ) ^ (1 + δ) → ∀ W W' : Finset (List ℕ),
+        (∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage s w ∧ CarryCount.Good ω α s w) →
+        (∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage t v ∧ CarryCount.Good ω α t v) →
         ∀ N : ℕ, (∀ w ∈ W, w.length ≤ N) → (∀ v ∈ W', v.length ≤ N) → ∀ J G L₀ : ℕ,
         (∀ w ∈ W, ∀ v ∈ W', max w.length v.length - min w.length v.length ≤ G) →
         (∀ w ∈ W, ∀ v ∈ W', L₀ ≤ min w.length v.length) →
@@ -177,8 +179,9 @@ theorem near_sum (K : ℕ) (hK : 1 ≤ K) {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ 
     by_contra h
     push Not at h
     nlinarith
-  exact ⟨θ, ρ, hθ0, hθ1, hρ0, hρ, fun ω α δ b c hb hbc hα hδ hc W W' hW hW' N hNW hNW' J G L₀
-    hG hL => near_sum_core hb hbc hα hδ hc W W' hW hW' N hNW hNW' J G L₀ hG hL K hK hθ0.le hρ0
+  exact ⟨θ, ρ, hθ0, hθ1, hρ0, hρ, fun ω α δ b c s t hb hbs hsc hbt htc hα hδ hc W W' hW hW' N hNW
+    hNW' J G L₀ hG hL => near_sum_core hb hbs hsc hbt htc hα hδ hc W W' hW hW' N hNW hNW' J G L₀
+      hG hL K hK hθ0.le hρ0
     hρ.le hblock hstep⟩
 
 /-! ### Powers of `b` -/
@@ -311,11 +314,12 @@ theorem assemble {S J nW nV B s F4 F2 Fr L A ε b1 b2 b3 c2 ρi P : ℝ}
 `C (1 + log b)^3 b^{ξ₀ - κ₂}`, with `ξ₀ = δ + (1+δ)α + (2ω+δ+ωδ) log 3 / (2μ_*)`,
 `κ₂ = 3c₀|log ρ'|/(4K)` and `C = 14 ε₀ (1 + (1+ω)(1+δ)/μ_*)² 4^θ 2^{θ/K} / ρ'`, given the
 conclusions of `raw_contract`. -/
-theorem near_power {ω α δ ε₀ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hbc : b ≤ c) (hω0 : 0 ≤ ω)
+theorem near_power {ω α δ ε₀ : ℝ} {b c s t : ℚ} (hb : 1 ≤ (b : ℝ)) (hbs : b ≤ s) (hsc : s ≤ c)
+    (hbt : b ≤ t) (htc : t ≤ c) (hω0 : 0 ≤ ω)
     (hω1 : ω ≤ 1 / 4) (hα : 0 ≤ α) (hδ : 0 ≤ δ) (hc : (c : ℝ) ≤ (b : ℝ) ^ (1 + δ))
     (hε0 : 0 ≤ ε₀) (hε1 : ε₀ ≤ 1 / (8 * CarryCount.muStar)) (W W' : Finset (List ℕ))
-    (hW : ∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage b w ∧ CarryCount.Good ω α b w)
-    (hW' : ∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage c v ∧ CarryCount.Good ω α c v)
+    (hW : ∀ w ∈ W, (∀ a ∈ w, 1 ≤ a) ∧ IsFirstPassage s w ∧ CarryCount.Good ω α s w)
+    (hW' : ∀ v ∈ W', (∀ a ∈ v, 1 ≤ a) ∧ IsFirstPassage t v ∧ CarryCount.Good ω α t v)
     (N : ℕ) (hNW : ∀ w ∈ W, w.length ≤ N) (hNW' : ∀ v ∈ W', v.length ≤ N)
     (K : ℕ) (hK : 1 ≤ K) {θ ρ : ℝ} (hθ : 0 ≤ θ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     (hθε : 2 * θ * ε₀ * Real.log 2 / K ≤
@@ -340,7 +344,10 @@ theorem near_power {ω α δ ε₀ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hb
   set L := Real.log b with hL
   have hL0 : 0 ≤ L := Real.log_nonneg hb
   have hb0 : (0 : ℝ) < b := by linarith
-  have hbc' : (b : ℝ) ≤ c := by exact_mod_cast hbc
+  have hbs' : (b : ℝ) ≤ s := by exact_mod_cast hbs
+  have hsc' : (s : ℝ) ≤ c := by exact_mod_cast hsc
+  have hbt' : (b : ℝ) ≤ t := by exact_mod_cast hbt
+  have htc' : (t : ℝ) ≤ c := by exact_mod_cast htc
   have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
   set J := ⌊ε₀ * L⌋₊ with hJdef
   have hJ : (J : ℝ) ≤ ε₀ * L := Nat.floor_le (by positivity)
@@ -353,11 +360,11 @@ theorem near_power {ω α δ ε₀ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hb
   have hL₀ : (1 - ω) * L / μ ≤ L₀ := Nat.le_ceil _
   -- the length data
   have hgap : ∀ w ∈ W, ∀ v ∈ W', max w.length v.length - min w.length v.length ≤ G :=
-    fun w hw v hv => gap_le hω0 (by linarith) hb le_rfl hbc' hbc' le_rfl hc (hW w hw).2.2
+    fun w hw v hv => gap_le hω0 (by linarith) hb hbs' hsc' hbt' htc' hc (hW w hw).2.2
       (hW' v hv).2.2
   have hlow : ∀ w ∈ W, ∀ v ∈ W', L₀ ≤ min w.length v.length := fun w hw v hv =>
-    le_min (ceil_le_length (by linarith) hb le_rfl (hW w hw).2.2)
-      (ceil_le_length (by linarith) hb hbc' (hW' v hv).2.2)
+    le_min (ceil_le_length (by linarith) hb hbs' (hW w hw).2.2)
+      (ceil_le_length (by linarith) hb hbt' (hW' v hv).2.2)
   have hεL : ε₀ * L ≤ L / (8 * μ) := by
     have := mul_le_mul_of_nonneg_right hε1 hL0
     calc ε₀ * L ≤ 1 / (8 * μ) * L := this
@@ -379,8 +386,8 @@ theorem near_power {ω α δ ε₀ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hb
     have e1 : 1 / (2 * μ) * L = 3 / 4 * L / μ - 2 * (L / (8 * μ)) := by field_simp; ring
     linarith
   -- the factors
-  have hnW := card_lengths_le W hω0 hb le_rfl hbc' hc hδ fun w hw => (hW w hw).2.2
-  have hnV := card_lengths_le W' hω0 hb hbc' le_rfl hc hδ fun v hv => (hW' v hv).2.2
+  have hnW := card_lengths_le W hω0 hb hbs' hsc' hc hδ fun w hw => (hW w hw).2.2
+  have hnV := card_lengths_le W' hω0 hb hbt' htc' hc hδ fun v hv => (hW' v hv).2.2
   set A := 1 + (1 + ω) * (1 + δ) / μ with hA
   have hAW : (1 + ω) * (1 + δ) * L / μ + 1 ≤ A * (1 + L) := by
     rw [hA]
@@ -392,7 +399,8 @@ theorem near_power {ω α δ ε₀ : ℝ} {b c : ℚ} (hb : 1 ≤ (b : ℝ)) (hb
   have hsq := sqrt_three_pow_le hb hG
   have h2 := two_rpow_le (ε := ε₀) K hK hθ hb hJ
   have hρp := rho_pow_le hρ0 hρρ' hρ'0 hρ'1 K hK hb hx
-  have hmain := near_sum_core hb hbc hα hδ hc W W' hW hW' N hNW hNW' J G L₀ hgap hlow K hK hθ hρ0
+  have hmain := near_sum_core hb hbs hsc hbt htc hα hδ hc W W' hW hW' N hNW hNW' J G L₀ hgap hlow
+    K hK hθ hρ0
     hρ1.le hblock hstep
   set B := (b : ℝ) ^ (δ + (1 + δ) * α) with hB
   have hB0 : 0 ≤ B := Real.rpow_nonneg hb0.le _

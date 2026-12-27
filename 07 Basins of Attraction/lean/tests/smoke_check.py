@@ -920,7 +920,8 @@ def near_shift_check(max_exp: int = 3, max_len: int = 10, max_j: int = 3) -> tup
     """Near shifts in the proof of Theorem 6.6. (a) On all words of length <= 4 with exponents
     <= 3: cylinders that meet after g_2j give an integral carry Z = Ypos/3^k with the shorter word
     first, and Z = Yneg/3^l with shift -j when the first word is the longer one. (b) On good first
-    passages over b = 4 and over c in {4, 8}: one division total per length, each carry class has
+    passages over b = 4 and over c in {4, 8}, in both assignments of the levels: one division total
+    per length, each carry class has
     weight at most 3^(-|l-k|/2), the classes number at most 6 3^|l-k| 4^j b^(delta+(1+delta)alpha)
     + 1, and the overlap at fixed lengths obeys the bound of near_shift_core with theta = 0,
     rho = 1."""
@@ -1003,12 +1004,12 @@ def near_shift_check(max_exp: int = 3, max_len: int = 10, max_j: int = 3) -> tup
             for d in words:
                 assert totals.setdefault(d[0], d[1]) == d[1], (s, d)
             fam[s] = words
-        for j in range(1, max_j + 1):
-            for k in sorted({d[0] for d in fam[b]}):
-                for l in sorted({d[0] for d in fam[c]}):
+        for (s1, s2), j in product(((b, c), (c, b)), range(1, max_j + 1)):
+            for k in sorted({d[0] for d in fam[s1]}):
+                for l in sorted({d[0] for d in fam[s2]}):
                     classes: dict[int, Fraction] = {}
-                    for dw in (d for d in fam[b] if d[0] == k):
-                        for dv in (d for d in fam[c] if d[0] == l):
+                    for dw in (d for d in fam[s1] if d[0] == k):
+                        for dv in (d for d in fam[s2] if d[0] == l):
                             Z = carry(dw, dv, j)
                             if Z is not None:
                                 classes[Z] = classes.get(Z, Fraction(0)) + dw[3] * dv[3] / 3 ** max(k, l)
@@ -1121,6 +1122,80 @@ def near_sum_check(max_exp: int = 3, max_len: int = 10, max_j: int = 3) -> tuple
             assert rho ** (x // K) <= bb ** (c0 * math.log(rp) / K) / rp * (1 + 1e-9)
             grid += 1
     return families, worst, grid
+
+
+def overlap_tail_check(max_exp: int = 3, max_len: int = 10, max_shift: int = 8) -> tuple[int, float, int]:
+    """End of the proof of Theorem 6.6. On good first passages over s, t in {4, 8} with b = 4,
+    c = 8 (both assignments of the levels): the shifts J < j <= n contribute at most
+    (2/3) 4^(-J) n n' (pi^2/2) (1 + B)(1 + B') with B = B' = b^((1+delta)alpha) >= every offset, and
+    sum_{J<j<=n} w_j = (2/3)(4^(-J) - 4^(-n)). On a grid: (1/4)^floor(eps log b) <= 4 b^(-eps log 4)."""
+    import math
+    from itertools import product
+
+    mu = math.log(3) - 4 / 3 * math.log(2)
+
+    def data(w):
+        B, partial = Fraction(0), 0
+        for i, a in enumerate(w, start=1):
+            partial += a
+            B += Fraction(3 ** (i - 1), 2 ** partial)
+        D = sum(w)
+        return len(w), D, B, Fraction(3 ** len(w), 2 ** D), int(B * 2 ** D)
+
+    def cyl(d, m):
+        return d[4] * pow(2 ** d[1], -1, 3 ** m) % 3 ** m
+
+    def first_passages(s):
+        out, stack = [], [((), Fraction(1))]
+        while stack:
+            w, A = stack.pop()
+            if len(w) == max_len:
+                continue
+            for a in range(1, max_exp + 1):
+                A2 = A * 3 / 2 ** a
+                if A2 > s:
+                    out.append(w + (a,))
+                else:
+                    stack.append((w + (a,), A2))
+        return out
+
+    omega, alpha, delta, b, c = 1.0, 1.5, 0.5, 4, 8
+    fam = {s: [d for d in map(data, first_passages(s))
+               if (1 - omega) * math.log(s) / mu <= d[0] <= (1 + omega) * math.log(s) / mu
+               and float(d[2] / d[3]) <= s ** alpha] for s in (b, c)}
+    Bbound = b ** ((1 + delta) * alpha)
+    cases, worst = 0, 0.0
+    for s, t in ((b, c), (c, b), (b, b), (c, c)):
+        W, Wp = fam[s], fam[t]
+        assert all(float(d[2] / d[3]) <= Bbound for d in W + Wp)
+        nW, nV = len({d[0] for d in W}), len({d[0] for d in Wp})
+        overlap = []
+        for j in range(max_shift + 1):
+            cj = (4 ** j - 1) // 3
+            tot = Fraction(0)
+            for dw in W:
+                for dv in Wp:
+                    m = min(dw[0], dv[0])
+                    if (4 ** j * cyl(dw, m) + cj - cyl(dv, m)) % 3 ** m == 0:
+                        tot += dw[3] * dv[3] / 3 ** max(dw[0], dv[0])
+            overlap.append(tot)
+            assert float(tot) <= nW * nV * math.pi ** 2 / 2 * (1 + Bbound) ** 2
+        for J in range(max_shift + 1):
+            for n in range(max_shift + 1):
+                tail = sum((2 * Fraction(1, 4 ** j) * overlap[j] for j in range(J + 1, n + 1)), Fraction(0))
+                weights = sum((2 * Fraction(1, 4 ** j) for j in range(J + 1, n + 1)), Fraction(0))
+                assert weights == (Fraction(2, 3) * (Fraction(1, 4 ** J) - Fraction(1, 4 ** n)) if n >= J else 0)
+                bound = 2 / 3 * 0.25 ** J * nW * nV * math.pi ** 2 / 2 * (1 + Bbound) ** 2
+                assert float(tail) <= bound
+                if tail:
+                    worst = max(worst, float(tail) / bound)
+                cases += 1
+    grid = 0
+    for bb, eps in product((1.0, 2.0, 7.0, 1e3, 1e9), (0.0, 0.1, 0.5, 0.71, 2.0)):
+        J = math.floor(eps * math.log(bb))
+        assert 0.25 ** J <= 4 * bb ** (-eps * math.log(4)) * (1 + 1e-12)
+        grid += 1
+    return cases, worst, grid
 
 
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
@@ -1237,13 +1312,18 @@ def main() -> None:
     nbridge, nsmall, npairs, nclasses, nratio = near_shift_check()
     print(f"PASS: near shifts: integral carry at {nbridge} compatible (pair, shift) instances on"
           f" {nsmall} short words, both orientations; on {npairs} compatible pairs of good first"
-          f" passages over b = 4 and c in {{4, 8}}: one total per length, class weight"
+          f" passages over b = 4 and c in {{4, 8}}, both assignments: one total per length, class weight"
           f" <= 3^(-|l-k|/2), {nclasses} classes within the count of Lemma 5.4, overlap within"
           f" nearBound at theta = 0, rho = 1 (largest ratio {nratio:.2e}).")
     sfam, sratio, sgrid = near_sum_check()
     print(f"PASS: near sum: splitting by lengths and sum over 1 <= j <= J within J n n' 14 b^xi 3^(G/2)"
           f" at theta = 0, rho = 1 ({sfam} cases, largest ratio {sratio:.2e}); weight cancels 4^j and"
           f" powers of b for 3^(G/2), 2^(theta(2J+1)/K), rho^floor(x/K) at {sgrid} grid points.")
+    tcases, tratio, tgrid = overlap_tail_check()
+    print(f"PASS: shift tail on good first passages over levels in {{4, 8}}, both assignments:"
+          f" sum over J < j <= n within (2/3) 4^(-J) n n' (pi^2/2)(1+B)^2 ({tcases} cases, largest"
+          f" ratio {tratio:.2e}), closed form of the weights, (1/4)^floor(eps log b) <= 4 b^(-eps log 4)"
+          f" at {tgrid} grid points.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
