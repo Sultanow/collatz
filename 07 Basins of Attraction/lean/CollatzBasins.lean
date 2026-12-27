@@ -27,6 +27,7 @@ import CollatzBasins.CarryCount
 import CollatzBasins.RawContraction
 import CollatzBasins.PathBridge
 import CollatzBasins.CarryRaw
+import CollatzBasins.OverlapModel
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

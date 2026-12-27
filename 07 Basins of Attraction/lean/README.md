@@ -122,8 +122,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
 `CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
 `CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
-`CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean` and
-`CollatzBasins/CarryRaw.lean` support
+`CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
+`CollatzBasins/CarryRaw.lean` and `CollatzBasins/OverlapModel.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -297,9 +297,20 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `g ≥ 2^{-θ(2|j|+1)/K}` (`g_endpoint`, from (3)); the starting state depends only on the first
    `d` bits of `y` (`state_common`). `raw_core` groups the pairs by `x mod 2^m`, applies
    Cauchy–Schwarz in each class and the path bridge to one representative per class.
+25. The finite overlap model of Section 4.3 (`OverlapModel`), the first part of Theorem 6.6.
+   On residues modulo `3^N`, `H W x = Σ_{w ∈ W} A_w 1_{I_w}(x)` with the cylinder `I_w` of
+   `TiltedAggregation`, `g j x = 4^j x + (4^j - 1)/3` and `integ N f = 3^{-N} Σ_{x < 3^N} f x`.
+   For all depths `≤ N`, `integ_overlap` gives
+   `∫ H_W (H_{W'} ∘ g_{2j}) = Σ_{w, v compatible} A_w A_v 3^{-max(ℓ(w), ℓ(v))}`, the counting
+   identity before Proposition 4.3 (`card_pair` counts the residues in two cylinders);
+   `sum_g_mod` shows that `g_{2j}` permutes the residues, so `integ_overlap_le` bounds one shift
+   by `‖H_W‖₂ ‖H_{W'}‖₂`; `integ_sq_le` gives `‖H_W‖₂² ≤ n (π²/2) Σ_{w ∈ W} P_*(w)(1 + V_w²)`
+   for a family with `n` lengths, `sum_tiltedProb_le` tilted mass at most one per length, and
+   `integ_sq_le_uniform` `‖H_W‖₂² ≤ n² (π²/2)(1 + B²)` when `V_w ≤ B` on the family.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract` and `carry_raw` as a hypothesis), Theorem 6.6, the
+enters `raw_contract` and `carry_raw` as a hypothesis), Theorem 6.6 beyond the finite overlap
+model of item 25, the identification of that model with the Haar integral on `ℤ₃`, the
 cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

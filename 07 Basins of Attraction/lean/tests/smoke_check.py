@@ -845,6 +845,77 @@ def carry_raw_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tuple
     return pairs, ngroups, steps
 
 
+def overlap_model_check(max_len: int = 4, extra: int = 4, max_j: int = 3) -> tuple[int, int, float, float]:
+    """Section 4.3 model of Theorem 6.6: on residues modulo 3^N, the overlap of H_W and H_W' o g_2j
+    equals the sum over compatible pairs of A_w A_v 3^(-max(l(w), l(v))); g_2j permutes the residues;
+    Cauchy-Schwarz; ||H_W||^2 <= n (pi^2/2) sum P_*(1 + V^2) <= n^2 (pi^2/2)(1 + B^2); and words of
+    one length with positive exponents have tilted mass at most one."""
+    import math
+    from itertools import combinations
+
+    words = []  # (length, A, B, P, V)
+    for k in range(1, max_len + 1):
+        for D in range(k, k + extra + 1):
+            for cuts in combinations(range(1, D), k - 1):
+                parts = [b - a for a, b in zip((0,) + cuts, cuts + (D,))]
+                B, partial, prob = Fraction(0), 0, Fraction(1)
+                for i, a in enumerate(parts, start=1):
+                    partial += a
+                    B += Fraction(3 ** (i - 1), 2 ** partial)
+                    prob *= Fraction(3, 4 ** a)
+                A = Fraction(3 ** k, 2 ** D)
+                words.append((k, A, B, prob, B / A))
+    for k in range(1, max_len + 1):
+        mass = sum(w[3] for w in words if w[0] == k)
+        assert mass <= 1, (k, mass)
+    N = max_len
+    M = 3 ** N
+
+    def cyl(w):
+        k, B = w[0], w[2]
+        return B.numerator * pow(B.denominator, -1, 3 ** k) % 3 ** k
+
+    def H(family, x):
+        return sum((w[1] for w in family if x % 3 ** w[0] == cyl(w)), Fraction(0))
+
+    families = [
+        [w for w in words if w[0] in (2, 4)],
+        [w for w in words if w[0] in (1, 3) and w[1] >= Fraction(1, 2)],
+        [w for w in words if w[0] == 4],
+    ]
+    tables = [[H(F, x) for x in range(M)] for F in families]
+    instances, worst_cs, worst_l2 = 0, 0.0, 0.0
+    for j in range(max_j + 1):
+        cj = (4 ** j - 1) // 3
+        image = sorted((4 ** j * x + cj) % M for x in range(M))
+        assert image == list(range(M)), j
+        for a, Fa in enumerate(families):
+            for b, Fb in enumerate(families):
+                lhs = sum(tables[a][x] * tables[b][(4 ** j * x + cj) % M] for x in range(M)) / M
+                rhs = Fraction(0)
+                for w in Fa:
+                    for v in Fb:
+                        m = min(w[0], v[0])
+                        if (4 ** j * cyl(w) + cj - cyl(v)) % 3 ** m == 0:
+                            rhs += w[1] * v[1] / 3 ** max(w[0], v[0])
+                assert lhs == rhs, (j, a, b)
+                na = sum(t * t for t in tables[a]) / M
+                nb = sum(t * t for t in tables[b]) / M
+                bound = math.sqrt(na) * math.sqrt(nb)
+                assert float(lhs) <= bound * (1 + 1e-12)
+                if j > 0 or a != b:
+                    worst_cs = max(worst_cs, float(lhs) / bound)
+                instances += 1
+    for a, F in enumerate(families):
+        n = len({w[0] for w in F})
+        l2 = float(sum(t * t for t in tables[a]) / M)
+        mid = n * math.pi ** 2 / 2 * float(sum(w[3] * (1 + w[4] ** 2) for w in F))
+        Bmax = float(max(w[4] for w in F))
+        assert l2 <= mid <= n * n * math.pi ** 2 / 2 * (1 + Bmax ** 2)
+        worst_l2 = max(worst_l2, l2 / mid)
+    return len(words), instances, worst_cs, worst_l2
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -951,6 +1022,11 @@ def main() -> None:
     print(f"PASS: Proposition 6.5 on {rpairs} compatible pairs in {rgroups} fixed-carry groups"
           f" ({rsteps} joint steps): common starting state, start relation modulo 2^m, lattice,"
           " no killing, parity, endpoint bound, and the matching reduction over classes of x mod 2^m.")
+    owords, oinst, ocs, ol2 = overlap_model_check()
+    print(f"PASS: overlap model on residues mod 3^4 ({owords} words, {oinst} family pairs and shifts):"
+          " exact identity with the sum over compatible pairs, g_2j permutes the residues,"
+          f" Cauchy-Schwarz (largest ratio {ocs:.4f} off the trivial j = 0 diagonal), L2 bound (largest ratio {ol2:.4f}),"
+          " tilted mass at most one per length.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
