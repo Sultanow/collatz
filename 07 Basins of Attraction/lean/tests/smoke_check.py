@@ -651,6 +651,103 @@ def raw_contraction_check(max_q: int = 8, max_tau: int = 60, K: int = 8) -> tupl
     return len(states), worst
 
 
+def path_bridge_check(max_q: int = 4, max_tau: int = 12, max_m: int = 6) -> tuple[int, int, float]:
+    """The path bridge on lattice states s = (q, tau): the integer form of the lattice update
+    (2 tau' 3^max(-q,0) = a 3^(...) + tau 3^(...) - b 3^(...)), the step relation
+    3^max(-q',0) T y = 3^max(q',0) T x + tau' for 2-adic rationals x, y in the relation of s,
+    and, for m <= 6, the bridge with equality over all residues x mod 2^m whose paths avoid
+    (0,0): sum of sqrt(pi_m(x) pi_m(y)) G(end) = (E + lambda D)^m G (s) for G = exp(-V/4).
+    Returns states, bridge instances, largest deviation."""
+    from math import exp, log, sqrt
+    from functools import lru_cache
+
+    def tr(q: int, tau: int) -> Fraction:
+        return Fraction(tau) * Fraction(3) ** min(q, 0)
+
+    def nxt(q: int, tau: int, a: int, b: int) -> tuple[int, int]:
+        t2 = (Fraction(3) ** (q + b) * a + Fraction(3) ** b * tr(q, tau) - Fraction(3) ** b * b) / 2
+        q2 = q + b - a
+        tau2 = t2 / Fraction(3) ** min(q2, 0)
+        assert tau2.denominator == 1
+        return q2, tau2.numerator
+
+    def bit(x: Fraction) -> int:
+        return x.numerator % 2
+
+    def T(x: Fraction) -> Fraction:
+        b = bit(x)
+        return Fraction(3) ** b * (x - b) / 2
+
+    def mass(b: int) -> float:
+        return 0.75 if b else 0.25
+
+    def V(q: int, tau: int) -> float:
+        return log(1 + abs(float(tr(q, tau))) / max(1.0, 3.0 ** q))
+
+    def G(q: int, tau: int) -> float:
+        return exp(-V(q, tau) / 4)
+
+    lam = sqrt(3) / 2
+
+    @lru_cache(None)
+    def kernel(q: int, tau: int, k: int) -> float:
+        if k == 0:
+            return G(q, tau)
+        if (q, tau) == (0, 0):
+            return 0.0
+        pairs = (((0, 0), 0.25), ((1, 1), 0.75)) if tau % 2 == 0 else (((0, 1), lam / 2), ((1, 0), lam / 2))
+        total = 0.0
+        for (a, b), w in pairs:
+            y = nxt(q, tau, a, b)
+            if y != (0, 0):
+                total += w * kernel(*y, k - 1)
+        return total
+
+    def partner(q: int, tau: int, x: Fraction) -> Fraction:
+        return (Fraction(3) ** max(q, 0) * x + tau) / Fraction(3) ** max(-q, 0)
+
+    states = [(q, tau) for q in range(-max_q, max_q + 1) for tau in range(-max_tau, max_tau + 1)
+              if (q, tau) != (0, 0)]
+    count, worst = 0, 0.0
+    for q, tau in states:
+        for a in (0, 1):
+            for b in (0, 1):
+                if (a + tau - b) % 2:
+                    continue
+                q2, tau2 = nxt(q, tau, a, b)
+                lhs = 2 * tau2 * 3 ** max(-q, 0)
+                rhs = (a * 3 ** (max(-q, 0) + max(q2, 0) + a) + tau * 3 ** (max(-q2, 0) + b)
+                       - b * 3 ** (max(-q, 0) + max(-q2, 0) + b))
+                assert lhs == rhs, (q, tau, a, b)
+        for x in [Fraction(n) for n in range(-5, 6)] + [Fraction(n, 3 ** k) for n in (1, 2, 5) for k in (1, 2)]:
+            y = partner(q, tau, x)
+            assert (x.denominator % 2) and (y.denominator % 2)
+            a, b = bit(x), bit(y)
+            assert (a + tau - b) % 2 == 0, (q, tau, x)
+            q2, tau2 = nxt(q, tau, a, b)
+            assert Fraction(3) ** max(-q2, 0) * T(y) == Fraction(3) ** max(q2, 0) * T(x) + tau2
+        for m in range(max_m + 1):
+            lhs = 0.0
+            for n in range(2 ** m):
+                x, y, s, w, alive = Fraction(n), partner(q, tau, Fraction(n)), (q, tau), 1.0, True
+                for _ in range(m):
+                    if s == (0, 0):
+                        alive = False
+                        break
+                    a, b = bit(x), bit(y)
+                    w *= sqrt(mass(a) * mass(b))
+                    s = nxt(*s, a, b)
+                    x, y = T(x), T(y)
+                if alive and s != (0, 0):
+                    lhs += w * G(*s)
+            rhs = kernel(q, tau, m)
+            assert lhs <= rhs + 1e-12, (q, tau, m, lhs, rhs)
+            worst = max(worst, abs(lhs - rhs))
+            count += 1
+    assert worst < 1e-12
+    return len(states), count, worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -749,6 +846,10 @@ def main() -> None:
     print(f"PASS: Proposition 6.4 transfer on {nstates} lattice states: lattice preserved, |dV| <= log 4;"
           f" numerical block drift E^8 F <= F/2 on these states (largest ratio {dratio:.4f};"
           " Lemma 6.2 is an assumption of raw_contract).")
+    bstates, binst, bdev = path_bridge_check()
+    print(f"PASS: path bridge on {bstates} lattice states: integer lattice update, step relation of T"
+          f" in the stripped relation, and the bridge with equality over all residues mod 2^m, m <= 6"
+          f" ({binst} instances, largest deviation {bdev:.1e}).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

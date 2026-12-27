@@ -25,6 +25,7 @@ import CollatzBasins.Hellinger
 import CollatzBasins.FixedCarry
 import CollatzBasins.CarryCount
 import CollatzBasins.RawContraction
+import CollatzBasins.PathBridge
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

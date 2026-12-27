@@ -95,7 +95,9 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`65f9f53`](https://github.com/Sultanow/collatz/commit/65f9f5348cb875e584c30457cc13e73bd865c898)
 (2026-12-26) and with `CarryCount` at commit
 [`718989a`](https://github.com/Sultanow/collatz/commit/718989a4ed12148e5e4e91b5bd9ce8bce67708c9)
-(2026-12-26). The manual sandboxed replay was not run at these commits.
+(2026-12-26) and with `RawContraction` at commit
+[`e5a779a`](https://github.com/Sultanow/collatz/commit/e5a779a681d5d13f7b44e52b8459879fdaf7d187)
+(2026-12-27). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
 future changes to `master`. Later-added modules require their own successful
@@ -117,8 +119,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
 `CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
 `CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
-`CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean` and
-`CollatzBasins/RawContraction.lean` support
+`CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
+`CollatzBasins/RawContraction.lean` and `CollatzBasins/PathBridge.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -268,8 +270,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `(Ek + λ Dk)^K g ≤ ρ g` for `g = exp(-θ V / K)`, `λ = √3/2`, and
    `(Ek + λ Dk)^r g ≤ 4^{θ r / K} g` for every `r`.
 
+23. The path bridge (`PathBridge`), the first half of Proposition 6.5. `SRel s x y` is the
+   stripped relation `y = 3^q x + τ 3^{min(q,0)}` of the lattice state `s = (q, τ)` in `ℤ_[2]`,
+   written as `3^{max(-q,0)} y = 3^{max(q,0)} x + τ`. The bits satisfy `a + τ - b ≡ 0 mod 2`
+   (`srel_parity`), and `T x, T y` are in the relation of `next s a b` (`srel_step`, from the
+   integer form `two_mul_next` of the lattice update); `st i s x y` is the state after `i`
+   joint steps (`srel_st`). At a state `≠ (0,0)` the raw transfer `E + λ D` has the successors
+   `next s a (pb s a)`, `a = 0, 1`, with the Hellinger weights `√(π(a) π(pb s a))`
+   (`kernel_eval`). `bridge`: for a finite family of pairs in the relation of `s` with distinct
+   `x`-codes of length `m` whose paths avoid `(0,0)` for `m` steps, and every `G ≥ 0`,
+   `Σ √(π_m(x) π_m(y)) G(st m s x y) ≤ (E + λ D)^m G (s)`. `kernel_iterate`: the two bounds of
+   `raw_contract` give `(E + λ D)^m G ≤ 4^θ ρ^{⌊m/K⌋} G` for every `m`.
+
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract` as a hypothesis), the overlap bounds (Proposition 6.5, Theorem 6.6), the
+enters `raw_contract` as a hypothesis), the overlap bounds (Proposition 6.5, whose path bridge
+is item 23, and Theorem 6.6), the
 cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.
