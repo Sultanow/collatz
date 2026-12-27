@@ -125,7 +125,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
 `CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean`,
 `CollatzBasins/NearShift.lean`, `CollatzBasins/NearSum.lean`,
-`CollatzBasins/OverlapTail.lean` and `CollatzBasins/CarryOverlapPower.lean` support
+`CollatzBasins/OverlapTail.lean`, `CollatzBasins/CarryOverlapPower.lean` and
+`CollatzBasins/GoodPassages.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -355,11 +356,18 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `m = min(κ₂, ε₀ log 4)`, `ω = α = δ = t = min(1/4, m/(16 + 8 log 3/μ_*))` and `κ₁ = m/2`;
    with these choices both exponents are at most `-3m/4` (`near_exponent_le`,
    `tail_exponent_le`) and `(1 + log b)³ ≤ (1 + 12/m)³ b^{m/4}` (`one_add_log_cube_le`).
+30. Theorem 6.6 for the families of all good first passages, as series over the shifts
+   (`GoodPassages.carry_overlap_power_series`). A first passage over `s ≥ 1` has division total
+   `D < 2k` (`sum_lt_two_length`), so with the length bound of goodness `T_s^good` is finite:
+   `goodFP ω α s` lists it as a `Finset`, with membership exactly positive exponents, first
+   passage and goodness (`mem_goodFP`). Given the block drift, for `1 ≤ b ≤ c ≤ b^{1+δ}` and
+   every depth `N ≥ ⌊(1+ω) log c / μ_*⌋` the series
+   `𝒪(b,c) = Σ_{j≥1} w_j ∫ H_{T_b^good} (H_{T_c^good} ∘ g_{2j})` and `𝒪(c,b)` are summable and
+   `𝒪(b,c) + 𝒪(c,b) ≤ C b^{-κ₁}`, with the parameters of item 29.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power` and
-`carry_overlap_power` as a hypothesis), the identification of the finite model of item 25 with
-the Haar integral on `ℤ₃` and the passage from finite families to all good first passages,
-the cylinder-overlap reduction, Tao's mixing estimate and every
-measure-theoretic statement about the Syracuse law. As above, do not call these
+enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power`,
+`carry_overlap_power` and `carry_overlap_power_series` as a hypothesis), the identification of
+the finite model of item 25 with the Haar integral on `ℤ₃`, the cylinder-overlap reduction,
+Tao's mixing estimate and every measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

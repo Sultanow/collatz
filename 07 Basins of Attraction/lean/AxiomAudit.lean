@@ -467,3 +467,10 @@ import CollatzBasins
 #print axioms CollatzBasins.CarryOverlapPower.one_add_log_cube_le
 #print axioms CollatzBasins.CarryOverlapPower.one_order
 #print axioms CollatzBasins.CarryOverlapPower.carry_overlap_power
+#print axioms CollatzBasins.GoodPassages.mem_wordsUpTo
+#print axioms CollatzBasins.GoodPassages.sum_lt_two_length
+#print axioms CollatzBasins.GoodPassages.mem_goodFP
+#print axioms CollatzBasins.GoodPassages.length_le_lenBound
+#print axioms CollatzBasins.GoodPassages.lenBound_mono
+#print axioms CollatzBasins.GoodPassages.sum_range_succ_eq_Icc
+#print axioms CollatzBasins.GoodPassages.carry_overlap_power_series

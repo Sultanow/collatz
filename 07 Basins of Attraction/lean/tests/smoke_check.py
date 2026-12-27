@@ -1230,6 +1230,86 @@ def carry_overlap_power_check() -> tuple[int, int, float]:
     return cases, grid, smallest
 
 
+def good_passages_check(alpha: float = 1.5) -> tuple[int, int, int, float]:
+    """T_s^good is finite (GoodPassages): every first passage over s >= 1 has D < 2k, so exponents
+    are at most 2 lenBound; enumerating all first passages of length <= lenBound with exponent cap
+    2 lenBound or 3 lenBound gives the same family, with one division total per length. For
+    T_2^good and T_4^good (omega = 0.25) the partial sums of O(b,c) + O(c,b) over 1 <= j <= n increase
+    and the increments beyond J stay within the tail bound."""
+    import math
+
+    mu = math.log(3) - 4 / 3 * math.log(2)
+
+    def fps(s, L, cap):
+        out, stack = [], [((), Fraction(1))]
+        while stack:
+            w, A = stack.pop()
+            rem = L - len(w)
+            if rem == 0:
+                continue
+            for a in range(1, cap + 1):
+                A2 = A * 3 / 2 ** a
+                if A2 > s:
+                    out.append(w + (a,))
+                    continue
+                if A2 * Fraction(3, 2) ** (rem - 1) <= s:
+                    break
+                stack.append((w + (a,), A2))
+        return out
+
+    def data(w):
+        B, partial = Fraction(0), 0
+        for i, a in enumerate(w, start=1):
+            partial += a
+            B += Fraction(3 ** (i - 1), 2 ** partial)
+        D = sum(w)
+        return len(w), D, B, Fraction(3 ** len(w), 2 ** D), int(B * 2 ** D)
+
+    def cyl(d, m):
+        return d[4] * pow(2 ** d[1], -1, 3 ** m) % 3 ** m
+
+    total_words = 0
+    for s, omega in ((2, 0.25), (4, 0.25), (8, 0.1), (8, 0.25)):
+        L = math.floor((1 + omega) * math.log(s) / mu)
+        a, b = fps(s, L, 2 * L), fps(s, L, 3 * L)
+        assert set(a) == set(b)
+        totals = {}
+        for w in a:
+            assert sum(w) < 2 * len(w)
+            assert totals.setdefault(len(w), sum(w)) == sum(w)
+        total_words += len(a)
+    omega = 0.25
+    good = {}
+    for s in (2, 4):
+        L = math.floor((1 + omega) * math.log(s) / mu)
+        good[s] = [d for d in map(data, fps(s, L, 2 * L))
+                   if (1 - omega) * math.log(s) / mu <= d[0] <= (1 + omega) * math.log(s) / mu
+                   and float(d[2] / d[3]) <= s ** alpha]
+
+    def overlap(W, Wp, j):
+        cj = (4 ** j - 1) // 3
+        tot = Fraction(0)
+        for dw in W:
+            for dv in Wp:
+                m = min(dw[0], dv[0])
+                if (4 ** j * cyl(dw, m) + cj - cyl(dv, m)) % 3 ** m == 0:
+                    tot += dw[3] * dv[3] / 3 ** max(dw[0], dv[0])
+        return tot
+
+    W, Wp = good[2], good[4]
+    nW, nV = len({d[0] for d in W}), len({d[0] for d in Wp})
+    B = max(float(d[2] / d[3]) for d in W + Wp)
+    partial, sums = Fraction(0), []
+    for j in range(1, 13):
+        partial += 2 * Fraction(1, 4 ** j) * (overlap(W, Wp, j) + overlap(Wp, W, j))
+        sums.append(partial)
+    assert all(x <= y for x, y in zip(sums, sums[1:]))
+    J = 4
+    tail_bound = 2 * (2 / 3 * 0.25 ** J * nW * nV * math.pi ** 2 / 2 * (1 + B) ** 2)
+    assert float(sums[-1] - sums[J - 1]) <= tail_bound
+    return total_words, len(W), len(Wp), float(sums[-1])
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -1360,6 +1440,10 @@ def main() -> None:
     print(f"PASS: Theorem 6.6 parameters on {pcases} choices of (|log rho'|, theta, K): hypotheses of"
           f" overlap_power, near and tail exponents <= -3m/4, kappa1 = m/2 > 0 (smallest {pkappa:.2e});"
           f" 1 + log b <= (1 + 1/eta) b^eta at {pgrid} grid points.")
+    gwords, g2, g4, gsum = good_passages_check()
+    print(f"PASS: T_s^good finite: {gwords} first passages over s in {{2, 4, 8}} have D < 2k, one total per"
+          f" length, and the exponent cap 2 lenBound loses none; series O(2,4) + O(4,2) over"
+          f" |T_2^good| = {g2}, |T_4^good| = {g4} increases to {gsum:.3e} with the tail within its bound.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
