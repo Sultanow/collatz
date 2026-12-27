@@ -123,8 +123,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
 `CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
 `CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
-`CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean` and
-`CollatzBasins/NearShift.lean` support
+`CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean`,
+`CollatzBasins/NearShift.lean` and `CollatzBasins/NearSum.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -321,11 +321,23 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `(6·3^{|l-k|} 4^j b^{δ+(1+δ)α} + 1) · 3^{-|l-k|/2} · 4^θ 2^{θ(2j+1)/K} ρ^{⌊(min(k,l)-2j)/K⌋}`,
    given the conclusions of `raw_contract`; `near_shift` takes `θ ∈ (0,1)` and `ρ ∈ [0,1)` from
    the block drift of Lemma 6.2.
+27. The near shifts summed (`NearSum`), the near-shift half of the proof of Theorem 6.6. The
+   overlap integral at one shift splits into the overlaps at fixed lengths
+   (`integ_eq_lengths`); the weight `w_j = 2·4^{-j}` cancels `4^j` (`weighted_near_le`), and
+   `near_sum_core` bounds `Σ_{1≤j≤J} w_j ∫ H_W (H_{W'} ∘ g_{2j})` by
+   `J n n' · 14 b^{δ+(1+δ)α} 3^{G/2} 4^θ 2^{θ(2J+1)/K} ρ^{⌊(L₀-2J)/K⌋}` when all length gaps are
+   at most `G` and all lengths at least `L₀` (`n, n'` the numbers of lengths). `near_power`
+   takes `G`, `L₀` and the numbers of lengths from the length range of good first passages
+   (`gap_le`, `ceil_le_length`, `card_lengths_le`) and `J = ⌊ε₀ log b⌋`: for `0 ≤ ω ≤ 1/4`,
+   `0 ≤ ε₀ ≤ 1/(8μ_*)` and `2θε₀ log 2 / K ≤ c₀|log ρ'|/(4K)`, with `c₀ = 1/(2μ_*)` and
+   `ρ' = max(ρ, 1/2)`, the near shifts contribute at most
+   `14 ε₀ (1 + (1+ω)(1+δ)/μ_*)² 4^θ 2^{θ/K} ρ'^{-1} (1 + log b)³ b^{ξ₀-κ₂}`,
+   `ξ₀ = δ + (1+δ)α + (2ω+δ+ωδ) log 3/(2μ_*)`, `κ₂ = 3c₀|log ρ'|/(4K)`.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract`, `carry_raw` and `near_shift` as a hypothesis), Theorem 6.6 beyond
-items 25 and 26 (the sum over lengths and shifts, the shift tail and the choice of the
-parameters), the identification of that model with the Haar integral on `ℤ₃`, the
+enters `raw_contract`, `carry_raw`, `near_shift` and `near_power` as a hypothesis),
+Theorem 6.6 beyond items 25 to 27 (the shift tail and the choice of the parameters), the
+identification of that model with the Haar integral on `ℤ₃`, the
 cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

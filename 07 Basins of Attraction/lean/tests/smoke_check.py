@@ -1027,6 +1027,102 @@ def near_shift_check(max_exp: int = 3, max_len: int = 10, max_j: int = 3) -> tup
     return bridged, len(small), pairs, classes_total, worst
 
 
+def near_sum_check(max_exp: int = 3, max_len: int = 10, max_j: int = 3) -> tuple[int, float, int]:
+    """Second step of Theorem 6.6. On good first passages over b = 4 and c in {4, 8}: the overlap at
+    each shift is the sum of the overlaps at fixed lengths, and sum_{j <= J} w_j overlap_j is at most
+    J n n' 14 b^(delta+(1+delta)alpha) 3^(G/2) (near_sum_core with theta = 0, rho = 1). On a grid:
+    w_j times the fixed-length bound is at most 14 b^xi 3^(|l-k|/2) 4^theta 2^(theta(2j+1)/K)
+    rho^floor((min-2j)/K), and the three conversions into powers of b of near_power."""
+    import math
+    from itertools import product
+
+    mu = math.log(3) - 4 / 3 * math.log(2)
+
+    def data(w):
+        B, partial = Fraction(0), 0
+        for i, a in enumerate(w, start=1):
+            partial += a
+            B += Fraction(3 ** (i - 1), 2 ** partial)
+        D = sum(w)
+        return len(w), D, B, Fraction(3 ** len(w), 2 ** D), int(B * 2 ** D)
+
+    def cyl(d, m):
+        return d[4] * pow(2 ** d[1], -1, 3 ** m) % 3 ** m
+
+    def first_passages(s):
+        out, stack = [], [((), Fraction(1))]
+        while stack:
+            w, A = stack.pop()
+            if len(w) == max_len:
+                continue
+            for a in range(1, max_exp + 1):
+                A2 = A * 3 / 2 ** a
+                if A2 > s:
+                    out.append(w + (a,))
+                else:
+                    stack.append((w + (a,), A2))
+        return out
+
+    omega, alpha, b = 1.0, 1.5, 4
+    families, worst = 0, 0.0
+    for c, delta in ((4, 0.0), (8, 0.5)):
+        fam = {}
+        for s in (b, c):
+            fam[s] = [d for d in map(data, first_passages(s))
+                      if (1 - omega) * math.log(s) / mu <= d[0] <= (1 + omega) * math.log(s) / mu
+                      and float(d[2] / d[3]) <= s ** alpha]
+        W, Wp = fam[b], fam[c]
+        Lw, Lv = sorted({d[0] for d in W}), sorted({d[0] for d in Wp})
+        G = max(abs(dw[0] - dv[0]) for dw in W for dv in Wp)
+        for J in range(1, max_j + 1):
+            total = Fraction(0)
+            for j in range(1, J + 1):
+                cj = (4 ** j - 1) // 3
+                by_len = Fraction(0)
+                direct = Fraction(0)
+                for dw in W:
+                    for dv in Wp:
+                        m = min(dw[0], dv[0])
+                        if (4 ** j * cyl(dw, m) + cj - cyl(dv, m)) % 3 ** m == 0:
+                            direct += dw[3] * dv[3] / 3 ** max(dw[0], dv[0])
+                for k in Lw:
+                    for l in Lv:
+                        for dw in (d for d in W if d[0] == k):
+                            for dv in (d for d in Wp if d[0] == l):
+                                m = min(k, l)
+                                if (4 ** j * cyl(dw, m) + cj - cyl(dv, m)) % 3 ** m == 0:
+                                    by_len += dw[3] * dv[3] / 3 ** max(k, l)
+                assert by_len == direct
+                total += 2 * Fraction(1, 4 ** j) * direct
+            bound = J * len(Lw) * len(Lv) * 14 * b ** (delta + (1 + delta) * alpha) * math.sqrt(3 ** G)
+            assert float(total) <= bound
+            worst = max(worst, float(total) / bound)
+            families += 1
+    grid = 0
+    for K, theta, rho, j, k, l, bb, xi in product((1, 4, 16), (0.0, 0.3, 0.9), (0.0, 0.5, 0.99),
+                                                  (1, 2, 5), (3, 8), (2, 9), (1.0, 7.5), (0.0, 0.7)):
+        n, mn = max(k, l) - min(k, l), min(k, l)
+        F = 4 ** theta * 2 ** (theta * (2 * j + 1) / K) * rho ** (max(mn - 2 * j, 0) // K)
+        nb = (6 * 3 ** n * 4 ** j * bb ** xi + 1) * (math.sqrt(3 ** mn / 3 ** max(k, l)) * F)
+        assert 2 * 0.25 ** j * nb <= 14 * bb ** xi * math.sqrt(3 ** n) * F * (1 + 1e-12)
+        grid += 1
+    for bb, g, G in product((1.0, 3.0, 50.0, 1e6), (0.0, 0.4, 2.0), range(0, 30)):
+        if G <= g * math.log(bb) + 1e-12:
+            assert math.sqrt(3 ** G) <= bb ** (g * math.log(3) / 2) * (1 + 1e-9)
+            grid += 1
+    for bb, K, theta, eps, J in product((1.0, 3.0, 50.0, 1e6), (1, 5), (0.0, 0.5), (0.1, 0.7), range(0, 12)):
+        if J <= eps * math.log(bb) + 1e-12:
+            lhs = 2 ** (theta * (2 * J + 1) / K)
+            assert lhs <= 2 ** (theta / K) * bb ** (2 * theta * eps * math.log(2) / K) * (1 + 1e-9)
+            grid += 1
+    for bb, K, rho, c0, x in product((1.0, 3.0, 50.0, 1e6), (1, 3, 8), (0.0, 0.3, 0.9), (0.5, 2.9), range(0, 60)):
+        if c0 * math.log(bb) <= x:
+            rp = max(rho, 0.5)
+            assert rho ** (x // K) <= bb ** (c0 * math.log(rp) / K) / rp * (1 + 1e-9)
+            grid += 1
+    return families, worst, grid
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -1144,6 +1240,10 @@ def main() -> None:
           f" passages over b = 4 and c in {{4, 8}}: one total per length, class weight"
           f" <= 3^(-|l-k|/2), {nclasses} classes within the count of Lemma 5.4, overlap within"
           f" nearBound at theta = 0, rho = 1 (largest ratio {nratio:.2e}).")
+    sfam, sratio, sgrid = near_sum_check()
+    print(f"PASS: near sum: splitting by lengths and sum over 1 <= j <= J within J n n' 14 b^xi 3^(G/2)"
+          f" at theta = 0, rho = 1 ({sfam} cases, largest ratio {sratio:.2e}); weight cancels 4^j and"
+          f" powers of b for 3^(G/2), 2^(theta(2J+1)/K), rho^floor(x/K) at {sgrid} grid points.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

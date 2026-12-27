@@ -437,3 +437,16 @@ import CollatzBasins
 #print axioms CollatzBasins.NearShift.nearBound_nonneg
 #print axioms CollatzBasins.NearShift.near_shift_core
 #print axioms CollatzBasins.NearShift.near_shift
+#print axioms CollatzBasins.NearSum.wj_nonneg
+#print axioms CollatzBasins.NearSum.integ_eq_lengths
+#print axioms CollatzBasins.NearSum.weighted_near_le
+#print axioms CollatzBasins.NearSum.near_sum_core
+#print axioms CollatzBasins.NearSum.near_sum
+#print axioms CollatzBasins.NearSum.sqrt_three_pow_le
+#print axioms CollatzBasins.NearSum.two_rpow_le
+#print axioms CollatzBasins.NearSum.rho_pow_le
+#print axioms CollatzBasins.NearSum.card_lengths_le
+#print axioms CollatzBasins.NearSum.gap_le
+#print axioms CollatzBasins.NearSum.ceil_le_length
+#print axioms CollatzBasins.NearSum.assemble
+#print axioms CollatzBasins.NearSum.near_power
