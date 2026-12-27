@@ -95,8 +95,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`65f9f53`](https://github.com/Sultanow/collatz/commit/65f9f5348cb875e584c30457cc13e73bd865c898)
 (2026-12-26) and with `CarryCount` at commit
 [`718989a`](https://github.com/Sultanow/collatz/commit/718989a4ed12148e5e4e91b5bd9ce8bce67708c9)
-(2026-12-26) and with `RawContraction` at commit
+(2026-12-26), with `RawContraction` at commit
 [`e5a779a`](https://github.com/Sultanow/collatz/commit/e5a779a681d5d13f7b44e52b8459879fdaf7d187)
+(2026-12-27) and with `PathBridge` at commit
+[`bd24cd9`](https://github.com/Sultanow/collatz/commit/bd24cd9860e4cd7ea94d5c2e52912d15b8528722)
 (2026-12-27). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -120,7 +122,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
 `CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
 `CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
-`CollatzBasins/RawContraction.lean` and `CollatzBasins/PathBridge.lean` support
+`CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean` and
+`CollatzBasins/CarryRaw.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -282,9 +285,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    `Σ √(π_m(x) π_m(y)) G(st m s x y) ≤ (E + λ D)^m G (s)`. `kernel_iterate`: the two bounds of
    `raw_contract` give `(E + λ D)^m G ≤ 4^θ ρ^{⌊m/K⌋} G` for every `m`.
 
+24. `carry_raw` (Proposition 6.5, `CarryRaw`): given the block drift of Lemma 6.2, there are
+   `θ, ρ ∈ (0,1)` (those of `raw_contract`) such that, for fixed lengths, totals, `j ≠ 0` and
+   carry `Z`, every finite set of compatible pairs has total weight at most
+   `4^θ 2^{θ(2|j|+1)/K} ρ^{⌊m/K⌋} 3^{-(l-k)/2}`, in both orientations (`carry_raw_pos`,
+   `carry_raw_neg`), with `m = min(D_x, D_y - d)`. The three representations are identified:
+   relation (6.1) at `i = 0` is the stripped relation of `σ₀ = toLat (state d)` modulo `2^m` in
+   `ℤ_[2]` (`srel_start`, `srel_of_mod`); the bridge states are the stripped states,
+   `st i σ₀ x (T^d y) = toLat (state (d + i))` for `i ≤ m` (`st_state`, from `state_joint`,
+   lattice (1) and parity (2)), so actual paths are never killed and end with
+   `g ≥ 2^{-θ(2|j|+1)/K}` (`g_endpoint`, from (3)); the starting state depends only on the first
+   `d` bits of `y` (`state_common`). `raw_core` groups the pairs by `x mod 2^m`, applies
+   Cauchy–Schwarz in each class and the path bridge to one representative per class.
+
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract` as a hypothesis), the overlap bounds (Proposition 6.5, whose path bridge
-is item 23, and Theorem 6.6), the
+enters `raw_contract` and `carry_raw` as a hypothesis), Theorem 6.6, the
 cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

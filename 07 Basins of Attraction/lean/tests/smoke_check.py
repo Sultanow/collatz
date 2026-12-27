@@ -748,6 +748,103 @@ def path_bridge_check(max_q: int = 4, max_tau: int = 12, max_m: int = 6) -> tupl
     return len(states), count, worst
 
 
+def carry_raw_check(max_len: int = 4, max_exp: int = 4, max_j: int = 3) -> tuple[int, int, int]:
+    """Proposition 6.5 on all compatible pairs of short words, grouped by (k, l, D_w, D_v, j, Z),
+    in both orientations, along the stripped run of Lemma 6.1 (d alignment steps, then m joint
+    steps, m = min(D_x, D_y - d)): the starting state after the alignment is the same for all
+    pairs of a group; T^d y = 3^q0 x + t0 modulo 2^m (the start of the path bridge); along the m
+    joint steps the states stay in the lattice and away from (0,0), the bits differ exactly when
+    t 3^-min(q,0) is odd, and the endpoint satisfies 1 + |t_m| / max(1, 3^q_m) <= 2^(2|j|+1); and
+    the matching reduction sum_p sqrt(pi_Dx(x) pi_Dy(y)) <= sum over classes of x mod 2^m of
+    sqrt(pi_m(x_r) pi_m(T^d y_r)) holds. Returns pairs, groups, joint steps checked."""
+    from itertools import product
+    from math import sqrt
+
+    def offset(w):
+        B, D = Fraction(0), 0
+        for i, a in enumerate(w):
+            D += a
+            B += Fraction(3 ** i, 2 ** D)
+        return B, D
+
+    def bit(x: Fraction) -> int:
+        return x.numerator % 2
+
+    def T(x: Fraction) -> Fraction:
+        b = bit(x)
+        return Fraction(3) ** b * (x - b) / 2
+
+    def v2_at_least(x: Fraction, n: int) -> bool:
+        return x == 0 or x.numerator % 2 ** n == 0
+
+    def pi(x: Fraction, n: int) -> float:
+        out = 1.0
+        for _ in range(n):
+            out *= 0.75 if bit(x) else 0.25
+            x = T(x)
+        return out
+
+    def lattice(q: int, t: Fraction) -> int:
+        tau = t / Fraction(3) ** min(q, 0)
+        assert tau.denominator == 1, (q, t)
+        return tau.numerator
+
+    words = [(w, *offset(w)) for n in range(1, max_len + 1)
+             for w in product(range(1, max_exp + 1), repeat=n)]
+    groups: dict[tuple, list] = {}
+    for w, Bw, Dw in words:
+        for v, Bv, Dv in words:
+            for j in [j for j in range(-max_j, max_j + 1) if j != 0]:
+                cj = (Fraction(4) ** j - 1) / 3
+                num = Fraction(2) ** max(Dv, Dw - 2 * j) * (Bv - Fraction(4) ** j * Bw - cj)
+                k = len(w)
+                if num.numerator % 3 ** k:
+                    continue
+                Z = num.numerator // 3 ** k
+                groups.setdefault((k, len(v), Dw, Dv, j, Z), []).append((Bw, Bv))
+    pairs, steps, ngroups = 0, 0, 0
+    for (k, l, Dw, Dv, j, Z), members in groups.items():
+        e = Dv - Dw + 2 * j
+        if e >= 0:
+            d, Dx, Dy, q_init, t0 = e, Dw, Dv, k - l, Z * Fraction(3) ** (k - l + 1)
+        else:
+            d, Dx, Dy, q_init, t0 = -e, Dv, Dw, l - k, Fraction(-3 * Z)
+        if d > Dy:
+            continue
+        m = min(Dx, Dy - d)
+        ngroups += 1
+        starts, classes, lhs = set(), {}, 0.0
+        for Bw, Bv in members:
+            Xw, Xv = 2 ** Dw * Bw / 3 ** (k - 1), 2 ** Dv * Bv / 3 ** (l - 1)
+            x, yfull = (Xw, Xv) if e >= 0 else (Xv, Xw)
+            q, t, y = q_init, t0, yfull
+            for _ in range(d):
+                b = bit(y)
+                q, t, y = q + b, Fraction(3) ** b * (t - b) / 2, T(y)
+            starts.add((q, t))
+            assert v2_at_least(y - Fraction(3) ** q * x - t, m), (k, l, Dw, Dv, j, Z)
+            xr, yr = x, y
+            for _ in range(m):
+                tau = lattice(q, t)
+                assert (q, t) != (0, 0)
+                a, b = bit(x), bit(y)
+                assert (a != b) == (tau % 2 == 1)
+                t = (Fraction(3) ** (q + b) * a + Fraction(3) ** b * t - Fraction(3) ** b * b) / 2
+                q, x, y = q + b - a, T(x), T(y)
+                steps += 1
+            lattice(q, t)
+            assert (q, t) != (0, 0)
+            assert 1 + abs(t) / max(Fraction(1), Fraction(3) ** q) <= 2 ** (2 * abs(j) + 1)
+            lhs += sqrt(pi(xr, Dx) * pi(yfull, Dy))
+            key = xr.numerator * pow(xr.denominator, -1, 2 ** m) % 2 ** m if m else 0
+            classes.setdefault(key, (xr, yr))
+            pairs += 1
+        assert len(starts) == 1, (k, l, Dw, Dv, j, Z)
+        rhs = sum(sqrt(pi(xr, m) * pi(yr, m)) for xr, yr in classes.values())
+        assert lhs <= rhs + 1e-12, (k, l, Dw, Dv, j, Z, lhs, rhs)
+    return pairs, ngroups, steps
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -850,6 +947,10 @@ def main() -> None:
     print(f"PASS: path bridge on {bstates} lattice states: integer lattice update, step relation of T"
           f" in the stripped relation, and the bridge with equality over all residues mod 2^m, m <= 6"
           f" ({binst} instances, largest deviation {bdev:.1e}).")
+    rpairs, rgroups, rsteps = carry_raw_check()
+    print(f"PASS: Proposition 6.5 on {rpairs} compatible pairs in {rgroups} fixed-carry groups"
+          f" ({rsteps} joint steps): common starting state, start relation modulo 2^m, lattice,"
+          " no killing, parity, endpoint bound, and the matching reduction over classes of x mod 2^m.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

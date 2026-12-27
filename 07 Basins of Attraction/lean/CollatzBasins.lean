@@ -26,6 +26,7 @@ import CollatzBasins.FixedCarry
 import CollatzBasins.CarryCount
 import CollatzBasins.RawContraction
 import CollatzBasins.PathBridge
+import CollatzBasins.CarryRaw
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.
