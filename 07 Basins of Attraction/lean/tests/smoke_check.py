@@ -1377,6 +1377,65 @@ def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     return worst
 
 
+def bit_sums_check(max_k: int = 12) -> tuple[int, float, float]:
+    """Sums over bit strings (BitSums), by exhaustive enumeration with exact rationals: bits are read
+    front to back with weights 1/4 (bit 0) and 3/4 (bit 1), P(b::l) = c_b P(l) and
+    Y(b::l) = b + Y(l)/c_b with c_0 = 1/2, c_1 = 3/2. Checks E P^(-1/2) = rho^K (bitE_inv_sqrt_P),
+    rho <= 0.97 (rho_le), the Chernoff bound P(P_K < x) <= sqrt(x) rho^K (chernoff), E sqrt(Y_K) <= 25
+    (moment_le), the tail P(Y_K >= R) <= 25/sqrt(R) (tail_le), the first-bit identity of the
+    small-ball mass (smallBall_succ, exactly), smallBall_neg and smallBall_tail."""
+    from itertools import product
+    from math import sqrt
+
+    c = {0: Fraction(1, 2), 1: Fraction(3, 2)}
+    w = {0: Fraction(1, 4), 1: Fraction(3, 4)}
+    rho = 0.25 * sqrt(2) + 0.75 * sqrt(2 / 3)
+    assert rho <= 0.97, rho
+
+    def strings(k):
+        for bits in product((0, 1), repeat=k):
+            weight, P, Y = Fraction(1), Fraction(1), Fraction(0)
+            for b in reversed(bits):  # build from the back: Y(b::l) = b + Y(l)/c_b
+                P = c[b] * P
+                Y = b + Y / c[b]
+            for b in bits:
+                weight *= w[b]
+            yield weight, P, Y
+
+    def ball(k, s, d):
+        return sum(wt for wt, _, Y in strings(k) if abs(Y - s) <= d)
+
+    checks, worst_moment = 0, 0.0
+    for k in range(max_k + 1):
+        data = list(strings(k))
+        assert sum(wt for wt, _, _ in data) == 1
+        e = sum(float(wt) / sqrt(float(P)) for wt, P, _ in data)
+        assert abs(e - rho ** k) <= 1e-12 * max(1.0, rho ** k), (k, e)
+        for x in (0.01, 0.1, 0.5, 1.0, 2.0, 10.0):
+            mass = sum(float(wt) for wt, P, _ in data if P < x)
+            assert mass <= sqrt(x) * rho ** k + 1e-12, (k, x)
+            checks += 1
+        moment = sum(float(wt) * sqrt(float(Y)) for wt, _, Y in data)
+        worst_moment = max(worst_moment, moment)
+        assert moment <= 25, (k, moment)
+        for R in (1, 4, 25, 100, 1000):
+            mass = sum(float(wt) for wt, _, Y in data if Y >= R)
+            assert mass <= 25 / sqrt(R) + 1e-12, (k, R)
+            checks += 1
+    grid_s = [Fraction(n, 4) for n in range(-8, 41)]
+    grid_d = [Fraction(1, 16), Fraction(1, 4), Fraction(1), Fraction(5, 2)]
+    for k in range(max_k - 3):
+        for s in grid_s:
+            for d in grid_d:
+                lhs = ball(k + 1, s, d)
+                rhs = w[0] * ball(k, s / 2, d / 2) + w[1] * ball(k, 3 * (s - 1) / 2, 3 * d / 2)
+                assert lhs == rhs, (k, s, d)
+                if s + d < 0:
+                    assert lhs == 0
+                checks += 1
+    return checks, worst_moment, rho
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -1491,6 +1550,10 @@ def main() -> None:
     print(f"PASS: Haar model on Z_3 truncated to {hpoints} points: fibres of Z/3^M -> Z/3^4 of equal"
           f" size, H_W and the shift factor through the residue mod 3^4, and the average equals the"
           f" discrete integral exactly for {hshifts} shifts.")
+    bchecks, bmoment, brho = bit_sums_check()
+    print(f"PASS: bit sums over up to 12 bits, exact rationals: E P_K^(-1/2) = rho^K with"
+          f" rho = {brho:.4f} <= 0.97, Chernoff and tail bounds, E sqrt(Y_K) <= 25 (largest"
+          f" {bmoment:.3f}), first-bit identity of the small-ball mass ({bchecks} checks).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

@@ -375,6 +375,17 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    most `N`. `carry_overlap_power_haar`: Theorem 6.6 on `ℤ₃`, given the block drift: for
    `1 ≤ b ≤ c ≤ b^{1+δ}` the series `𝒪(b,c) = Σ_{j≥1} w_j ∫_{ℤ₃} H_b (H_c ∘ g_{2j}) dm` over
    `T_b^good`, `T_c^good` and `𝒪(c,b)` converge and `𝒪(b,c) + 𝒪(c,b) ≤ C b^{-κ₁}`.
+32. Sums over equal-bit strings (`BitSums`), the first building block of the block drift
+   (Lemma 6.2), without measure theory. `bitE K f` is the expectation over `K` bits read front to
+   back with weights `1/4` (bit 0) and `3/4` (bit 1); with `c_0 = 1/2`, `c_1 = 3/2` the product
+   `P(β :: l) = c_β P(l)` and `Y(β :: l) = β + Y(l)/c_β`. Proved: linearity, monotonicity and
+   constants of `bitE`; `E P_K^{-1/2} = ρ^K` with `ρ = (1/4)√2 + (3/4)√(2/3) ≤ 0.97`
+   (`bitE_inv_sqrt_P`, `rho_le`); the Chernoff bound `P(P_K < x) ≤ √x ρ^K` (`chernoff`);
+   `E √Y_K ≤ 25` (`moment_le`, via `√(a+b) ≤ √a + √b`) and the tail `P(Y_K ≥ R) ≤ 25/√R`
+   (`tail_le`); for the small-ball mass `smallBall K s d = P(|Y_K - s| ≤ d)` the first-bit
+   identity `smallBall (K+1) s d = (1/4) smallBall K (s/2) (d/2) + (3/4) smallBall K (3(s-1)/2)
+   (3d/2)` (`smallBall_succ`), no mass left of `0` (`smallBall_neg`) and its tail
+   (`smallBall_tail`).
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
 enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power`,
