@@ -91,8 +91,10 @@ and `Quot.sound`) and with `TiltedAggregation` at commit
 [`3ba6b50`](https://github.com/Sultanow/collatz/commit/3ba6b50c65e6fec97ad1dff9906e0775c9f4ee29)
 (2026-12-26), with `FixedCarry` at commit
 [`fff137e`](https://github.com/Sultanow/collatz/commit/fff137e4eaffae16a395ae08443e8847025d0adc)
-(2026-12-26) and with its unrestricted bound at commit
+(2026-12-26), with its unrestricted bound at commit
 [`65f9f53`](https://github.com/Sultanow/collatz/commit/65f9f5348cb875e584c30457cc13e73bd865c898)
+(2026-12-26) and with `CarryCount` at commit
+[`718989a`](https://github.com/Sultanow/collatz/commit/718989a4ed12148e5e4e91b5bd9ce8bce67708c9)
 (2026-12-26). The manual sandboxed replay was not run at these commits.
 
 **Certification boundary:** This records the precise commits above, not all
@@ -115,7 +117,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/FirstPassage.lean`, `CollatzBasins/BinaryCode.lean`,
 `CollatzBasins/CodeTail.lean`, `CollatzBasins/CarryShift.lean`,
 `CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
-`CollatzBasins/FixedCarry.lean` and `CollatzBasins/CarryCount.lean` support
+`CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean` and
+`CollatzBasins/RawContraction.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -252,9 +255,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    admissible carries are at most `6 · 3^{l-k} 4^{|j|} b^{δ+(1+δ)α} + 1` in number
    (`carry_count`); and `min(D_x, D_y - d) ≥ min(D_w, D_v) - 2|j|` in both orientations
    (`compared_bits_pos`, `compared_bits_neg`). The real-arithmetic core is `carry_core`.
+22. `raw_contract` (Proposition 6.4, `RawContraction`): the mass-potential lemma (item 1) applied
+   to the stripped transfer on the lattice states `(q, τ) ∈ ℤ × ℤ`, `t = τ 3^{min(q,0)}`. The
+   equal-bit kernel `Ek` (weights `1/4`, `3/4`, acting at even `τ`) and the unequal-bit kernel
+   `Dk` (weights `1/2`, `1/2`, acting at odd `τ`) are killed at `(0,0)`; the next state is given
+   by `lattice_step` (item 3), so `tr (next s a b) = tNext` (`tr_next`). Proved:
+   `(E + D) 1 ≤ 1` (`sub_markov`), at most one kernel acts at each state (`exclusive`), every
+   transition reads a parity-compatible bit pair (`transition`), and
+   `F(y) ≤ e^{log 4 / K} F(x)` along transitions for `F = exp(-V/K)` (`step_bound`, from
+   `pot_step`). Given the block drift `E^K F ≤ γ F` at every state `≠ (0,0)` with `K ≥ 1` and
+   `γ < 1` (Lemma 6.2, a hypothesis), there are `θ, ρ ∈ (0,1)` with
+   `(Ek + λ Dk)^K g ≤ ρ g` for `g = exp(-θ V / K)`, `λ = √3/2`, and
+   `(Ek + λ Dk)^r g ≤ 4^{θ r / K} g` for every `r`.
 
-**Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound), the
-application of the mass-potential lemma to the stripped transfer and the overlap
-bounds (Propositions 6.4 and 6.5, Theorem 6.6), the cylinder-overlap reduction, Tao's mixing estimate and every
+**Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
+enters `raw_contract` as a hypothesis), the overlap bounds (Proposition 6.5, Theorem 6.6), the
+cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.

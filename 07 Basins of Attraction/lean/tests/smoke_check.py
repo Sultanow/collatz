@@ -599,6 +599,58 @@ def carry_count_check(max_exp: int = 3, max_depth: int = 9, max_j: int = 3) -> t
     return pairs, len(classes), worst
 
 
+def raw_contraction_check(max_q: int = 8, max_tau: int = 60, K: int = 8) -> tuple[int, float]:
+    """Proposition 6.4 on lattice states (q, tau), t = tau 3^min(q,0): the parity-compatible bit
+    pairs (equal bits for even tau, unequal bits for odd tau) lead to lattice states, the
+    potential changes by at most log 4, the weights 1/4, 3/4 resp. 1/2, 1/2 sum to one, and,
+    as numerical evidence for the block drift of Lemma 6.2 (an assumption of raw_contract), the
+    killed equal-bit operator satisfies E^K F <= F/2 for F = exp(-V/K) and K = 8 on all sampled
+    states. Returns the number of states and the largest ratio E^K F / F."""
+    from math import exp, log
+    from functools import lru_cache
+
+    def tr(q: int, tau: int) -> Fraction:
+        return Fraction(tau) * Fraction(3) ** min(q, 0)
+
+    def nxt(q: int, tau: int, a: int, b: int) -> tuple[int, int]:
+        t2 = (Fraction(3) ** (q + b) * a + Fraction(3) ** b * tr(q, tau) - Fraction(3) ** b * b) / 2
+        q2 = q + b - a
+        tau2 = t2 / Fraction(3) ** min(q2, 0)
+        assert tau2.denominator == 1, (q, tau, a, b)
+        return q2, tau2.numerator
+
+    def V(q: int, tau: int) -> float:
+        return log(1 + abs(float(tr(q, tau))) / max(1.0, 3.0 ** q))
+
+    @lru_cache(None)
+    def EK(q: int, tau: int, k: int) -> float:
+        if k == 0:
+            return exp(-V(q, tau) / K)
+        if (q, tau) == (0, 0) or tau % 2:
+            return 0.0
+        total = 0.0
+        for bit, w in ((0, 0.25), (1, 0.75)):
+            y = nxt(q, tau, bit, bit)
+            if y != (0, 0):
+                total += w * EK(*y, k - 1)
+        return total
+
+    states = [(q, tau) for q in range(-max_q, max_q + 1) for tau in range(-max_tau, max_tau + 1)
+              if (q, tau) != (0, 0)]
+    states += [(q, s * 3 ** e + r) for q in range(-max_q, max_q + 1) for e in range(4, 9)
+               for s in (-1, 1) for r in (-1, 0, 1)]
+    worst = 0.0
+    for q, tau in states:
+        pairs = ((0, 0), (1, 1)) if tau % 2 == 0 else ((0, 1), (1, 0))
+        for a, b in pairs:
+            q2, tau2 = nxt(q, tau, a, b)
+            assert abs(V(q2, tau2) - V(q, tau)) <= log(4) + 1e-12, (q, tau, a, b)
+        ratio = EK(q, tau, K) / exp(-V(q, tau) / K)
+        assert ratio <= 0.5, (q, tau, ratio)
+        worst = max(worst, ratio)
+    return len(states), worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -693,6 +745,10 @@ def main() -> None:
     print(f"PASS: Lemma 5.4 on {cpairs} compatible pairs of first passages (b <= 16, c <= 4b):"
           f" |Z| <= 3 3^(l-k) 4^|j| b^delta b^((1+delta)alpha) (largest ratio {cratio:.4f}),"
           f" carries per class at most 2M + 1 ({cclasses} classes), m >= min(D_w, D_v) - 2|j|.")
+    nstates, dratio = raw_contraction_check()
+    print(f"PASS: Proposition 6.4 transfer on {nstates} lattice states: lattice preserved, |dV| <= log 4;"
+          f" numerical block drift E^8 F <= F/2 on these states (largest ratio {dratio:.4f};"
+          " Lemma 6.2 is an assumption of raw_contract).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
