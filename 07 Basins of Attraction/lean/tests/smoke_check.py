@@ -916,6 +916,117 @@ def overlap_model_check(max_len: int = 4, extra: int = 4, max_j: int = 3) -> tup
     return len(words), instances, worst_cs, worst_l2
 
 
+def near_shift_check(max_exp: int = 3, max_len: int = 10, max_j: int = 3) -> tuple[int, int, int, int, float]:
+    """Near shifts in the proof of Theorem 6.6. (a) On all words of length <= 4 with exponents
+    <= 3: cylinders that meet after g_2j give an integral carry Z = Ypos/3^k with the shorter word
+    first, and Z = Yneg/3^l with shift -j when the first word is the longer one. (b) On good first
+    passages over b = 4 and over c in {4, 8}: one division total per length, each carry class has
+    weight at most 3^(-|l-k|/2), the classes number at most 6 3^|l-k| 4^j b^(delta+(1+delta)alpha)
+    + 1, and the overlap at fixed lengths obeys the bound of near_shift_core with theta = 0,
+    rho = 1."""
+    import math
+    from itertools import product
+
+    mu = math.log(3) - 4 / 3 * math.log(2)
+
+    def data(w):
+        B, partial = Fraction(0), 0
+        for i, a in enumerate(w, start=1):
+            partial += a
+            B += Fraction(3 ** (i - 1), 2 ** partial)
+        D = sum(w)
+        return len(w), D, B, Fraction(3 ** len(w), 2 ** D), int(B * 2 ** D)
+
+    cache: dict[tuple[int, int, int], int] = {}
+
+    def cyl(d, m):
+        key = (d[4], d[1], m)
+        if key not in cache:
+            cache[key] = d[4] * pow(2 ** d[1], -1, 3 ** m) % 3 ** m
+        return cache[key]
+
+    def carry(dw, dv, j):
+        """Z of the compatible pair, or None if the shifted cylinders do not meet."""
+        k, Dw, Bw, _, nw = dw
+        l, Dv, Bv, _, nv = dv
+        m = min(k, l)
+        cj = (4 ** j - 1) // 3
+        if (4 ** j * cyl(dw, m) + cj - cyl(dv, m)) % 3 ** m:
+            return None
+        if k <= l:
+            e = max(Dv, Dw - 2 * j)
+            Y = 2 ** (e - Dv) * nv - 2 ** (e + 2 * j - Dw) * nw - 2 ** e * cj
+            assert Y == 2 ** e * (Bv - 4 ** j * Bw - Fraction(4 ** j - 1, 3))
+            assert Y % 3 ** k == 0
+            return Y // 3 ** k
+        e = max(Dw, Dv + 2 * j)
+        Y = 2 ** (e - Dw) * nw - 2 ** (e - 2 * j - Dv) * nv + 2 ** (e - 2 * j) * cj
+        assert Y == 2 ** e * (Bw - Fraction(1, 4 ** j) * Bv - (Fraction(1, 4 ** j) - 1) / 3)
+        assert Y % 3 ** l == 0
+        return Y // 3 ** l
+
+    small = [data(w) for n in range(1, 5) for w in product(range(1, 4), repeat=n)]
+    bridged = 0
+    for j in range(1, max_j + 1):
+        for dw in small:
+            for dv in small:
+                if carry(dw, dv, j) is not None:
+                    bridged += 1
+
+    def first_passages(s):
+        out, stack = [], [((), Fraction(1))]
+        while stack:
+            w, A = stack.pop()
+            if len(w) == max_len:
+                continue
+            for a in range(1, max_exp + 1):
+                A2 = A * 3 / 2 ** a
+                if A2 > s:
+                    out.append(w + (a,))
+                else:
+                    stack.append((w + (a,), A2))
+        return out
+
+    omega, alpha, b = 1.0, 1.5, 4
+    pairs, classes_total, worst = 0, 0, 0.0
+    for c, delta in ((4, 0.0), (8, 0.5)):
+        assert c <= b ** (1 + delta) + 1e-12
+        fam = {}
+        for s in (b, c):
+            words = []
+            for w in first_passages(s):
+                d = data(w)
+                if ((1 - omega) * math.log(s) / mu <= d[0] <= (1 + omega) * math.log(s) / mu
+                        and float(d[2] / d[3]) <= s ** alpha):
+                    words.append(d)
+            totals = {}
+            for d in words:
+                assert totals.setdefault(d[0], d[1]) == d[1], (s, d)
+            fam[s] = words
+        for j in range(1, max_j + 1):
+            for k in sorted({d[0] for d in fam[b]}):
+                for l in sorted({d[0] for d in fam[c]}):
+                    classes: dict[int, Fraction] = {}
+                    for dw in (d for d in fam[b] if d[0] == k):
+                        for dv in (d for d in fam[c] if d[0] == l):
+                            Z = carry(dw, dv, j)
+                            if Z is not None:
+                                classes[Z] = classes.get(Z, Fraction(0)) + dw[3] * dv[3] / 3 ** max(k, l)
+                                pairs += 1
+                    if not classes:
+                        continue
+                    gap = abs(l - k)
+                    cls_bound = math.sqrt(3.0 ** (-gap))
+                    assert all(float(x) <= cls_bound * (1 + 1e-12) for x in classes.values())
+                    count_bound = 6 * 3 ** gap * 4 ** j * b ** (delta + (1 + delta) * alpha) + 1
+                    assert len(classes) <= count_bound
+                    total = float(sum(classes.values()))
+                    assert total <= count_bound * cls_bound
+                    worst = max(worst, total / (count_bound * cls_bound))
+                    classes_total += len(classes)
+    return bridged, len(small), pairs, classes_total, worst
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -1027,6 +1138,12 @@ def main() -> None:
           " exact identity with the sum over compatible pairs, g_2j permutes the residues,"
           f" Cauchy-Schwarz (largest ratio {ocs:.4f} off the trivial j = 0 diagonal), L2 bound (largest ratio {ol2:.4f}),"
           " tilted mass at most one per length.")
+    nbridge, nsmall, npairs, nclasses, nratio = near_shift_check()
+    print(f"PASS: near shifts: integral carry at {nbridge} compatible (pair, shift) instances on"
+          f" {nsmall} short words, both orientations; on {npairs} compatible pairs of good first"
+          f" passages over b = 4 and c in {{4, 8}}: one total per length, class weight"
+          f" <= 3^(-|l-k|/2), {nclasses} classes within the count of Lemma 5.4, overlap within"
+          f" nearBound at theta = 0, rho = 1 (largest ratio {nratio:.2e}).")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

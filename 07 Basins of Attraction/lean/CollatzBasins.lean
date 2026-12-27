@@ -28,6 +28,7 @@ import CollatzBasins.RawContraction
 import CollatzBasins.PathBridge
 import CollatzBasins.CarryRaw
 import CollatzBasins.OverlapModel
+import CollatzBasins.NearShift
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.

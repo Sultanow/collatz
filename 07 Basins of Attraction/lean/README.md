@@ -123,7 +123,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/StrippedLemma.lean`, `CollatzBasins/Hellinger.lean`,
 `CollatzBasins/FixedCarry.lean`, `CollatzBasins/CarryCount.lean`,
 `CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
-`CollatzBasins/CarryRaw.lean` and `CollatzBasins/OverlapModel.lean` support
+`CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean` and
+`CollatzBasins/NearShift.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -307,10 +308,24 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    by `‖H_W‖₂ ‖H_{W'}‖₂`; `integ_sq_le` gives `‖H_W‖₂² ≤ n (π²/2) Σ_{w ∈ W} P_*(w)(1 + V_w²)`
    for a family with `n` lengths, `sum_tiltedProb_le` tilted mass at most one per length, and
    `integ_sq_le_uniform` `‖H_W‖₂² ≤ n² (π²/2)(1 + B²)` when `V_w ≤ B` on the family.
+26. Near shifts at fixed lengths (`NearShift`), the first half of the proof of Theorem 6.6.
+   Two cylinders that meet after `g_{2j}` give a compatible pair of Section 5 with an integral
+   carry: `Z = Ypos/3^k` with the shorter word first (`compatible_of_compat_le`), and, when the
+   word of `H_b` is the longer one, `Z = Yneg/3^l` with the roles swapped and the shift `-j`
+   (`compatible_of_compat_ge`). First passages over one level with one length have one division
+   total (`sum_eq_of_first_passage`). `class_bound` bounds one carry class by Proposition 6.5
+   where `min(D_x, D_y - d) ≥ 0` and by Proposition 5.3 otherwise, with the factor
+   `ρ^{⌊(min(k,l) - 2|j|)/K⌋}`. `near_shift_core`: for good first passages over `b` and over `c`,
+   `1 ≤ b ≤ c ≤ b^{1+δ}`, a shift `j ≥ 1` and lengths `k, l`, the overlap
+   `Σ A_w A_v 3^{-max(k,l)}` over the compatible pairs is at most
+   `(6·3^{|l-k|} 4^j b^{δ+(1+δ)α} + 1) · 3^{-|l-k|/2} · 4^θ 2^{θ(2j+1)/K} ρ^{⌊(min(k,l)-2j)/K⌋}`,
+   given the conclusions of `raw_contract`; `near_shift` takes `θ ∈ (0,1)` and `ρ ∈ [0,1)` from
+   the block drift of Lemma 6.2.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
-enters `raw_contract` and `carry_raw` as a hypothesis), Theorem 6.6 beyond the finite overlap
-model of item 25, the identification of that model with the Haar integral on `ℤ₃`, the
+enters `raw_contract`, `carry_raw` and `near_shift` as a hypothesis), Theorem 6.6 beyond
+items 25 and 26 (the sum over lengths and shifts, the shift tail and the choice of the
+parameters), the identification of that model with the Haar integral on `ℤ₃`, the
 cylinder-overlap reduction, Tao's mixing estimate and every
 measure-theoretic statement about the Syracuse law. As above, do not call these
 modules Lean-certified before a green, commit-specific kernel-check run.
