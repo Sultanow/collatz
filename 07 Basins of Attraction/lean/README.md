@@ -125,8 +125,8 @@ an explicitly axiom-tracked interface for logarithmic-density existence.
 `CollatzBasins/RawContraction.lean`, `CollatzBasins/PathBridge.lean`,
 `CollatzBasins/CarryRaw.lean`, `CollatzBasins/OverlapModel.lean`,
 `CollatzBasins/NearShift.lean`, `CollatzBasins/NearSum.lean`,
-`CollatzBasins/OverlapTail.lean`, `CollatzBasins/CarryOverlapPower.lean` and
-`CollatzBasins/GoodPassages.lean` support
+`CollatzBasins/OverlapTail.lean`, `CollatzBasins/CarryOverlapPower.lean`,
+`CollatzBasins/GoodPassages.lean` and `CollatzBasins/HaarModel.lean` support
 the paper *Carry-Potential Contraction and Superpolynomial Convergence of
 Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
 
@@ -364,10 +364,21 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    every depth `N ≥ ⌊(1+ω) log c / μ_*⌋` the series
    `𝒪(b,c) = Σ_{j≥1} w_j ∫ H_{T_b^good} (H_{T_c^good} ∘ g_{2j})` and `𝒪(c,b)` are summable and
    `𝒪(b,c) + 𝒪(c,b) ≤ C b^{-κ₁}`, with the parameters of item 29.
+31. The finite model is the Haar integral on `ℤ₃` (`HaarModel`). `haarZ3` is the additive Haar
+   measure on `ℤ₃` with the Borel σ-algebra, normalized by `haar_univ : m(ℤ₃) = 1`; each fibre of
+   the reduction `ℤ₃ → ℤ/3^N`, a closed ball of radius `3^{-N}`, has measure `3^{-N}`
+   (`haar_fib`, by translation invariance and the partition into `3^N` fibres), so
+   `∫ F(z mod 3^N) dm(z) = 3^{-N} Σ_r F(r)` (`integral_comp_toZModPow`) is the discrete integral
+   `integ N` (`integ_eq_integral`). With the cylinders `cylP`, densities `HP` and the shift
+   `gP j z = 4^j z + (4^j - 1)/3` on `ℤ₃`, `integral_overlap` gives
+   `∫_{ℤ₃} H_W (H_{W'} ∘ g_{2j}) dm = integ N (H_W · H_{W'} ∘ g_{2j})` for families of depth at
+   most `N`. `carry_overlap_power_haar`: Theorem 6.6 on `ℤ₃`, given the block drift: for
+   `1 ≤ b ≤ c ≤ b^{1+δ}` the series `𝒪(b,c) = Σ_{j≥1} w_j ∫_{ℤ₃} H_b (H_c ∘ g_{2j}) dm` over
+   `T_b^good`, `T_c^good` and `𝒪(c,b)` converge and `𝒪(b,c) + 𝒪(c,b) ≤ C b^{-κ₁}`.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
 enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power`,
-`carry_overlap_power` and `carry_overlap_power_series` as a hypothesis), the identification of
-the finite model of item 25 with the Haar integral on `ℤ₃`, the cylinder-overlap reduction,
-Tao's mixing estimate and every measure-theoretic statement about the Syracuse law. As above, do not call these
-modules Lean-certified before a green, commit-specific kernel-check run.
+`carry_overlap_power`, `carry_overlap_power_series` and `carry_overlap_power_haar` as a
+hypothesis), the cylinder-overlap reduction, Tao's mixing estimate and every
+measure-theoretic statement about the Syracuse law. As above, do not call these modules
+Lean-certified before a green, commit-specific kernel-check run.

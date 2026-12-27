@@ -474,3 +474,17 @@ import CollatzBasins
 #print axioms CollatzBasins.GoodPassages.lenBound_mono
 #print axioms CollatzBasins.GoodPassages.sum_range_succ_eq_Icc
 #print axioms CollatzBasins.GoodPassages.carry_overlap_power_series
+#print axioms CollatzBasins.HaarModel.haar_univ
+#print axioms CollatzBasins.HaarModel.mem_fib_iff
+#print axioms CollatzBasins.HaarModel.toZModPow_natCast_val
+#print axioms CollatzBasins.HaarModel.measurableSet_fib
+#print axioms CollatzBasins.HaarModel.haar_fib_eq
+#print axioms CollatzBasins.HaarModel.haar_fib
+#print axioms CollatzBasins.HaarModel.integral_comp_toZModPow
+#print axioms CollatzBasins.HaarModel.sum_range_eq_sum_zmod
+#print axioms CollatzBasins.HaarModel.integ_eq_integral
+#print axioms CollatzBasins.HaarModel.HP_eq
+#print axioms CollatzBasins.HaarModel.H_eq
+#print axioms CollatzBasins.HaarModel.toZModPow_gP
+#print axioms CollatzBasins.HaarModel.integral_overlap
+#print axioms CollatzBasins.HaarModel.carry_overlap_power_haar

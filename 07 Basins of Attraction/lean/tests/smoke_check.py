@@ -1310,6 +1310,49 @@ def good_passages_check(alpha: float = 1.5) -> tuple[int, int, int, float]:
     return total_words, len(W), len(Wp), float(sums[-1])
 
 
+def haar_model_check(N: int = 4, M: int = 7, max_j: int = 3) -> tuple[int, int]:
+    """Haar identification (HaarModel), with Z_3 truncated at precision 3^M, M > N, where the Haar
+    measure is the uniform measure on Z/3^M: every fibre of Z/3^M -> Z/3^N has 3^(M-N) points
+    (measure 3^-N); HP_W(z) depends only on z mod 3^N (HP_eq); (4^j z + c_j) mod 3^N =
+    4^j (z mod 3^N) + c_j (toZModPow_gP); and the average of H_W (H_W' o g_2j) over Z/3^M equals
+    the discrete integral over residues modulo 3^N (integral_overlap)."""
+    from itertools import product
+
+    def data(w):
+        B, partial = Fraction(0), 0
+        for i, a in enumerate(w, start=1):
+            partial += a
+            B += Fraction(3 ** (i - 1), 2 ** partial)
+        D = sum(w)
+        return len(w), D, Fraction(3 ** len(w), 2 ** D), int(B * 2 ** D)
+
+    words = [data(w) for n in range(1, N + 1) for w in product(range(1, 3), repeat=n)]
+    cyls = [(d[0], d[2], d[3] * pow(2 ** d[1], -1, 3 ** d[0]) % 3 ** d[0]) for d in words]
+    W, Wp = cyls[::2], cyls[1::2]
+
+    def H(fam, z):
+        return sum((A for k, A, r in fam if z % 3 ** k == r), Fraction(0))
+
+    fibre = {}
+    for z in range(3 ** M):
+        fibre[z % 3 ** N] = fibre.get(z % 3 ** N, 0) + 1
+    assert len(fibre) == 3 ** N and set(fibre.values()) == {3 ** (M - N)}
+    instances = 0
+    for j in range(1, max_j + 1):
+        cj = (4 ** j - 1) // 3
+        haar = Fraction(0)
+        for z in range(3 ** M):
+            r = z % 3 ** N
+            assert H(W, z) == H(W, r)
+            assert (4 ** j * z + cj) % 3 ** N == (4 ** j * r + cj) % 3 ** N
+            haar += H(W, z) * H(Wp, 4 ** j * z + cj)
+        haar /= 3 ** M
+        discrete = sum((H(W, x) * H(Wp, 4 ** j * x + cj) for x in range(3 ** N)), Fraction(0)) / 3 ** N
+        assert haar == discrete
+        instances += 1
+    return 3 ** M, instances
+
+
 def record_moment_check(max_len: int = 4, max_exp: int = 14) -> list[float]:
     """Lemma 2.1(3): E_*[V_k^p 1_Rec] <= (p / (3(1 - tbar)))^p, tilted law P(a=j) = 3*4^{-j}
     (exponents truncated at max_exp, which only lowers the left side)."""
@@ -1444,6 +1487,10 @@ def main() -> None:
     print(f"PASS: T_s^good finite: {gwords} first passages over s in {{2, 4, 8}} have D < 2k, one total per"
           f" length, and the exponent cap 2 lenBound loses none; series O(2,4) + O(4,2) over"
           f" |T_2^good| = {g2}, |T_4^good| = {g4} increases to {gsum:.3e} with the tail within its bound.")
+    hpoints, hshifts = haar_model_check()
+    print(f"PASS: Haar model on Z_3 truncated to {hpoints} points: fibres of Z/3^M -> Z/3^4 of equal"
+          f" size, H_W and the shift factor through the residue mod 3^4, and the average equals the"
+          f" discrete integral exactly for {hshifts} shifts.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 
