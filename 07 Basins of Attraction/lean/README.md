@@ -386,6 +386,15 @@ Primitive Fourier Energy for a Critical 3-Adic Self-Similar Measure*.
    identity `smallBall (K+1) s d = (1/4) smallBall K (s/2) (d/2) + (3/4) smallBall K (3(s-1)/2)
    (3d/2)` (`smallBall_succ`), no mass left of `0` (`smallBall_neg`) and its tail
    (`smallBall_tail`).
+33. The uniform small-ball bound (`SmallBall.uniform_small_ball`), the second building block of
+   the block drift: for every `ε > 0` there are `d > 0` and `K₀` with
+   `smallBall K s d = P(|Y_K - s| ≤ d) ≤ ε` for all `K ≥ K₀` and all centres `s`. It is proved for
+   the finite sums of item 32, without the limit law of `Y`: with `α` the supremum of the masses
+   that persist at every scale and for arbitrarily large `K`, a ball of mass near `α > 0` passes,
+   by the first-bit identity, mass at least `α - 7δ` to both children (`ball_child`); the map
+   `T s = 3(s-1)/2` gives `T^n s = 3 + (3/2)^n (s - 3)` (`ball_chain`), and after at most one
+   halving a fixed number of steps carries the ball left of `0` or beyond the tail radius
+   (`ball_escape`), where its mass is below `α/2`.
 
 **Not formalised:** the probabilistic block-drift estimate (strong law, small-ball bound; it
 enters `raw_contract`, `carry_raw`, `near_shift`, `near_power`, `overlap_power`,

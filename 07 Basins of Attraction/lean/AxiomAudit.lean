@@ -512,3 +512,7 @@ import CollatzBasins
 #print axioms CollatzBasins.BitSums.smallBall_succ
 #print axioms CollatzBasins.BitSums.smallBall_neg
 #print axioms CollatzBasins.BitSums.smallBall_tail
+#print axioms CollatzBasins.SmallBall.ball_child
+#print axioms CollatzBasins.SmallBall.ball_chain
+#print axioms CollatzBasins.SmallBall.ball_escape
+#print axioms CollatzBasins.SmallBall.uniform_small_ball

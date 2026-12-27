@@ -1436,6 +1436,77 @@ def bit_sums_check(max_k: int = 12) -> tuple[int, float, float]:
     return checks, worst_moment, rho
 
 
+def small_ball_check(max_k: int = 14) -> tuple[float, float, int, int]:
+    """Uniform small-ball bound (SmallBall). By exhaustive enumeration of the 2^K values of Y_K with
+    their weights: the largest mass of a ball of radius d, over all centres, decreases with d at
+    every K up to 14 (uniform_small_ball). With exact rationals: K steps of T s = 3(s-1)/2 give
+    3 + (3/2)^K (s - 3) (ball_chain); the deficit step of ball_child at random masses; and for the
+    step count n of the proof, a ball of radius 1/2 around 3 + (3/2)^n (u - 3) with |u - 3| >= 1
+    lies left of 0 or beyond the tail radius R = (100/alpha)^2, where 25/sqrt(R) = alpha/4
+    (ball_escape)."""
+    import random
+    from bisect import bisect_left, bisect_right
+    from itertools import product
+
+    def values(k):
+        out = []
+        for bits in product((0, 1), repeat=k):
+            Y = Fraction(0)
+            for b in reversed(bits):
+                Y = b + Y / (Fraction(3, 2) if b else Fraction(1, 2))
+            weight = Fraction(3 ** sum(bits), 4 ** k)
+            out.append((float(Y), float(weight)))
+        out.sort()
+        return out
+
+    def sup_mass(vals, d):
+        ys = [y for y, _ in vals]
+        cum = [0.0]
+        for _, w in vals:
+            cum.append(cum[-1] + w)
+        best = 0.0
+        for i, y in enumerate(ys):  # balls whose left end is a value
+            j = bisect_right(ys, y + 2 * d)
+            best = max(best, cum[j] - cum[i])
+        return best
+
+    radii = [0.5, 0.125, 1 / 32, 1 / 128]
+    sup_last = []
+    for k in range(4, max_k + 1):
+        vals = values(k)
+        sups = [sup_mass(vals, d) for d in radii]
+        assert all(a >= b - 1e-15 for a, b in zip(sups, sups[1:])), (k, sups)
+        sup_last = sups
+    rng = random.Random(7)
+    for _ in range(200):
+        s = Fraction(rng.randint(-400, 400), rng.randint(1, 50))
+        n = rng.randint(0, 10)
+        x = s
+        for _ in range(n):
+            x = 3 * (x - 1) / 2
+        assert x == 3 + Fraction(3, 2) ** n * (s - 3)
+        alpha, eta = Fraction(rng.randint(1, 100), 100), Fraction(rng.randint(1, 100), 10 ** 4)
+        delta = eta * rng.randint(1, 10)
+        A = alpha + eta - Fraction(rng.randint(1, 10 ** 4), 10 ** 6)
+        B = alpha + eta - Fraction(rng.randint(1, 10 ** 4), 10 ** 6)
+        if A / 4 + 3 * B / 4 >= alpha - delta:
+            assert A >= alpha - 7 * delta and B >= alpha - 7 * delta
+    escapes = 0
+    for alpha in [Fraction(1, 2), Fraction(1, 10), Fraction(1, 100)]:
+        R = (100 / alpha) ** 2
+        n = 0
+        while Fraction(3, 2) ** n <= max(4, R):
+            n += 1
+        q = Fraction(3, 2) ** n
+        assert 25 / (100 / alpha) == alpha / 4
+        for u in [Fraction(m, 8) for m in range(-80, 120)]:
+            if abs(u - 3) >= 1:
+                p = 3 + q * (u - 3)
+                assert p + Fraction(1, 2) < 0 or p - Fraction(1, 2) >= R
+                escapes += 1
+    return sup_last[0], sup_last[-1], max_k, escapes
+
+
 def main() -> None:
     tested = 0
     for c in (-1, 1, 3, 5, 13, 29):
@@ -1554,6 +1625,11 @@ def main() -> None:
     print(f"PASS: bit sums over up to 12 bits, exact rationals: E P_K^(-1/2) = rho^K with"
           f" rho = {brho:.4f} <= 0.97, Chernoff and tail bounds, E sqrt(Y_K) <= 25 (largest"
           f" {bmoment:.3f}), first-bit identity of the small-ball mass ({bchecks} checks).")
+    ssup_big, ssup_small, sk, sesc = small_ball_check()
+    print(f"PASS: small balls: the largest mass of a ball around any centre decreases with the radius"
+          f" for K <= {sk} (at K = {sk}: {ssup_big:.3f} at d = 1/2, {ssup_small:.4f} at d = 1/128);"
+          f" T^n s = 3 + (3/2)^n (s - 3), the deficit step, and {sesc} escapes left of 0 or beyond the"
+          f" tail radius, all exact.")
     print("Note: these tests do not type-check Lean and are not certificates.")
 
 

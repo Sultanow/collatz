@@ -35,6 +35,7 @@ import CollatzBasins.CarryOverlapPower
 import CollatzBasins.GoodPassages
 import CollatzBasins.HaarModel
 import CollatzBasins.BitSums
+import CollatzBasins.SmallBall
 
 /-!
 This root module collects the proof kernel of the Collatz-basins project.
