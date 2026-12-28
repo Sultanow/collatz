@@ -1,0 +1,5 @@
+# collision_bound_check.py, run 2026-12-28 on Windows AMD64
+# Python 3.12.15, NumPy 2.5.5, SciPy 1.18.1, mpmath 1.4.1; wall time 7 s
+check 1: pressure of the five returns at p = 677/500 lies in [1.000578797413073893218214762683519219161476830465061489, 1.000578797413073893218214762683519219161476830465085544] -> True
+check 2: root component 81,392 states, 752,010 labeled edges
+check 2: smallest exact row ratio (M_lower v)_i / v_i = 1 + 3.808895667530419e-08 -> True
